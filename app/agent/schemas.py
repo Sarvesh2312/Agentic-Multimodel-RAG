@@ -84,3 +84,7 @@ class Verification(BaseModel):
     contradictions: list[str] = Field(
         default_factory=list, description="Conflicts between evidence items, if any"
     )
+
+
+class StandaloneQuestion(BaseModel):
+    question: str = Field(description="The follow-up rewritten to stand alone")

@@ -34,6 +34,12 @@ Split the question into at most 4 search steps. Rules:
   no steps.
 {UNTRUSTED}"""
 
+CONTEXT_SYSTEM = f"""Rewrite the user's follow-up question so it can be understood without
+the conversation: resolve "it", "that", "the same", "and in 2024?" and similar from the
+earlier turns. Keep the user's wording otherwise. If it already stands alone, return it
+unchanged. Do not answer it.
+{UNTRUSTED}"""
+
 SQL_SYSTEM = f"""You write one SQLite SELECT statement over a table of cells to answer a step.
 - Use only a row that is exactly the item asked for. A similarly named item is a different
   item (e.g. a segment is not a product line). If no candidate table has the item, reply

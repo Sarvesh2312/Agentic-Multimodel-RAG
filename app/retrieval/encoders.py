@@ -5,6 +5,7 @@ import hashlib
 import io
 import math
 import re
+import threading
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,8 +46,14 @@ class LocalEncoders:
         self.cache_dir = str(cache_dir)
         self.threads = threads
         self._models: dict[str, object] = {}
+        # The API and its worker thread share one instance; load each model only once.
+        self._lock = threading.Lock()
 
     def _get(self, name: str):
+        with self._lock:
+            return self._load(name)
+
+    def _load(self, name: str):
         if name not in self._models:
             from fastembed import ImageEmbedding, SparseTextEmbedding, TextEmbedding
             from fastembed.rerank.cross_encoder import TextCrossEncoder
@@ -62,8 +69,9 @@ class LocalEncoders:
         return self._models[name]
 
     def release(self, *names: str) -> None:
-        for name in names:
-            self._models.pop(name, None)
+        with self._lock:
+            for name in names:
+                self._models.pop(name, None)
         gc.collect()
 
     def dense(self, texts: list[str]) -> list[list[float]]:

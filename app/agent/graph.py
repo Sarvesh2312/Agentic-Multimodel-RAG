@@ -8,7 +8,8 @@ per-question limits and records the trace.
 
 import re
 import time
-from dataclasses import dataclass, field
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass, field
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -25,6 +26,7 @@ from app.agent.schemas import (
     FilledQuery,
     Plan,
     SQLDraft,
+    StandaloneQuestion,
     SubTask,
     Verification,
 )
@@ -89,6 +91,7 @@ class AgentResult:
     missing: str
     warnings: list[str]
     trace: Trace
+    asked: str = ""  # the user's words, before a follow-up was made standalone
 
     @property
     def cited(self) -> list[Evidence]:
@@ -98,6 +101,7 @@ class AgentResult:
     def to_dict(self) -> dict[str, Any]:
         return {
             "question": self.question,
+            "asked": self.asked or self.question,
             "mode": self.mode,
             "status": self.status,
             "answer": self.answer,
@@ -121,6 +125,8 @@ class Run:
     trace: Trace = field(default_factory=Trace)
     evidence: list[Evidence] = field(default_factory=list)
     calls: int = 0
+    history: list[tuple[str, str]] = field(default_factory=list)  # earlier (question, answer)
+    asked: str = ""
     tried: set[str] = field(default_factory=set)  # queries already searched
     found: dict[str, list[str]] = field(default_factory=dict)  # step id -> evidence ids
 
@@ -184,12 +190,14 @@ class Agent:
         self.llm = llm
         self.limits = limits or Limits()
         graph = StateGraph(State)
+        graph.add_node("contextualize", self._contextualize)
         graph.add_node("plan", self._plan)
         graph.add_node("research", self._research)
         graph.add_node("answer", self._answer)
         graph.add_node("retry", self._retry)
         graph.add_node("verify", self._verify)
-        graph.add_edge(START, "plan")
+        graph.add_edge(START, "contextualize")
+        graph.add_edge("contextualize", "plan")
         graph.add_conditional_edges("plan", self._next, ["research", "answer"])
         graph.add_conditional_edges("research", self._next, ["research", "answer"])
         graph.add_conditional_edges("answer", self._after_answer, ["retry", "verify"])
@@ -197,16 +205,57 @@ class Agent:
         graph.add_edge("verify", END)
         self.graph = graph.compile()
 
-    def run(self, question: str, user_id: int) -> AgentResult:
+    def run(
+        self, question: str, user_id: int, history: list[tuple[str, str]] | None = None
+    ) -> AgentResult:
+        events = list(self.stream(question, user_id, history))
+        return events[-1]["result"]
+
+    def stream(
+        self, question: str, user_id: int, history: list[tuple[str, str]] | None = None
+    ) -> Iterator[dict]:
+        """Yield {"type": "step", "step": ...} as each trace step ends, then
+        {"type": "result", "result": AgentResult}."""
         with self.db.session() as session:
             user = session.get(User, user_id)
             if user is None:
                 raise ValueError(f"no user with id {user_id}")
-            run = Run(self, session, user, question.strip())
-            final = self.graph.invoke({"run": run, "done": [], "retried": False})
-            return final["result"]
+            question = question.strip()
+            run = Run(self, session, user, question, history=list(history or []), asked=question)
+            sent = 0
+            result = None
+            state = {"run": run, "done": [], "retried": False}
+            for update in self.graph.stream(state, stream_mode="updates"):
+                for step in run.trace.steps[sent:]:
+                    yield {"type": "step", "step": step_summary(step)}
+                sent = len(run.trace.steps)
+                for value in update.values():
+                    if value and "result" in value:
+                        result = value["result"]
+            yield {"type": "result", "result": result}
 
     # Nodes -------------------------------------------------------------------------------
+
+    def _contextualize(self, state: State) -> dict:
+        """Rewrite a follow-up question so it stands alone; no call without history."""
+        run = state["run"]
+        if not run.history:
+            return {}
+        with run.trace.step("rewrite follow-up") as step:
+            turns = run.history[-3:]
+            history = "\n\n".join(f"User: {q}\nAssistant: {a[:600]}" for q, a in turns)
+            prompt = f"<document>\n{history}\n</document>\n\nFollow-up question: {run.question}"
+            try:
+                rewritten = run.ask(
+                    "rewrite follow-up", prompt, StandaloneQuestion, prompts.CONTEXT_SYSTEM
+                ).question.strip()
+            except LLM_FAILURES as exc:
+                rewritten = ""
+                step.detail["error"] = str(exc)
+            if rewritten:
+                run.question = rewritten
+            step.detail["standalone"] = run.question
+        return {}
 
     def _plan(self, state: State) -> dict:
         run = state["run"]
@@ -454,6 +503,12 @@ class Agent:
 # Shared with the baseline ------------------------------------------------------------------
 
 
+def step_summary(step) -> dict[str, Any]:
+    data = asdict(step)
+    data["llm_calls"] = len(step.llm)
+    return data
+
+
 def accessible_documents(run: Run) -> list[tuple[str, int, str | None, bool]]:
     scope = run.scope(history=True)
     rows = run.session.execute(
@@ -593,6 +648,7 @@ def verify_answer(
     detail["dropped_claims"] = dropped
     return AgentResult(
         question=run.question,
+        asked=run.asked or run.question,
         mode=mode,
         status=status,
         answer=text,

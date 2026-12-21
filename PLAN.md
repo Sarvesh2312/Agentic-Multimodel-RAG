@@ -1,6 +1,6 @@
 # Agentic Multimodal RAG: Implementation Plan
 
-Status: approved; Phases 0-2 done, Phase 3 in review. Based on `project-idea.txt`, which is
+Status: approved; Phases 0-3 done, Phase 4 in review. Based on `project-idea.txt`, which is
 unchanged.
 
 ## 1. Goal
@@ -241,12 +241,46 @@ Changes from the original Phase 3 plan:
   to Gemini flash-lite.
 
 ### Phase 4: API and UI
-- [ ] 4.1 FastAPI: upload, status, search, query with streaming, conversations, feedback
-- [ ] 4.2 Login and basic roles; rate limits
-- [ ] 4.3 Conversation memory for follow-up questions
-- [ ] 4.4 Streamlit: Knowledge Base, Assistant, Agent Trace, Evaluation
+- [x] 4.1 FastAPI: upload, status, search, query with streaming, conversations, feedback
+- [x] 4.2 Login and basic roles; rate limits
+- [x] 4.3 Conversation memory for follow-up questions
+- [x] 4.4 Streamlit: Knowledge Base, Assistant, Agent Trace, Evaluation
 
 Exit: full demo from upload to cited answer in the browser.
+
+Result (21 Dec 2026): met. Checked live as fiona (finance): a Word file uploaded through
+the API was parsed and indexed by the worker within seconds and answered with a citation; a
+follow-up ("And in fiscal year 2024?") was rewritten and answered; a question about the
+security department's framework abstained with no evidence from it; adding a version to
+that document was refused. All four UI pages render against the live API.
+
+Run it:
+```
+uv run python -m scripts.users set-password --generate --all   # writes data/demo-passwords.txt
+uv run uvicorn app.api.main:app --port 8000                     # API + background worker
+uv run streamlit run ui/app.py                                   # UI on http://localhost:8501
+```
+
+How it works:
+- API (`app/api/main.py`): every request resolves the user's scope from the database.
+  Members upload only to their own department and cannot add versions to other
+  departments' or public documents; admins manage users. Files up to 50 MB.
+- Passwords are hashed with scrypt; login tokens are random and stored as SHA-256 hashes,
+  expire after 12 hours and end when the password changes.
+- Rate limits per user: 10 questions/min, 60 searches/min, 20 uploads/hour, 10 login
+  attempts per name per 5 minutes.
+- `/query/stream` sends each agent step as a server-sent event, then the result. Each
+  answer is stored with its full trace; users rate answers (thumbs up or down).
+- Follow-ups: a "rewrite follow-up" step turns the question into a standalone one from the
+  last 3 turns (one LLM call, only when there is history).
+- The API runs the ingestion worker in a thread and shares its models with search, so
+  the models are loaded once.
+
+Known limits:
+- Rate limits live in memory, so they hold for one API process only.
+- Document names are unique across departments, so a refused upload reveals that a
+  document of that name exists.
+- The baseline does not use conversation history.
 
 ### Phase 5: Evaluation and hardening
 - [ ] 5.1 Grow the benchmark to about 120 questions, including unanswerable ones; keep a held-out set

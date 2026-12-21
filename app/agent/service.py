@@ -22,6 +22,8 @@ class Services:
     db: Database
     agent: Agent
     baseline: PlainRAG
+    searcher: Searcher | None = None
+    llm: LLMProvider | None = None
 
     def user_id(self, name: str) -> int:
         with self.db.session() as session:
@@ -47,4 +49,4 @@ def build(
     )
     llm = llm or CloudLLM(settings, LLMStore(settings.data_dir / "llm.sqlite"))
     agent = Agent(db, searcher, TableSQL(sqlite_path(settings.database_url)), llm, limits)
-    return Services(db, agent, PlainRAG(db, searcher, llm))
+    return Services(db, agent, PlainRAG(db, searcher, llm), searcher, llm)
