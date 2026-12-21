@@ -116,8 +116,20 @@ def parse_version(session: Session, blobs: BlobStore, version_id: int) -> None:
         .values(is_current=False)
     )
     version.is_current = True
+    queue_index(session, version_id)
     if seen_hashes:
         session.add(Job(version_id=version_id, kind="caption", max_attempts=6))
+
+
+def queue_index(session: Session, version_id: int) -> None:
+    """Ask for a search index sync of this version, unless one is already waiting."""
+    waiting = session.scalar(
+        select(Job.id).where(
+            Job.version_id == version_id, Job.kind == "index", Job.status == "queued"
+        )
+    )
+    if waiting is None:
+        session.add(Job(version_id=version_id, kind="index"))
 
 
 def _delete_derived(session: Session, version_id: int) -> None:
@@ -201,6 +213,7 @@ def caption_version(
                 )
             )
             next_ordinal += 1
+            queue_index(session, version_id)
         session.commit()
 
 

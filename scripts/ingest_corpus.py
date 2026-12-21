@@ -11,6 +11,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from app.db.models import Chunk, Document, DocumentVersion, ImageRecord, Job, TableRecord, User
+from app.ingestion.pipeline import queue_index
 from app.ingestion.service import add_file
 from app.worker import build_worker
 
@@ -32,6 +33,7 @@ USERS = [("admin", None, True), ("fiona", "finance", False), ("sam", "security",
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-captions", action="store_true", help="skip image captioning jobs")
+    parser.add_argument("--no-index", action="store_true", help="skip search indexing jobs")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -52,11 +54,26 @@ def main() -> None:
             # Process in order, so the newer file of a document becomes the current version.
             worker.run_until_idle(kinds=("parse",))
         _seed_users(session)
+        if not args.no_index:
+            # Incremental, so cheap when nothing changed; catches versions parsed before
+            # indexing existed or while Qdrant was down.
+            for version_id in session.scalars(
+                select(DocumentVersion.id).where(DocumentVersion.status == "ready")
+            ):
+                queue_index(session, version_id)
+            session.commit()
 
     start = time.time()
-    worker.run_until_idle(kinds=("parse",) if args.no_captions else ("parse", "caption"))
+    kinds = ("parse",) + (() if args.no_captions else ("caption",))
+    worker.run_until_idle(kinds=kinds + (() if args.no_index else ("index",)))
     print(f"processing took {time.time() - start:.0f}s\n")
     _summary(worker)
+    if not args.no_index:
+        from app.retrieval.index import CHUNKS, IMAGES
+
+        client, _ = worker.index
+        chunks, images = client.count(CHUNKS).count, client.count(IMAGES).count
+        print(f"search index: {chunks} chunks, {images} images")
 
 
 def _seed_users(session) -> None:

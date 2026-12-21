@@ -1,0 +1,2282 @@
+{
+ "summary": {
+  "dense": {
+   "recall@5": 0.7625,
+   "recall@10": 0.8125,
+   "mrr": 0.6197916666666666,
+   "ndcg@10": 0.593911269421427,
+   "p50_ms": 52.973249999013206
+  },
+  "bm25": {
+   "recall@5": 0.9125,
+   "recall@10": 0.9375,
+   "mrr": 0.700625,
+   "ndcg@10": 0.6712452293800326,
+   "p50_ms": 9.457099999963248
+  },
+  "hybrid": {
+   "recall@5": 0.9,
+   "recall@10": 0.9125,
+   "mrr": 0.735,
+   "ndcg@10": 0.6865689173381769,
+   "p50_ms": 47.53604999950767
+  },
+  "rerank": {
+   "recall@5": 0.8125,
+   "recall@10": 0.9125,
+   "mrr": 0.6470833333333333,
+   "ndcg@10": 0.666537392010802,
+   "p50_ms": 4061.5461999996114
+  }
+ },
+ "questions": {
+  "dense": [
+   {
+    "id": "q01",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.7195771000006062,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2024 v1 [110] We generate revenue by offering a wide range of cloud-based solutions, content, and other "
+    ]
+   },
+   {
+    "id": "q02",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.0638197999996919,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [714] Table: (In millions)\nRevenue, classified by significant product and service offerings, was",
+     "Microsoft Annual Report 2025 v1 [716] Table: (In millions)\nLong-lived assets, excluding financial instruments and tax assets, cl",
+     "Microsoft Annual Report 2024 v1 [58] Microsoft aims to recruit, develop, and retain world-changing talent from a diversity of b"
+    ]
+   },
+   {
+    "id": "q03",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.08133570000063628,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2025 v1 [499] \u2022 Gross margin increased $11.2 billion or 13% driven by growth in Microsoft 365 Commercial"
+    ]
+   },
+   {
+    "id": "q04",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.12349700000049779,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [85] We have regional operations service centers that support our operations, including custome",
+     "Microsoft Annual Report 2025 v1 [457] In addition to our operations centers, we also operate datacenters throughout each of thes",
+     "Microsoft Annual Report 2025 v1 [406] We continue to lead the AI infrastructure wave. We opened new datacenters across six conti"
+    ]
+   },
+   {
+    "id": "q05",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.025469300000622752,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [10] And with Copilot Studio, customers can extend Copilot with agents and build their own agen",
+     "Microsoft Annual Report 2025 v1 [409] In software development, GitHub Copilot now has more than 20 million users and has evolved",
+     "Microsoft Annual Report 2025 v1 [408] Our Copilot family of products is helping people thrive at home, at school, and at work. T"
+    ]
+   },
+   {
+    "id": "q06",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.05976550000013958,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [513] Our effective tax rate for both fiscal years 2025 and 2024 was 18%. Our effective tax rate",
+     "Microsoft Annual Report 2024 v1 [149] Our effective tax rate for fiscal years 2024 and 2023 was 18% and 19%, respectively. The d",
+     "Microsoft Annual Report 2025 v1 [514] The Organisation for Economic Co-operation and Development (\u201cOECD\u201d) published its model ru"
+    ]
+   },
+   {
+    "id": "q07",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.05695019999984652,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [370] We have audited the accompanying consolidated balance sheets of Microsoft Corporation and ",
+     "Microsoft Annual Report 2025 v1 [718] We have audited the accompanying consolidated balance sheets of Microsoft Corporation and ",
+     "Microsoft Annual Report 2024 v1 [106] Our business teams, with legal support, manage the compliance programs and prepare externa"
+    ]
+   },
+   {
+    "id": "q08",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.030143100000714185,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [684] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "Microsoft Annual Report 2024 v1 [338] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1021] Comments on this publication may be submitted to: National Institute of Standards and Tech"
+    ]
+   },
+   {
+    "id": "q09",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.03347580000081507,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [66] Growth will depend on our ability to increase the number of LinkedIn members and our abili",
+     "Microsoft Annual Report 2025 v1 [498] Productivity and Business Processes\nRevenue increased $14.0 billion or 13%.\n\u2022 Microsoft 36",
+     "Microsoft Annual Report 2025 v1 [440] LinkedIn connects the world\u2019s professionals to make them more productive and successful an"
+    ]
+   },
+   {
+    "id": "q10",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.0405148999998346,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [52] Microsoft\u2019s approach to addressing climate change starts with the sustainability of our ow",
+     "Microsoft Annual Report 2025 v1 [435] Microsoft is committed to sustainability and our approach to addressing climate change sta",
+     "Microsoft Annual Report 2024 v1 [21] Finally, we are on a journey to build a more sustainable future, from addressing our own e"
+    ]
+   },
+   {
+    "id": "q11",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5437713091520254,
+    "latency": 0.035719999999855645,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [341] On September 18, 2019, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2024 v1 [28] On September 18, 2019, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2025 v1 [687] On September 14, 2021, our Board of Directors approved a share repurchase program authoriz"
+    ]
+   },
+   {
+    "id": "q12",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.050181699998574913,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [646] Table: (In millions, except per share amounts)\nFollowing are the supplemental consolidated",
+     "Microsoft Annual Report 2025 v1 [497] Table: Fiscal Year 2025 Compared with Fiscal Year 2024\n(In millions, except percentages): ",
+     "Microsoft Annual Report 2024 v1 [132] Operating income increased $20.9 billion or 24% driven by growth across each of our segmen"
+    ]
+   },
+   {
+    "id": "q13",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 1,
+    "rr": 0.16666666666666666,
+    "ndcg": 0.4227898344066503,
+    "latency": 0.07062570000016422,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [31] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2024 v1 [344] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2024 v1 [345] The dividend declared on June 12, 2024 was included in other current liabilities as of Jun"
+    ]
+   },
+   {
+    "id": "q14",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.06269969999993918,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [136] \u2022 Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and servic",
+     "Microsoft Annual Report 2024 v1 [110] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other "
+    ]
+   },
+   {
+    "id": "q15",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.25,
+    "ndcg": 0.45749452618986164,
+    "latency": 0.058848000000580214,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [378] Business Combinations \u2013 Estimate for Valuation of Acquired Intangible Assets \u2013 Refer to No",
+     "Microsoft Annual Report 2024 v1 [111] \u2022 Devices revenue decreased 15%.\n\u2022 Xbox content and services revenue increased 50% driven ",
+     "Microsoft Annual Report 2025 v1 [642] During fiscal years 2025, 2024, and 2023, depreciation expense was $22.0 billion, $15.2 bi"
+    ]
+   },
+   {
+    "id": "q16",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.7977228895450266,
+    "latency": 0.06225070000073174,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [110] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur"
+    ]
+   },
+   {
+    "id": "q17",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.06186280000110855,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [364] Table: (In millions)\nNo sales to an individual customer or country other than the United S",
+     "Microsoft Annual Report 2024 v1 [38] GENERAL",
+     "Microsoft Annual Report 2025 v1 [712] Table: (In millions)\nNo sales to an individual customer or country other than the United S"
+    ]
+   },
+   {
+    "id": "q18",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.05321869999897899,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [803] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Financial Statements FY24 v1 [760] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen"
+    ]
+   },
+   {
+    "id": "q19",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.04657500000030268,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [497] Table: Fiscal Year 2025 Compared with Fiscal Year 2024\n(In millions, except percentages): ",
+     "Microsoft Financial Statements FY25 v1 [828] Table: CapEx (Capital Expenditures Including Assets Acquired Under Capital Leases; (In bil",
+     "Microsoft Annual Report 2025 v1 [530] We will continue to invest in sales, marketing, product support infrastructure, and existi"
+    ]
+   },
+   {
+    "id": "q20",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.03673809999963851,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [825] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Financial Statements FY25 v1 [826] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Financial Statements FY25 v1 [823] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep"
+    ]
+   },
+   {
+    "id": "q21",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.05316009999842208,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [500] \u2022 Operating expenses increased $1.5 billion or 7% driven by investments in cloud and AI en",
+     "Microsoft Annual Report 2024 v1 [136] \u2022 Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and servic",
+     "Microsoft Annual Report 2025 v1 [506] Sales and marketing expenses increased $1.2 billion or 5% driven by investments in commerc"
+    ]
+   },
+   {
+    "id": "q22",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.055124500000601984,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [793] Table: Balance Sheets (BALANCE SHEETS; (In millions) (Unaudited))\nCurrent assets > Cash an",
+     "Microsoft Financial Statements FY24 v1 [750] Table: Balance Sheets (BALANCE SHEETS; (In millions) (Unaudited))\nCurrent assets > Cash an",
+     "Microsoft Financial Statements FY25 v1 [798] Table: Cash Flows (CASH FLOWS STATEMENTS; (In millions) (Unaudited))\nAdjustments to reconc"
+    ]
+   },
+   {
+    "id": "q23",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 1,
+    "rr": 0.125,
+    "ndcg": 0.19342640361727081,
+    "latency": 0.12803249999888067,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [817] Table: Products & Services History (Revenue - Significant Product and Service Offerings; (",
+     "Microsoft Financial Statements FY25 v1 [818] Table: Products & Services History (Revenue - Significant Product and Service Offerings; (",
+     "Microsoft Financial Statements FY25 v1 [819] Table: Products & Services History (Revenue - Significant Product and Service Offerings; ("
+    ]
+   },
+   {
+    "id": "q24",
+    "kind": "compare",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8503449055347546,
+    "latency": 0.057933199999752105,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen"
+    ]
+   },
+   {
+    "id": "q25",
+    "kind": "compare",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.07149829999980284,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [38] GENERAL",
+     "Microsoft Annual Report 2024 v1 [364] Table: (In millions)\nNo sales to an individual customer or country other than the United S",
+     "Microsoft Annual Report 2025 v1 [712] Table: (In millions)\nNo sales to an individual customer or country other than the United S"
+    ]
+   },
+   {
+    "id": "q26",
+    "kind": "compare",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.5855700749881525,
+    "latency": 0.04356740000002901,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2024 v1 [110] We generate revenue by offering a wide range of cloud-based solutions, content, and other "
+    ]
+   },
+   {
+    "id": "q27",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.04558739999993122,
+    "top": [
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [969] Figure 2 shows the CSF Functions as a wheel because all of the Functions relate to one ano",
+     "NIST Cybersecurity Framework v2 [1192] This diagram illustrates the core functions of the NIST Cybersecurity Framework. It featur"
+    ]
+   },
+   {
+    "id": "q28",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5706417189553201,
+    "latency": 0.047885400001177914,
+    "top": [
+     "NIST Cybersecurity Framework v2 [969] Figure 2 shows the CSF Functions as a wheel because all of the Functions relate to one ano",
+     "NIST Cybersecurity Framework v2 [970] Fig. 2. CSF Functions The Functions should be addressed concurrently. Actions that support",
+     "NIST Cybersecurity Framework v2 [965] Appendix A is the CSF Core \u2014 a set of cybersecurity outcomes arranged by Function, then Ca"
+    ]
+   },
+   {
+    "id": "q29",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.042757299999721,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1195] Fig. 3. Steps for creating and using a CSF Organizational Profile\nThis diagram illustrates",
+     "NIST Cybersecurity Framework v2 [974] 1. Scope the Organizational Profile. Document the high-level facts and assumptions on whic",
+     "NIST Cybersecurity Framework v2 [973] A Community Profile is a baseline of CSF outcomes that is created and published to address"
+    ]
+   },
+   {
+    "id": "q30",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.9197207891481876,
+    "latency": 0.035666800000399235,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1198] Fig. 6. Cybersecurity and privacy risk relationship\nThis Venn diagram illustrates the rela",
+     "NIST Cybersecurity Framework v2 [988] Cybersecurity risk management is essential for addressing privacy risks related to the los",
+     "NIST Cybersecurity Framework v2 [987] \u2022 Cybersecurity risk management and assessment: The CSF can be integrated with established"
+    ]
+   },
+   {
+    "id": "q31",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.7977228895450266,
+    "latency": 0.05278639999960433,
+    "top": [
+     "NIST Cybersecurity Framework v2 [992] Table: Appendix A. CSF Core\nFunction: Govern (GV); Category: Organizational Context; Categ",
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [969] Figure 2 shows the CSF Functions as a wheel because all of the Functions relate to one ano"
+    ]
+   },
+   {
+    "id": "q32",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.045274399999470916,
+    "top": [
+     "NIST Cybersecurity Framework v1 [853] The Framework is a risk-based approach to managing cybersecurity risk, and is composed of ",
+     "NIST Cybersecurity Framework v1 [862] The Framework Core provides a set of activities to achieve specific cybersecurity outcomes",
+     "NIST Cybersecurity Framework v2 [960] This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF). It in"
+    ]
+   },
+   {
+    "id": "q33",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.062121599999954924,
+    "top": [
+     "NIST Cybersecurity Framework v1 [832] Table: Note to Readers on the Update\nColumn 1: Greatly expanded explanation of using Frame",
+     "NIST Cybersecurity Framework v1 [872] It collaborates with and receives information from other entities regularly that complemen",
+     "NIST Cybersecurity Framework v2 [990] on C-SCRM. SP 800-161r1 (Revision 1), Cybersecurity Supply Chain Risk Management Practices"
+    ]
+   },
+   {
+    "id": "q34",
+    "kind": "version",
+    "recall5": 0.5,
+    "recall10": 0.5,
+    "rr": 0.25,
+    "ndcg": 0.20210734650054757,
+    "latency": 0.04301660000055563,
+    "top": [
+     "NIST Cybersecurity Framework v2 [994] The CSF Core, Informative References, and Implementation Examples are available on the CSF",
+     "NIST Cybersecurity Framework v2 [960] This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF). It in",
+     "NIST Cybersecurity Framework v2 [991] This appendix describes the Functions, Categories, and Subcategories of the CSF Core. Tabl"
+    ]
+   },
+   {
+    "id": "q35",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.04924649999884423,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1068] \u2022 Policy enforcement point (PEP): This system is responsible for enabling, monitoring, and",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1199] Figure 1: Zero Trust Access\nThis diagram illustrates the fundamental concept of Zero Trust",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com"
+    ]
+   },
+   {
+    "id": "q36",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.03504860000066401,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1022] Zero trust (ZT) is the term for an evolving set of cybersecurity paradigms that move defen",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1052] An operative definition of zero trust and zero trust architecture is as follows:\nZero trus",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1051] Zero trust is a cybersecurity paradigm focused on resource protection and the premise that"
+    ]
+   },
+   {
+    "id": "q37",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.05368170000110695,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1067] \u2022 Policy administrator (PA): This component is responsible for establishing and/or shuttin",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1113] In ZTA, the policy engine and policy administrator are the key components of the entire en",
+     "NIST Cybersecurity Framework v2 [997] \u2022 Roles, Responsibilities, and Authorities (GV.RR): Cybersecurity roles, responsibilities,"
+    ]
+   },
+   {
+    "id": "q38",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8503449055347546,
+    "latency": 0.060055399999328074,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1096] In a ZT environment, there should be a separation (logical or possibly physical) of the co",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1203] Figure 5: Resource Portal Model\nThis diagram illustrates the Resource Portal model within "
+    ]
+   },
+   {
+    "id": "q39",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.03262660000109463,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1205] Figure 7: Trust Algorithm Input\nThis diagram illustrates the various inputs that feed into",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1087] For an enterprise with a ZTA deployment, the policy engine can be thought of as the brain ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1093] However, contextual, score-based TAs would provide the ability to offer more dynamic and g"
+    ]
+   },
+   {
+    "id": "q40",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8503449055347546,
+    "latency": 0.04361600000083854,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1082] This deployment model is a variation of the device agent/gateway model above. In this mode",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1083] This model is useful for enterprises that have legacy applications or on-premises data cen",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1084] In this deployment model, the PEP is a single component that acts as a gateway for subject"
+    ]
+   }
+  ],
+  "bm25": [
+   {
+    "id": "q01",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.28890490000048885,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [482] Our success is highly dependent on our ability to attract and retain qualified employees. ",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen"
+    ]
+   },
+   {
+    "id": "q02",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.018882200000007288,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [58] Microsoft aims to recruit, develop, and retain world-changing talent from a diversity of b",
+     "Microsoft Annual Report 2025 v1 [455] Xbox and our cloud gaming services face competition from various online gaming ecosystems ",
+     "Microsoft Annual Report 2025 v1 [416] In July, after we reported our earnings results\u2014including surpassing $75 billion in annual"
+    ]
+   },
+   {
+    "id": "q03",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.03070309999930032,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [499] \u2022 Gross margin increased $11.2 billion or 13% driven by growth in Microsoft 365 Commercial",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur"
+    ]
+   },
+   {
+    "id": "q04",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.015398900000946014,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [85] We have regional operations service centers that support our operations, including custome",
+     "Microsoft Annual Report 2025 v1 [406] We continue to lead the AI infrastructure wave. We opened new datacenters across six conti",
+     "Microsoft Annual Report 2025 v1 [457] In addition to our operations centers, we also operate datacenters throughout each of thes"
+    ]
+   },
+   {
+    "id": "q05",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.018930700000055367,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [10] And with Copilot Studio, customers can extend Copilot with agents and build their own agen",
+     "Microsoft Annual Report 2025 v1 [408] Our Copilot family of products is helping people thrive at home, at school, and at work. T",
+     "Microsoft Annual Report 2024 v1 [45] We offer supercomputing power for AI at scale to run large workloads, complemented by our "
+    ]
+   },
+   {
+    "id": "q06",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.01554270000087854,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [668] The decrease from the federal statutory rate in fiscal years 2025, 2024, and 2023 is prima",
+     "Microsoft Annual Report 2025 v1 [513] Our effective tax rate for both fiscal years 2025 and 2024 was 18%. Our effective tax rate",
+     "Microsoft Annual Report 2024 v1 [318] Notice 2023-55, issued in the first quarter of fiscal year 2024, delayed the effective dat"
+    ]
+   },
+   {
+    "id": "q07",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.031013400001029368,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [380] \u2022 When assessing the reasonableness of assumptions related to forecasted revenue and expen",
+     "Microsoft Annual Report 2025 v1 [725] Our principal audit procedures to evaluate management\u2019s estimates of uncertain tax positio",
+     "Microsoft Annual Report 2024 v1 [371] These financial statements are the responsibility of the Company\u2019s management. Our respons"
+    ]
+   },
+   {
+    "id": "q08",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.032739599999331404,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [684] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "Microsoft Annual Report 2024 v1 [338] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "Microsoft Annual Report 2024 v1 [88] \u2022 Microsoft Security \u2013 focuses on delivering a comprehensive portfolio of services that pr"
+    ]
+   },
+   {
+    "id": "q09",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.007750700000542565,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [498] Productivity and Business Processes\nRevenue increased $14.0 billion or 13%.\n\u2022 Microsoft 36",
+     "Microsoft Annual Report 2024 v1 [110] We generate revenue by offering a wide range of cloud-based solutions, content, and other "
+    ]
+   },
+   {
+    "id": "q10",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.009346700000605779,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [435] Microsoft is committed to sustainability and our approach to addressing climate change sta",
+     "Microsoft Annual Report 2024 v1 [52] Microsoft\u2019s approach to addressing climate change starts with the sustainability of our ow",
+     "Microsoft Annual Report 2024 v1 [21] Finally, we are on a journey to build a more sustainable future, from addressing our own e"
+    ]
+   },
+   {
+    "id": "q11",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.008275000000139698,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [687] On September 14, 2021, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2025 v1 [419] On September 14, 2021, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2024 v1 [341] On September 18, 2019, our Board of Directors approved a share repurchase program authoriz"
+    ]
+   },
+   {
+    "id": "q12",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 1,
+    "rr": 0.125,
+    "ndcg": 0.1480409554829326,
+    "latency": 0.01011810000090918,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [245] In December 2023, the FASB issued a new standard to improve income tax disclosures. The gu",
+     "Microsoft Financial Statements FY25 v1 [822] Table: Yearly Income Statements (Yearly Income Statements; (In millions, except per share ",
+     "Microsoft Annual Report 2024 v1 [130] Adjusted gross margin, operating income, net income, and diluted earnings per share (\u201cEPS\u201d"
+    ]
+   },
+   {
+    "id": "q13",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.026939399998809677,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [690] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2025 v1 [422] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2024 v1 [344] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye"
+    ]
+   },
+   {
+    "id": "q14",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.011854200000016135,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [136] \u2022 Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and servic",
+     "Microsoft Annual Report 2025 v1 [500] \u2022 Operating expenses increased $1.5 billion or 7% driven by investments in cloud and AI en",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other "
+    ]
+   },
+   {
+    "id": "q15",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.008115399999951478,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [14] We are bringing great games to more people on more devices. With our acquisition of Activi",
+     "Microsoft Annual Report 2024 v1 [111] \u2022 Devices revenue decreased 15%.\n\u2022 Xbox content and services revenue increased 50% driven ",
+     "Microsoft Annual Report 2024 v1 [285] During fiscal years 2024, 2023, and 2022, depreciation expense was $15.2 billion, $11.0 bi"
+    ]
+   },
+   {
+    "id": "q16",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.0070095000010041986,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [110] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2024 v1 [131] Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intel"
+    ]
+   },
+   {
+    "id": "q17",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.008779699999649893,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [115] Our success is highly dependent on our ability to attract and retain qualified employees. ",
+     "Microsoft Annual Report 2025 v1 [482] Our success is highly dependent on our ability to attract and retain qualified employees. ",
+     "Microsoft Annual Report 2024 v1 [58] Microsoft aims to recruit, develop, and retain world-changing talent from a diversity of b"
+    ]
+   },
+   {
+    "id": "q18",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.0069590999992215075,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [803] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Financial Statements FY24 v1 [760] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Financial Statements FY25 v1 [804] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite"
+    ]
+   },
+   {
+    "id": "q19",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.01307959999940067,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [828] Table: CapEx (Capital Expenditures Including Assets Acquired Under Capital Leases; (In bil",
+     "Microsoft Financial Statements FY24 v1 [785] Table: CapEx (Capital Expenditures Including Assets Acquired Under Capital Leases; (In bil",
+     "Microsoft Annual Report 2025 v1 [521] We issue debt to take advantage of favorable pricing and liquidity in the debt markets, re"
+    ]
+   },
+   {
+    "id": "q20",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.007110399999874062,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [823] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Financial Statements FY25 v1 [825] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Annual Report 2025 v1 [422] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye"
+    ]
+   },
+   {
+    "id": "q21",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.02938189999986207,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2025 v1 [500] \u2022 Operating expenses increased $1.5 billion or 7% driven by investments in cloud and AI en",
+     "Microsoft Financial Statements FY25 v1 [817] Table: Products & Services History (Revenue - Significant Product and Service Offerings; ("
+    ]
+   },
+   {
+    "id": "q22",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.008183100000678678,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [802] Table: Cash Flows (CASH FLOWS STATEMENTS; (In millions) (Unaudited))\nEffect of foreign exc",
+     "Microsoft Financial Statements FY25 v1 [793] Table: Balance Sheets (BALANCE SHEETS; (In millions) (Unaudited))\nCurrent assets > Cash an",
+     "Microsoft Financial Statements FY24 v1 [759] Table: Cash Flows (CASH FLOWS STATEMENTS; (In millions) (Unaudited))\nEffect of foreign exc"
+    ]
+   },
+   {
+    "id": "q23",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.019971199999417877,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [821] Table: Yearly Income Statements (Yearly Income Statements; (In millions, except per share ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1167] Table: B.1 Technology Survey\nColumn 1: Immediate deployment; Category: Immediate; Column 3",
+     "Microsoft Annual Report 2025 v1 [460] We protect our intellectual property investments in a variety of ways. We work actively in"
+    ]
+   },
+   {
+    "id": "q24",
+    "kind": "compare",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.9197207891481876,
+    "latency": 0.009567499999320717,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [499] \u2022 Gross margin increased $11.2 billion or 13% driven by growth in Microsoft 365 Commercial",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur"
+    ]
+   },
+   {
+    "id": "q25",
+    "kind": "compare",
+    "recall5": 0.5,
+    "recall10": 0.5,
+    "rr": 0.2,
+    "ndcg": 0.23719771276929622,
+    "latency": 0.028676800000539515,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [482] Our success is highly dependent on our ability to attract and retain qualified employees. ",
+     "Microsoft Annual Report 2025 v1 [513] Our effective tax rate for both fiscal years 2025 and 2024 was 18%. Our effective tax rate",
+     "Microsoft Annual Report 2025 v1 [549] Table: (In millions) (Risk Categories)\nThe following table sets forth the potential loss i"
+    ]
+   },
+   {
+    "id": "q26",
+    "kind": "compare",
+    "recall5": 0.5,
+    "recall10": 0.5,
+    "rr": 0.25,
+    "ndcg": 0.16812753627111746,
+    "latency": 0.008872999998857267,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [485] We use metrics in assessing the performance of our business and to make informed decisions",
+     "Microsoft Annual Report 2024 v1 [131] Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intel",
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur"
+    ]
+   },
+   {
+    "id": "q27",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.25,
+    "ndcg": 0.2640681225725909,
+    "latency": 0.00766000000112399,
+    "top": [
+     "NIST Cybersecurity Framework v2 [967] \u2022 PROTECT (PR) \u2014 Safeguards to manage the organization\u2019s cybersecurity risks are used. Onc",
+     "NIST Cybersecurity Framework v2 [1192] This diagram illustrates the core functions of the NIST Cybersecurity Framework. It featur",
+     "NIST Cybersecurity Framework v2 [1194] Fig. 2. CSF Functions\nThis diagram illustrates the core functions of the NIST Cybersecurit"
+    ]
+   },
+   {
+    "id": "q28",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "latency": 0.005822700000862824,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1015] CSF Category A group of related cybersecurity outcomes that collectively comprise a CSF Fu",
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [991] This appendix describes the Functions, Categories, and Subcategories of the CSF Core. Tabl"
+    ]
+   },
+   {
+    "id": "q29",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.9197207891481876,
+    "latency": 0.023681499998929212,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1195] Fig. 3. Steps for creating and using a CSF Organizational Profile\nThis diagram illustrates",
+     "NIST Cybersecurity Framework v2 [973] A Community Profile is a baseline of CSF outcomes that is created and published to address",
+     "NIST Cybersecurity Framework v2 [974] 1. Scope the Organizational Profile. Document the high-level facts and assumptions on whic"
+    ]
+   },
+   {
+    "id": "q30",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.026438299999426818,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1198] Fig. 6. Cybersecurity and privacy risk relationship\nThis Venn diagram illustrates the rela",
+     "NIST Cybersecurity Framework v2 [987] \u2022 Cybersecurity risk management and assessment: The CSF can be integrated with established",
+     "NIST Cybersecurity Framework v2 [988] Cybersecurity risk management is essential for addressing privacy risks related to the los"
+    ]
+   },
+   {
+    "id": "q31",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.03001120000044466,
+    "top": [
+     "NIST Cybersecurity Framework v2 [992] Table: Appendix A. CSF Core\nFunction: Govern (GV); Category: Organizational Context; Categ",
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [1015] CSF Category A group of related cybersecurity outcomes that collectively comprise a CSF Fu"
+    ]
+   },
+   {
+    "id": "q32",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.006767900000340887,
+    "top": [
+     "NIST Cybersecurity Framework v2 [960] This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF). It in",
+     "NIST Cybersecurity Framework v1 [862] The Framework Core provides a set of activities to achieve specific cybersecurity outcomes",
+     "NIST Cybersecurity Framework v1 [853] The Framework is a risk-based approach to managing cybersecurity risk, and is composed of "
+    ]
+   },
+   {
+    "id": "q33",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.006032700001014746,
+    "top": [
+     "NIST Cybersecurity Framework v1 [832] Table: Note to Readers on the Update\nColumn 1: Greatly expanded explanation of using Frame",
+     "NIST Cybersecurity Framework v1 [888] between multiple levels of organizations. Supply chains begin with the sourcing of product",
+     "NIST Cybersecurity Framework v1 [887] The Framework provides a common language to communicate requirements among interdependent "
+    ]
+   },
+   {
+    "id": "q34",
+    "kind": "version",
+    "recall5": 0.5,
+    "recall10": 0.5,
+    "rr": 0.25,
+    "ndcg": 0.20210734650054757,
+    "latency": 0.008343900000909343,
+    "top": [
+     "NIST Cybersecurity Framework v2 [991] This appendix describes the Functions, Categories, and Subcategories of the CSF Core. Tabl",
+     "NIST Cybersecurity Framework v2 [960] This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF). It in",
+     "NIST Cybersecurity Framework v2 [1193] Fig. 1. CSF Core structure\nThis diagram illustrates the hierarchical structure of the NIST"
+    ]
+   },
+   {
+    "id": "q35",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.2,
+    "ndcg": 0.38685280723454163,
+    "latency": 0.029832700000042678,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1199] Figure 1: Zero Trust Access\nThis diagram illustrates the fundamental concept of Zero Trust",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1053] This definition focuses on the crux of the issue, which is the goal to prevent unauthorize"
+    ]
+   },
+   {
+    "id": "q36",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.0074528000004647765,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1056] Many definitions and discussions of ZT stress the concept of removing wide-area perimeter ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1062] The above tenets attempt to be technology agnostic. For example, \u201cuser identification (ID)",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1059] Environmental attributes may include such factors as requestor"
+    ]
+   },
+   {
+    "id": "q37",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.25,
+    "ndcg": 0.43067655807339306,
+    "latency": 0.007463300000381423,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1066] There are numerous logical components that make up a ZTA deployment in an enterprise. Thes",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1079] In this deployment model, the PEP is divided into two components that reside on the resour",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1153] When enough confidence is gained and the workflow policy set is refined, the enterprise en"
+    ]
+   },
+   {
+    "id": "q38",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8503449055347546,
+    "latency": 0.009337499999674037,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1203] Figure 5: Resource Portal Model\nThis diagram illustrates the Resource Portal model within ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1201] Figure 3: Device Agent/Gateway Model\nThis diagram illustrates the Device Agent/Gateway mod"
+    ]
+   },
+   {
+    "id": "q39",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8503449055347546,
+    "latency": 0.006166899998788722,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1205] Figure 7: Trust Algorithm Input\nThis diagram illustrates the various inputs that feed into",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1089] location (network location and geolocation), and patch level. Depending on the asset state",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1090] The weight of importance for each data source may be a proprietary algorithm or may be con"
+    ]
+   },
+   {
+    "id": "q40",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.0062193000012484845,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1082] This deployment model is a variation of the device agent/gateway model above. In this mode",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1202] Figure 4: Enclave Gateway Model\nThis diagram illustrates the Enclave Gateway Model for a Z",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1084] In this deployment model, the PEP is a single component that acts as a gateway for subject"
+    ]
+   }
+  ],
+  "hybrid": [
+   {
+    "id": "q01",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.04411980000077165,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2025 v1 [482] Our success is highly dependent on our ability to attract and retain qualified employees. "
+    ]
+   },
+   {
+    "id": "q02",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.058217899999363,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [58] Microsoft aims to recruit, develop, and retain world-changing talent from a diversity of b",
+     "Microsoft Annual Report 2025 v1 [714] Table: (In millions)\nRevenue, classified by significant product and service offerings, was",
+     "Microsoft Annual Report 2025 v1 [455] Xbox and our cloud gaming services face competition from various online gaming ecosystems "
+    ]
+   },
+   {
+    "id": "q03",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.05259210000076564,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [499] \u2022 Gross margin increased $11.2 billion or 13% driven by growth in Microsoft 365 Commercial",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen"
+    ]
+   },
+   {
+    "id": "q04",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.06063130000075034,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [85] We have regional operations service centers that support our operations, including custome",
+     "Microsoft Annual Report 2025 v1 [457] In addition to our operations centers, we also operate datacenters throughout each of thes",
+     "Microsoft Annual Report 2025 v1 [406] We continue to lead the AI infrastructure wave. We opened new datacenters across six conti"
+    ]
+   },
+   {
+    "id": "q05",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.02423079999971378,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [10] And with Copilot Studio, customers can extend Copilot with agents and build their own agen",
+     "Microsoft Annual Report 2025 v1 [408] Our Copilot family of products is helping people thrive at home, at school, and at work. T",
+     "Microsoft Annual Report 2024 v1 [43] Together, the Microsoft Cloud, Dynamics 365, Microsoft Teams, and our AI offerings bring a"
+    ]
+   },
+   {
+    "id": "q06",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.04686219999894092,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [513] Our effective tax rate for both fiscal years 2025 and 2024 was 18%. Our effective tax rate",
+     "Microsoft Annual Report 2025 v1 [668] The decrease from the federal statutory rate in fiscal years 2025, 2024, and 2023 is prima",
+     "Microsoft Annual Report 2024 v1 [149] Our effective tax rate for fiscal years 2024 and 2023 was 18% and 19%, respectively. The d"
+    ]
+   },
+   {
+    "id": "q07",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.25,
+    "ndcg": 0.43067655807339306,
+    "latency": 0.060156400000778376,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [370] We have audited the accompanying consolidated balance sheets of Microsoft Corporation and ",
+     "Microsoft Annual Report 2024 v1 [380] \u2022 When assessing the reasonableness of assumptions related to forecasted revenue and expen",
+     "Microsoft Annual Report 2025 v1 [718] We have audited the accompanying consolidated balance sheets of Microsoft Corporation and "
+    ]
+   },
+   {
+    "id": "q08",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.037459600000147475,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [684] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "Microsoft Annual Report 2024 v1 [338] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "Microsoft Annual Report 2024 v1 [88] \u2022 Microsoft Security \u2013 focuses on delivering a comprehensive portfolio of services that pr"
+    ]
+   },
+   {
+    "id": "q09",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.04077980000147363,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [498] Productivity and Business Processes\nRevenue increased $14.0 billion or 13%.\n\u2022 Microsoft 36",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2024 v1 [66] Growth will depend on our ability to increase the number of LinkedIn members and our abili"
+    ]
+   },
+   {
+    "id": "q10",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.05465160000130709,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [52] Microsoft\u2019s approach to addressing climate change starts with the sustainability of our ow",
+     "Microsoft Annual Report 2025 v1 [435] Microsoft is committed to sustainability and our approach to addressing climate change sta",
+     "Microsoft Annual Report 2024 v1 [21] Finally, we are on a journey to build a more sustainable future, from addressing our own e"
+    ]
+   },
+   {
+    "id": "q11",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "latency": 0.06443579999904614,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [687] On September 14, 2021, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2024 v1 [341] On September 18, 2019, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2024 v1 [28] On September 18, 2019, our Board of Directors approved a share repurchase program authoriz"
+    ]
+   },
+   {
+    "id": "q12",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.04192010000042501,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [646] Table: (In millions, except per share amounts)\nFollowing are the supplemental consolidated",
+     "Microsoft Annual Report 2024 v1 [245] In December 2023, the FASB issued a new standard to improve income tax disclosures. The gu",
+     "Microsoft Financial Statements FY25 v1 [822] Table: Yearly Income Statements (Yearly Income Statements; (In millions, except per share "
+    ]
+   },
+   {
+    "id": "q13",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6509209298071326,
+    "latency": 0.06854329999987385,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [31] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2025 v1 [690] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2024 v1 [344] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye"
+    ]
+   },
+   {
+    "id": "q14",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.7903864795495061,
+    "latency": 0.06980330000078538,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [136] \u2022 Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and servic",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [500] \u2022 Operating expenses increased $1.5 billion or 7% driven by investments in cloud and AI en"
+    ]
+   },
+   {
+    "id": "q15",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.049571800000194344,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [14] We are bringing great games to more people on more devices. With our acquisition of Activi",
+     "Microsoft Annual Report 2024 v1 [111] \u2022 Devices revenue decreased 15%.\n\u2022 Xbox content and services revenue increased 50% driven ",
+     "Microsoft Annual Report 2024 v1 [378] Business Combinations \u2013 Estimate for Valuation of Acquired Intangible Assets \u2013 Refer to No"
+    ]
+   },
+   {
+    "id": "q16",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.04170420000082231,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [110] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur"
+    ]
+   },
+   {
+    "id": "q17",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.2,
+    "ndcg": 0.38685280723454163,
+    "latency": 0.06812160000117728,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [115] Our success is highly dependent on our ability to attract and retain qualified employees. ",
+     "Microsoft Annual Report 2024 v1 [364] Table: (In millions)\nNo sales to an individual customer or country other than the United S",
+     "Microsoft Annual Report 2024 v1 [38] GENERAL"
+    ]
+   },
+   {
+    "id": "q18",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.05394140000134939,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [803] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Financial Statements FY24 v1 [760] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Financial Statements FY25 v1 [804] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite"
+    ]
+   },
+   {
+    "id": "q19",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.0478530000000319,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [828] Table: CapEx (Capital Expenditures Including Assets Acquired Under Capital Leases; (In bil",
+     "Microsoft Financial Statements FY24 v1 [785] Table: CapEx (Capital Expenditures Including Assets Acquired Under Capital Leases; (In bil",
+     "Microsoft Annual Report 2025 v1 [497] Table: Fiscal Year 2025 Compared with Fiscal Year 2024\n(In millions, except percentages): "
+    ]
+   },
+   {
+    "id": "q20",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.039796599998226156,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [825] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Financial Statements FY25 v1 [823] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Financial Statements FY25 v1 [826] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep"
+    ]
+   },
+   {
+    "id": "q21",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.2,
+    "ndcg": 0.38685280723454163,
+    "latency": 0.039971099999092985,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [500] \u2022 Operating expenses increased $1.5 billion or 7% driven by investments in cloud and AI en",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2024 v1 [136] \u2022 Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and servic"
+    ]
+   },
+   {
+    "id": "q22",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.04721909999898344,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [793] Table: Balance Sheets (BALANCE SHEETS; (In millions) (Unaudited))\nCurrent assets > Cash an",
+     "Microsoft Financial Statements FY25 v1 [802] Table: Cash Flows (CASH FLOWS STATEMENTS; (In millions) (Unaudited))\nEffect of foreign exc",
+     "Microsoft Financial Statements FY24 v1 [750] Table: Balance Sheets (BALANCE SHEETS; (In millions) (Unaudited))\nCurrent assets > Cash an"
+    ]
+   },
+   {
+    "id": "q23",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.11313349999909406,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [821] Table: Yearly Income Statements (Yearly Income Statements; (In millions, except per share ",
+     "Microsoft Financial Statements FY25 v1 [817] Table: Products & Services History (Revenue - Significant Product and Service Offerings; (",
+     "Microsoft Financial Statements FY25 v1 [818] Table: Products & Services History (Revenue - Significant Product and Service Offerings; ("
+    ]
+   },
+   {
+    "id": "q24",
+    "kind": "compare",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.05553489999874728,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur",
+     "Microsoft Annual Report 2025 v1 [499] \u2022 Gross margin increased $11.2 billion or 13% driven by growth in Microsoft 365 Commercial",
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other "
+    ]
+   },
+   {
+    "id": "q25",
+    "kind": "compare",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.06009959999937564,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [38] GENERAL",
+     "Microsoft Annual Report 2025 v1 [482] Our success is highly dependent on our ability to attract and retain qualified employees. ",
+     "Microsoft Annual Report 2025 v1 [513] Our effective tax rate for both fiscal years 2025 and 2024 was 18%. Our effective tax rate"
+    ]
+   },
+   {
+    "id": "q26",
+    "kind": "compare",
+    "recall5": 0.5,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.5294362295028773,
+    "latency": 0.056087000000843545,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [477] We generate revenue by offering a wide range of cloud-based solutions, content, and other ",
+     "Microsoft Annual Report 2025 v1 [485] We use metrics in assessing the performance of our business and to make informed decisions",
+     "Microsoft Annual Report 2024 v1 [131] Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intel"
+    ]
+   },
+   {
+    "id": "q27",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.04565809999985504,
+    "top": [
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [967] \u2022 PROTECT (PR) \u2014 Safeguards to manage the organization\u2019s cybersecurity risks are used. Onc",
+     "NIST Cybersecurity Framework v2 [1192] This diagram illustrates the core functions of the NIST Cybersecurity Framework. It featur"
+    ]
+   },
+   {
+    "id": "q28",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "latency": 0.05424239999956626,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1015] CSF Category A group of related cybersecurity outcomes that collectively comprise a CSF Fu",
+     "NIST Cybersecurity Framework v2 [969] Figure 2 shows the CSF Functions as a wheel because all of the Functions relate to one ano",
+     "NIST Cybersecurity Framework v2 [970] Fig. 2. CSF Functions The Functions should be addressed concurrently. Actions that support"
+    ]
+   },
+   {
+    "id": "q29",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.9197207891481876,
+    "latency": 0.03483319999941159,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1195] Fig. 3. Steps for creating and using a CSF Organizational Profile\nThis diagram illustrates",
+     "NIST Cybersecurity Framework v2 [973] A Community Profile is a baseline of CSF outcomes that is created and published to address",
+     "NIST Cybersecurity Framework v2 [974] 1. Scope the Organizational Profile. Document the high-level facts and assumptions on whic"
+    ]
+   },
+   {
+    "id": "q30",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.04504829999859794,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1198] Fig. 6. Cybersecurity and privacy risk relationship\nThis Venn diagram illustrates the rela",
+     "NIST Cybersecurity Framework v2 [987] \u2022 Cybersecurity risk management and assessment: The CSF can be integrated with established",
+     "NIST Cybersecurity Framework v2 [988] Cybersecurity risk management is essential for addressing privacy risks related to the los"
+    ]
+   },
+   {
+    "id": "q31",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 0.0437683999989531,
+    "top": [
+     "NIST Cybersecurity Framework v2 [992] Table: Appendix A. CSF Core\nFunction: Govern (GV); Category: Organizational Context; Categ",
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [970] Fig. 2. CSF Functions The Functions should be addressed concurrently. Actions that support"
+    ]
+   },
+   {
+    "id": "q32",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 0.06810760000007576,
+    "top": [
+     "NIST Cybersecurity Framework v2 [960] This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF). It in",
+     "NIST Cybersecurity Framework v1 [853] The Framework is a risk-based approach to managing cybersecurity risk, and is composed of ",
+     "NIST Cybersecurity Framework v1 [862] The Framework Core provides a set of activities to achieve specific cybersecurity outcomes"
+    ]
+   },
+   {
+    "id": "q33",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.039925199998833705,
+    "top": [
+     "NIST Cybersecurity Framework v1 [832] Table: Note to Readers on the Update\nColumn 1: Greatly expanded explanation of using Frame",
+     "NIST Cybersecurity Framework v1 [888] between multiple levels of organizations. Supply chains begin with the sourcing of product",
+     "NIST Cybersecurity Framework v1 [872] It collaborates with and receives information from other entities regularly that complemen"
+    ]
+   },
+   {
+    "id": "q34",
+    "kind": "version",
+    "recall5": 0.5,
+    "recall10": 0.5,
+    "rr": 0.25,
+    "ndcg": 0.20210734650054757,
+    "latency": 0.06058420000044862,
+    "top": [
+     "NIST Cybersecurity Framework v2 [991] This appendix describes the Functions, Categories, and Subcategories of the CSF Core. Tabl",
+     "NIST Cybersecurity Framework v2 [960] This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF). It in",
+     "NIST Cybersecurity Framework v2 [994] The CSF Core, Informative References, and Implementation Examples are available on the CSF"
+    ]
+   },
+   {
+    "id": "q35",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 0.04173350000019127,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1199] Figure 1: Zero Trust Access\nThis diagram illustrates the fundamental concept of Zero Trust",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1068] \u2022 Policy enforcement point (PEP): This system is responsible for enabling, monitoring, and"
+    ]
+   },
+   {
+    "id": "q36",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 0.03463290000036068,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1056] Many definitions and discussions of ZT stress the concept of removing wide-area perimeter ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1022] Zero trust (ZT) is the term for an evolving set of cybersecurity paradigms that move defen",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1062] The above tenets attempt to be technology agnostic. For example, \u201cuser identification (ID)"
+    ]
+   },
+   {
+    "id": "q37",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.042092900001080125,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1067] \u2022 Policy administrator (PA): This component is responsible for establishing and/or shuttin",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1066] There are numerous logical components that make up a ZTA deployment in an enterprise. Thes",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1113] In ZTA, the policy engine and policy administrator are the key components of the entire en"
+    ]
+   },
+   {
+    "id": "q38",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8315546295836225,
+    "latency": 0.04132910000043921,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1203] Figure 5: Resource Portal Model\nThis diagram illustrates the Resource Portal model within ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1096] In a ZT environment, there should be a separation (logical or possibly physical) of the co"
+    ]
+   },
+   {
+    "id": "q39",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 0.042039800000566174,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1205] Figure 7: Trust Algorithm Input\nThis diagram illustrates the various inputs that feed into",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1087] For an enterprise with a ZTA deployment, the policy engine can be thought of as the brain ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1089] location (network location and geolocation), and patch level. Depending on the asset state"
+    ]
+   },
+   {
+    "id": "q40",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "latency": 0.05553970000073605,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1082] This deployment model is a variation of the device agent/gateway model above. In this mode",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1083] This model is useful for enterprises that have legacy applications or on-premises data cen",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1084] In this deployment model, the PEP is a single component that acts as a gateway for subject"
+    ]
+   }
+  ],
+  "rerank": [
+   {
+    "id": "q01",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 1,
+    "rr": 0.1,
+    "ndcg": 0.2890648263178879,
+    "latency": 4.97315879999951,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2025 v1 [498] Productivity and Business Processes\nRevenue increased $14.0 billion or 13%.\n\u2022 Microsoft 36",
+     "Microsoft Annual Report 2025 v1 [715] Our Microsoft Cloud revenue, which includes Microsoft 365 Commercial cloud, Azure and othe"
+    ]
+   },
+   {
+    "id": "q02",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 4.313235800000257,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [58] Microsoft aims to recruit, develop, and retain world-changing talent from a diversity of b",
+     "Microsoft Annual Report 2025 v1 [455] Xbox and our cloud gaming services face competition from various online gaming ecosystems ",
+     "Microsoft Annual Report 2025 v1 [403] Through SFI, we have dedicated the equivalent of 34,000 full-time engineers to our highest"
+    ]
+   },
+   {
+    "id": "q03",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6309297535714575,
+    "latency": 4.068173300000126,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur",
+     "Microsoft Annual Report 2025 v1 [499] \u2022 Gross margin increased $11.2 billion or 13% driven by growth in Microsoft 365 Commercial",
+     "Microsoft Annual Report 2025 v1 [715] Our Microsoft Cloud revenue, which includes Microsoft 365 Commercial cloud, Azure and othe"
+    ]
+   },
+   {
+    "id": "q04",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 3.5241532000000007,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [406] We continue to lead the AI infrastructure wave. We opened new datacenters across six conti",
+     "Microsoft Annual Report 2024 v1 [85] We have regional operations service centers that support our operations, including custome",
+     "Microsoft Annual Report 2025 v1 [457] In addition to our operations centers, we also operate datacenters throughout each of thes"
+    ]
+   },
+   {
+    "id": "q05",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.25,
+    "ndcg": 0.43067655807339306,
+    "latency": 3.0194014000007883,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [10] And with Copilot Studio, customers can extend Copilot with agents and build their own agen",
+     "Microsoft Annual Report 2024 v1 [11] We are also extending Copilot to specific industries, including healthcare. With DAX Copil",
+     "Microsoft Annual Report 2024 v1 [9] We are also integrating generative AI across Power Platform, enabling anyone to use natura"
+    ]
+   },
+   {
+    "id": "q06",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 5.3549230999997235,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [513] Our effective tax rate for both fiscal years 2025 and 2024 was 18%. Our effective tax rate",
+     "Microsoft Annual Report 2024 v1 [149] Our effective tax rate for fiscal years 2024 and 2023 was 18% and 19%, respectively. The d",
+     "Microsoft Annual Report 2024 v1 [322] Income taxes paid, net of refunds, were $23.4 billion, $23.1 billion, and $16.0 billion in"
+    ]
+   },
+   {
+    "id": "q07",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 2.770834699998886,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [370] We have audited the accompanying consolidated balance sheets of Microsoft Corporation and ",
+     "Microsoft Annual Report 2025 v1 [718] We have audited the accompanying consolidated balance sheets of Microsoft Corporation and ",
+     "Microsoft Annual Report 2024 v1 [183] The Board of Directors, through its Audit Committee, consisting solely of independent dire"
+    ]
+   },
+   {
+    "id": "q08",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 4.406254699999408,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [684] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "Microsoft Annual Report 2024 v1 [338] In 2018, the Irish Data Protection Commission (\u201cIDPC\u201d) began investigating a complaint aga",
+     "Microsoft Annual Report 2024 v1 [88] \u2022 Microsoft Security \u2013 focuses on delivering a comprehensive portfolio of services that pr"
+    ]
+   },
+   {
+    "id": "q09",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.25,
+    "ndcg": 0.43067655807339306,
+    "latency": 5.057278800000859,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [715] Our Microsoft Cloud revenue, which includes Microsoft 365 Commercial cloud, Azure and othe",
+     "Microsoft Annual Report 2024 v1 [134] Productivity and Business Processes\nRevenue increased $8.5 billion or 12%.\n\u2022 Office Commer",
+     "Microsoft Annual Report 2024 v1 [367] We have recast certain prior period amounts to conform to the way we internally manage and"
+    ]
+   },
+   {
+    "id": "q10",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 3.7499843000005058,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [435] Microsoft is committed to sustainability and our approach to addressing climate change sta",
+     "Microsoft Annual Report 2024 v1 [52] Microsoft\u2019s approach to addressing climate change starts with the sustainability of our ow",
+     "Microsoft Annual Report 2024 v1 [53] \u2022 Reducing our indirect emissions (Scope 3).\n\u2022 Reducing our water use and replenishing mor"
+    ]
+   },
+   {
+    "id": "q11",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 4.054919099999097,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [687] On September 14, 2021, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2025 v1 [419] On September 14, 2021, our Board of Directors approved a share repurchase program authoriz",
+     "Microsoft Annual Report 2024 v1 [341] On September 18, 2019, our Board of Directors approved a share repurchase program authoriz"
+    ]
+   },
+   {
+    "id": "q12",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 1,
+    "rr": 0.16666666666666666,
+    "ndcg": 0.3235866969737877,
+    "latency": 4.018282000000909,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [646] Table: (In millions, except per share amounts)\nFollowing are the supplemental consolidated",
+     "Microsoft Annual Report 2024 v1 [130] Adjusted gross margin, operating income, net income, and diluted earnings per share (\u201cEPS\u201d",
+     "Microsoft Annual Report 2024 v1 [191] Table: (In millions, except per share amounts)\nDiluted: Column 1 = $ 11.80; Column 2 = $ 9"
+    ]
+   },
+   {
+    "id": "q13",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.9197207891481876,
+    "latency": 5.480558700000984,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [690] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2024 v1 [344] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye",
+     "Microsoft Annual Report 2025 v1 [422] Table: Declaration Date\nOur Board of Directors declared the following dividends:\nFiscal Ye"
+    ]
+   },
+   {
+    "id": "q14",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "latency": 3.8612391999995452,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [136] \u2022 Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and servic",
+     "Microsoft Annual Report 2025 v1 [500] \u2022 Operating expenses increased $1.5 billion or 7% driven by investments in cloud and AI en",
+     "Microsoft Annual Report 2025 v1 [493] Table: More Personal Computing\nWindows OEM and Devices revenue growth: Xbox content and se"
+    ]
+   },
+   {
+    "id": "q15",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 3.1866291999995155,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [14] We are bringing great games to more people on more devices. With our acquisition of Activi",
+     "Microsoft Annual Report 2024 v1 [111] \u2022 Devices revenue decreased 15%.\n\u2022 Xbox content and services revenue increased 50% driven ",
+     "Microsoft Annual Report 2024 v1 [289] Table: (In millions)\nFollowing is the net impact of the Activision Blizzard acquisition on"
+    ]
+   },
+   {
+    "id": "q16",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.6509209298071326,
+    "latency": 5.485645599999771,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [715] Our Microsoft Cloud revenue, which includes Microsoft 365 Commercial cloud, Azure and othe",
+     "Microsoft Annual Report 2024 v1 [367] We have recast certain prior period amounts to conform to the way we internally manage and",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen"
+    ]
+   },
+   {
+    "id": "q17",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 4.1934111999999,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [58] Microsoft aims to recruit, develop, and retain world-changing talent from a diversity of b",
+     "Microsoft Annual Report 2024 v1 [364] Table: (In millions)\nNo sales to an individual customer or country other than the United S",
+     "Microsoft Annual Report 2025 v1 [712] Table: (In millions)\nNo sales to an individual customer or country other than the United S"
+    ]
+   },
+   {
+    "id": "q18",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 4.488226299999951,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [803] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Financial Statements FY24 v1 [760] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite",
+     "Microsoft Financial Statements FY25 v1 [804] Table: Segment Revenue & OI (SEGMENT REVENUE AND OPERATING INCOME; (In millions) (Unaudite"
+    ]
+   },
+   {
+    "id": "q19",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.2,
+    "ndcg": 0.38685280723454163,
+    "latency": 3.9884227000002284,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [520] Cash from operations increased $17.6 billion to $136.2 billion for fiscal year 2025, prima",
+     "Microsoft Annual Report 2025 v1 [503] Research and development expenses increased $3.0 billion or 10% driven by investments in c",
+     "Microsoft Annual Report 2025 v1 [529] During fiscal years 2025 and 2024, our Board of Directors declared dividends totaling $24."
+    ]
+   },
+   {
+    "id": "q20",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 6.866577700000562,
+    "top": [
+     "Microsoft Financial Statements FY25 v1 [823] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Financial Statements FY25 v1 [825] Table: Return of Cash to Shareholders (Return of Cash to Shareholders; (In billions, excep",
+     "Microsoft Financial Statements FY25 v1 [822] Table: Yearly Income Statements (Yearly Income Statements; (In millions, except per share "
+    ]
+   },
+   {
+    "id": "q21",
+    "kind": "table",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 4.314120200000616,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [136] \u2022 Gaming revenue increased $6.0 billion or 39% driven by growth in Xbox content and servic",
+     "Microsoft Annual Report 2025 v1 [500] \u2022 Operating expenses increased $1.5 billion or 7% driven by investments in cloud and AI en",
+     "Microsoft Annual Report 2025 v1 [509] General and administrative expenses decreased $386 million or 5% driven by Gaming, includi"
+    ]
+   },
+   {
+    "id": "q22",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5437713091520254,
+    "latency": 8.21521919999941,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [517] Cash, cash equivalents, and short-term investments totaled $94.6 billion and $75.5 billion",
+     "Microsoft Annual Report 2024 v1 [156] Cash, cash equivalents, and short-term investments totaled $75.5 billion and $111.3 billio",
+     "Microsoft Financial Statements FY25 v1 [802] Table: Cash Flows (CASH FLOWS STATEMENTS; (In millions) (Unaudited))\nEffect of foreign exc"
+    ]
+   },
+   {
+    "id": "q23",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5706417189553201,
+    "latency": 5.267597500000193,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [503] Research and development expenses increased $3.0 billion or 10% driven by investments in c",
+     "Microsoft Annual Report 2024 v1 [139] Research and development expenses increased $2.3 billion or 9% driven by Gaming, with 7 po",
+     "Microsoft Financial Statements FY25 v1 [821] Table: Yearly Income Statements (Yearly Income Statements; (In millions, except per share "
+    ]
+   },
+   {
+    "id": "q24",
+    "kind": "compare",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 3.9554160999996384,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur",
+     "Microsoft Annual Report 2025 v1 [499] \u2022 Gross margin increased $11.2 billion or 13% driven by growth in Microsoft 365 Commercial",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen"
+    ]
+   },
+   {
+    "id": "q25",
+    "kind": "compare",
+    "recall5": 0,
+    "recall10": 0,
+    "rr": 0.0,
+    "ndcg": 0.0,
+    "latency": 3.4424197000007553,
+    "top": [
+     "Microsoft Annual Report 2025 v1 [549] Table: (In millions) (Risk Categories)\nThe following table sets forth the potential loss i",
+     "Microsoft Annual Report 2025 v1 [513] Our effective tax rate for both fiscal years 2025 and 2024 was 18%. Our effective tax rate",
+     "Microsoft Annual Report 2024 v1 [189] Table: (In millions) (Risk Categories; Foreign currency \u2013 Revenue)\nThe following table set"
+    ]
+   },
+   {
+    "id": "q26",
+    "kind": "compare",
+    "recall5": 0,
+    "recall10": 1,
+    "rr": 0.16666666666666666,
+    "ndcg": 0.5051791985607764,
+    "latency": 4.587925099998756,
+    "top": [
+     "Microsoft Annual Report 2024 v1 [131] Revenue increased $33.2 billion or 16% driven by growth across each of our segments. Intel",
+     "Microsoft Annual Report 2025 v1 [496] Revenue increased $36.6 billion or 15% with growth across each of our segments. Intelligen",
+     "Microsoft Annual Report 2024 v1 [135] \u2022 Server products and cloud services revenue increased $17.8 billion or 22% driven by Azur"
+    ]
+   },
+   {
+    "id": "q27",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.5,
+    "ndcg": 0.38685280723454163,
+    "latency": 3.225603400000182,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1192] This diagram illustrates the core functions of the NIST Cybersecurity Framework. It featur",
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [1194] Fig. 2. CSF Functions\nThis diagram illustrates the core functions of the NIST Cybersecurit"
+    ]
+   },
+   {
+    "id": "q28",
+    "kind": "text",
+    "recall5": 0,
+    "recall10": 1,
+    "rr": 0.16666666666666666,
+    "ndcg": 0.39564672360221187,
+    "latency": 4.470771299998887,
+    "top": [
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [1194] Fig. 2. CSF Functions\nThis diagram illustrates the core functions of the NIST Cybersecurit",
+     "NIST Cybersecurity Framework v2 [969] Figure 2 shows the CSF Functions as a wheel because all of the Functions relate to one ano"
+    ]
+   },
+   {
+    "id": "q29",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8772153153380493,
+    "latency": 3.253744800000277,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1195] Fig. 3. Steps for creating and using a CSF Organizational Profile\nThis diagram illustrates",
+     "NIST Cybersecurity Framework v2 [973] A Community Profile is a baseline of CSF outcomes that is created and published to address",
+     "NIST Cybersecurity Framework v2 [975] Conduct a gap analysis to identify and analyze the differences between the Current and Tar"
+    ]
+   },
+   {
+    "id": "q30",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.9197207891481876,
+    "latency": 3.3769711000004463,
+    "top": [
+     "NIST Cybersecurity Framework v2 [1198] Fig. 6. Cybersecurity and privacy risk relationship\nThis Venn diagram illustrates the rela",
+     "NIST Cybersecurity Framework v2 [988] Cybersecurity risk management is essential for addressing privacy risks related to the los",
+     "NIST Cybersecurity Framework v2 [987] \u2022 Cybersecurity risk management and assessment: The CSF can be integrated with established"
+    ]
+   },
+   {
+    "id": "q31",
+    "kind": "table",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.6131471927654584,
+    "latency": 3.8896552000005613,
+    "top": [
+     "NIST Cybersecurity Framework v2 [992] Table: Appendix A. CSF Core\nFunction: Govern (GV); Category: Organizational Context; Categ",
+     "NIST Cybersecurity Framework v2 [966] \u2022 GOVERN (GV) \u2014 The organization\u2019s cybersecurity risk management strategy, expectations, a",
+     "NIST Cybersecurity Framework v2 [969] Figure 2 shows the CSF Functions as a wheel because all of the Functions relate to one ano"
+    ]
+   },
+   {
+    "id": "q32",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 3.172976899999412,
+    "top": [
+     "NIST Cybersecurity Framework v1 [862] The Framework Core provides a set of activities to achieve specific cybersecurity outcomes",
+     "NIST Cybersecurity Framework v1 [1189] Figure 1: Framework Core Structure\nThis diagram illustrates the structure of the NIST Cybe",
+     "NIST Cybersecurity Framework v1 [853] The Framework is a risk-based approach to managing cybersecurity risk, and is composed of "
+    ]
+   },
+   {
+    "id": "q33",
+    "kind": "version",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 4.42552810000052,
+    "top": [
+     "NIST Cybersecurity Framework v1 [832] Table: Note to Readers on the Update\nColumn 1: Greatly expanded explanation of using Frame",
+     "NIST Cybersecurity Framework v1 [888] between multiple levels of organizations. Supply chains begin with the sourcing of product",
+     "NIST Cybersecurity Framework v1 [915] Table: Appendix A: Framework Core\nSubcategory: ID.SC-2: Suppliers and third party partners"
+    ]
+   },
+   {
+    "id": "q34",
+    "kind": "version",
+    "recall5": 0.5,
+    "recall10": 0.5,
+    "rr": 0.25,
+    "ndcg": 0.20210734650054757,
+    "latency": 4.380322299999534,
+    "top": [
+     "NIST Cybersecurity Framework v2 [991] This appendix describes the Functions, Categories, and Subcategories of the CSF Core. Tabl",
+     "NIST Cybersecurity Framework v2 [994] The CSF Core, Informative References, and Implementation Examples are available on the CSF",
+     "NIST Cybersecurity Framework v2 [960] This document is version 2.0 of the NIST Cybersecurity Framework (Framework or CSF). It in"
+    ]
+   },
+   {
+    "id": "q35",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 3.632067399999869,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1068] \u2022 Policy enforcement point (PEP): This system is responsible for enabling, monitoring, and",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1199] Figure 1: Zero Trust Access\nThis diagram illustrates the fundamental concept of Zero Trust",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com"
+    ]
+   },
+   {
+    "id": "q36",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 0.3333333333333333,
+    "ndcg": 0.5,
+    "latency": 4.469039200001134,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1062] The above tenets attempt to be technology agnostic. For example, \u201cuser identification (ID)",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1056] Many definitions and discussions of ZT stress the concept of removing wide-area perimeter ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1057] 1. All data sources and computing services are considered resources. A network may be comp"
+    ]
+   },
+   {
+    "id": "q37",
+    "kind": "text",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 4.713673500000368,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1067] \u2022 Policy administrator (PA): This component is responsible for establishing and/or shuttin",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1080] In a typical scenario, a subject with an enterprise-issued laptop wishes to connect to an ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1113] In ZTA, the policy engine and policy administrator are the key components of the entire en"
+    ]
+   },
+   {
+    "id": "q38",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 0.8503449055347546,
+    "latency": 3.5154024999992544,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1200] Figure 2: Core Zero Trust Logical Components\nThis diagram illustrates the core logical com",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1201] Figure 3: Device Agent/Gateway Model\nThis diagram illustrates the Device Agent/Gateway mod",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1203] Figure 5: Resource Portal Model\nThis diagram illustrates the Resource Portal model within "
+    ]
+   },
+   {
+    "id": "q39",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 4.024282599999424,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1205] Figure 7: Trust Algorithm Input\nThis diagram illustrates the various inputs that feed into",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1087] For an enterprise with a ZTA deployment, the policy engine can be thought of as the brain ",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1090] The weight of importance for each data source may be a proprietary algorithm or may be con"
+    ]
+   },
+   {
+    "id": "q40",
+    "kind": "image",
+    "recall5": 1,
+    "recall10": 1,
+    "rr": 1.0,
+    "ndcg": 1.0,
+    "latency": 3.7445108000010805,
+    "top": [
+     "NIST SP 800-207 Zero Trust Architecture v1 [1202] Figure 4: Enclave Gateway Model\nThis diagram illustrates the Enclave Gateway Model for a Z",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1082] This deployment model is a variation of the device agent/gateway model above. In this mode",
+     "NIST SP 800-207 Zero Trust Architecture v1 [1083] This model is useful for enterprises that have legacy applications or on-premises data cen"
+    ]
+   }
+  ]
+ }
+}

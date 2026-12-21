@@ -8,6 +8,7 @@ import time
 from collections.abc import Callable
 from datetime import timedelta
 
+from qdrant_client import QdrantClient
 from sqlalchemy import DateTime, bindparam, text, update
 
 from app.config import get_settings
@@ -15,6 +16,8 @@ from app.db.database import Database
 from app.db.models import DocumentVersion, Job, utcnow
 from app.ingestion.pipeline import RetryLater, caption_version, parse_version
 from app.llm.provider import LLMProvider
+from app.retrieval.encoders import Encoders
+from app.retrieval.index import sync_version
 from app.storage.blobs import BlobStore, LocalBlobStore
 
 log = logging.getLogger("worker")
@@ -22,17 +25,33 @@ STALE_AFTER = timedelta(minutes=30)
 
 
 class Worker:
-    def __init__(self, db: Database, blobs: BlobStore, llm_factory: Callable[[], LLMProvider]):
+    def __init__(
+        self,
+        db: Database,
+        blobs: BlobStore,
+        llm_factory: Callable[[], LLMProvider],
+        index_factory: Callable[[], tuple[QdrantClient, Encoders]] | None = None,
+    ):
         self.db = db
         self.blobs = blobs
         self._llm_factory = llm_factory
         self._llm: LLMProvider | None = None
+        self._index_factory = index_factory
+        self._index: tuple[QdrantClient, Encoders] | None = None
+        # A worker only takes jobs it can run; without an index it leaves index jobs queued.
+        self.kinds: tuple[str, ...] = ("parse", "caption") + (("index",) if index_factory else ())
 
     @property
     def llm(self) -> LLMProvider:
         if self._llm is None:
             self._llm = self._llm_factory()
         return self._llm
+
+    @property
+    def index(self) -> tuple[QdrantClient, Encoders]:
+        if self._index is None:
+            self._index = self._index_factory()
+        return self._index
 
     def recover_stale(self) -> None:
         """Requeue jobs left running by a worker that crashed."""
@@ -44,7 +63,7 @@ class Worker:
             )
             session.commit()
 
-    def claim(self, kinds: tuple[str, ...] = ("parse", "caption")) -> int | None:
+    def claim(self, kinds: tuple[str, ...] | None = None) -> int | None:
         with self.db.session() as session:
             # One statement, so two workers can never claim the same job.
             statement = text(
@@ -52,11 +71,12 @@ class Worker:
                 "WHERE id = (SELECT id FROM jobs WHERE status = 'queued' AND run_after <= :now "
                 "AND kind IN :kinds ORDER BY id LIMIT 1) AND status = 'queued' RETURNING id"
             ).bindparams(bindparam("now", type_=DateTime), bindparam("kinds", expanding=True))
-            row = session.execute(statement, {"now": utcnow(), "kinds": list(kinds)}).first()
+            kinds = list(kinds or self.kinds)
+            row = session.execute(statement, {"now": utcnow(), "kinds": kinds}).first()
             session.commit()
             return row[0] if row else None
 
-    def run_once(self, kinds: tuple[str, ...] = ("parse", "caption")) -> bool:
+    def run_once(self, kinds: tuple[str, ...] | None = None) -> bool:
         job_id = self.claim(kinds)
         if job_id is None:
             return False
@@ -67,6 +87,10 @@ class Worker:
                     parse_version(session, self.blobs, job.version_id)
                 elif job.kind == "caption":
                     caption_version(session, self.blobs, self.llm, job.version_id)
+                elif job.kind == "index":
+                    client, encoders = self.index
+                    result = sync_version(session, client, encoders, self.blobs, job.version_id)
+                    log.info("job %s index: %s", job_id, result)
                 else:
                     raise ValueError(f"unknown job kind {job.kind}")
             except Exception as exc:
@@ -93,7 +117,7 @@ class Worker:
             log.error("job %s %s failed: %s", job_id, job.kind, job.error)
         session.commit()
 
-    def run_until_idle(self, kinds: tuple[str, ...] = ("parse", "caption")) -> None:
+    def run_until_idle(self, kinds: tuple[str, ...] | None = None) -> None:
         """Run every job that is due now; leaves jobs scheduled for later in the queue."""
         while self.run_once(kinds):
             pass
@@ -108,12 +132,18 @@ class Worker:
 def build_worker() -> Worker:
     from app.llm.provider import CloudLLM
     from app.llm.store import LLMStore
+    from app.retrieval import qdrant_server
+    from app.retrieval.encoders import LocalEncoders
 
     settings = get_settings()
     return Worker(
         Database(settings.database_url),
         LocalBlobStore(settings.blob_dir),
         lambda: CloudLLM(settings, LLMStore(settings.data_dir / "llm.sqlite")),
+        lambda: (
+            qdrant_server.connect(settings),
+            LocalEncoders(settings.model_dir, settings.model_threads),
+        ),
     )
 
 

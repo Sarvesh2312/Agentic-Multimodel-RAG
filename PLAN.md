@@ -141,15 +141,43 @@ Known limits: Word files have no page numbers, so their citations use section na
 text chunks are one-line notes such as "Refer to accompanying notes."
 
 ### Phase 2: Retrieval and benchmark
-- [ ] 2.1 Dense + BM25 indexing with permission and version filters
-- [ ] 2.2 RRF fusion and reranking
-- [ ] 2.3 Image search by SigLIP and caption
-- [ ] 2.4 Table search and guarded read-only SQL over table cells
-- [ ] 2.5 First 40 questions with known sources, drafted by Claude and reviewed by you
-- [ ] 2.6 Recall@K, MRR and NDCG runner, comparing dense, BM25, hybrid and reranked
-- [ ] 2.7 Permission leak tests
+- [x] 2.1 Dense + BM25 indexing with permission and version filters
+- [x] 2.2 RRF fusion and reranking
+- [x] 2.3 Image search by CLIP and caption
+- [x] 2.4 Table search and guarded read-only SQL over table cells
+- [x] 2.5 First 40 questions with known sources, drafted by Claude (your review pending)
+- [x] 2.6 Recall@K, MRR and NDCG runner, comparing dense, BM25, hybrid and reranked
+- [x] 2.7 Permission leak tests
 
 Exit: comparison table produced; text Recall@5 target 85%; zero permission leaks.
+
+Result (21 Dec 2026): met with hybrid search. Full report: `eval/results/retrieval.md`
+(`uv run python -m scripts.eval_retrieval`).
+
+| Mode | Recall@5 | Recall@10 | MRR | nDCG@10 | p50 latency |
+|---|---|---|---|---|---|
+| dense | 76.2% | 81.2% | 0.620 | 0.594 | 53 ms |
+| bm25 | 91.2% | 93.8% | 0.701 | 0.671 | 9 ms |
+| hybrid (default) | 90.0% | 91.2% | 0.735 | 0.687 | 48 ms |
+| hybrid + MiniLM rerank | 81.2% | 91.2% | 0.647 | 0.667 | 4,062 ms |
+
+Permission leak check: 0 leaks (finance and security users, current and old versions,
+text, table and image search). Index: 1,210 chunks and 28 images, built in about 8 minutes.
+
+Findings:
+- The MiniLM reranker lowers quality and adds 4 s per query, so hybrid is the default.
+  The reranker stays available as a mode.
+- Dense search alone is weak on numbers and table rows; BM25 carries those.
+- Comparison questions need both sides in the top 5 and fail most often. Phase 3 runs one
+  search per side, which should fix this.
+- Parser defects found: the "Return of Cash to Shareholders" sheet files its quarterly
+  block under FY25 columns, and "Segment Revenue & OI" gives operating income rows the
+  same labels as revenue rows.
+
+Changes from the original Phase 2 plan:
+- CLIP instead of SigLIP, as measured in Phase 0.
+- Table SQL runs over a temporary copy of the permitted cells; the authorizer allows reads
+  of that copy only.
 
 ### Phase 3: Agent workflow
 - [ ] 3.1 Graph state, plan schema with dependencies, limits
