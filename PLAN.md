@@ -1,0 +1,178 @@
+# Agentic Multimodal RAG: Implementation Plan
+
+Status: DRAFT, awaiting approval. Based on `project-idea.txt`, which is unchanged.
+
+## 1. Goal
+
+Ask questions across PDF, DOCX, XLSX and image documents, and get answers whose
+citations are checked, or an explicit "not enough evidence". Quality is measured
+on a benchmark from the first retrieval phase onward.
+
+## 2. Changes from the original idea
+
+| Original | Change | Why |
+|---|---|---|
+| OpenSearch + Qdrant | Qdrant only, with dense and BM25 sparse vectors | Hybrid search and RRF in one store; OpenSearch needs too much RAM here |
+| PostgreSQL | SQLite in dev, PostgreSQL in deployment, both via SQLAlchemy | No server needed locally |
+| MinIO | Local folder behind a `BlobStore` interface; S3 later | Same design, no extra service |
+| Celery + Redis | Job table in the database + one worker process | Durable and retryable; enough for one machine |
+| 9 agents | 4 LLM steps (plan, research, answer, verify); the rest are tools | Retrieval, fusion and SQL are deterministic; fewer LLM calls means less cost, latency and error |
+| Separate Planner and Router | One planner with schema-validated output | Routing is a field in the plan |
+| Tables as embedded text | Embeddings find the table; DuckDB SQL computes the answer | LLM arithmetic over table text is unreliable |
+| Docling for everything | PyMuPDF, python-docx and openpyxl; vision model for scanned pages | Docling needs PyTorch, too heavy for this RAM |
+| LangChain + LangGraph | LangGraph + a thin provider interface | Fewer abstractions to debug |
+| Evaluation in week 7 | Starts in Phase 2 | Otherwise retrieval choices are guesses |
+| Access control in week 8 | In the schema and search filter from Phase 1 | Costly and risky to retrofit |
+| 200-300 questions up front | 40 first, then about 120 | Reviewed questions matter more than volume |
+| RAGAS as the main metric | Custom deterministic metrics first, LLM judge second | Recall and citation checks need no judge |
+| Langfuse, Prometheus, Grafana | Trace table + UI view; OpenTelemetry export later | Too heavy locally |
+| Fixed 8-week roadmap | Phases with exit checks | Progress is tied to working results |
+
+Deferred until the MVP is benchmarked: audio/video, PPTX, Neo4j, long-term memory,
+React, AWS, Grafana.
+
+## 3. Architecture
+
+```
+Upload -> blob store + job row -> worker: parse -> chunk -> embed -> Qdrant / DuckDB / SQL DB
+
+Query -> plan -> retrieve (text | image | table tools, run per subtask)
+              -> research (enough evidence? if not, rewrite and retry, max 2)
+              -> answer (structured claims, each with evidence IDs)
+              -> verify -> final answer | partial answer | abstain
+```
+
+Rules:
+- Every evidence item has a stable ID, document version, page or cell range, and raw text.
+- User and department filters are applied inside each search and table query, never by the LLM.
+- Verification runs code checks first (cited ID exists, quote is on the page, numbers match
+  SQL output), then an LLM support check on each claim.
+- Each query has limits on LLM calls, retries, tokens and time.
+- Document text is treated as untrusted data. Table SQL is read-only, single-statement,
+  limited to permitted tables, with external file access disabled.
+
+## 4. Stack
+
+Python 3.11 with uv, FastAPI, LangGraph, Pydantic, SQLAlchemy, Qdrant, DuckDB, PyMuPDF,
+python-docx, openpyxl, Streamlit, pytest.
+
+Local models run on the CPU as ONNX through fastembed. PyTorch was dropped: this laptop
+has too little free RAM for it.
+- Text embeddings: `BAAI/bge-small-en-v1.5` (384 dimensions).
+- Keyword search: `Qdrant/bm25` sparse vectors, fused with dense results by RRF in Qdrant.
+- Reranker: `Xenova/ms-marco-MiniLM-L-6-v2`, on the top 20 candidates.
+- Images: CLIP ViT-B/32, image and text encoders, for text-to-image search.
+- Reasoning and vision: free cloud APIs behind `LLMProvider`, with caching, quota tracking
+  and fallback across Google, Groq and OpenRouter.
+
+Qdrant runs as the native Windows server (`data/qdrant-server/qdrant.exe`).
+
+Docling is dropped for now: it depends on PyTorch. PyMuPDF covers text-based PDFs; scanned
+pages, if any, are sent to the vision model.
+
+### Phase 0 measurements (21 Dec 2026, CPU, 2 threads, 0.4–1.2 GB RAM free)
+
+| Model | Peak RAM | Speed | Quality check |
+|---|---|---|---|
+| bm25 | 79 MB | 4,571 passages/s | pass |
+| bge-small | 228 MB | 3.3 passages/s | pass |
+| nomic-text (quantized) | 477 MB | 1.0 passages/s | pass |
+| bge-base | 631 MB | 1.2 passages/s | pass |
+| MiniLM reranker | 231 MB | 5.0 pairs/s | pass |
+| Jina turbo reranker | 324 MB | 3.8 pairs/s | pass |
+| bge-reranker-v2-m3 int8 | not run | not run | too little RAM free |
+| nomic-vision (quantized) | 400 MB | 1.2 images/s | pass |
+| CLIP ViT-B/32 vision | 474 MB | 4.3 images/s | pass |
+
+Test passages were about 200 tokens each. The speeds are probably held back by memory
+pressure, so they are a lower bound.
+
+| Qdrant mode | Insert 2,000 points | Filtered hybrid query |
+|---|---|---|
+| Embedded | 26.8 s | 98 ms |
+| Windows server | 2.3 s | 22 ms (59 MB RAM) |
+
+## 5. Phases and tasks
+
+Work stops for your review at the end of every phase.
+
+### Phase 0: Setup and feasibility
+- [x] 0.1 Git repo, uv project, settings, lint, pytest, `.env.example`
+- [x] 0.2 Measure RAM and speed for embeddings, rerankers and image models
+- [x] 0.3 Choose Qdrant mode and final models from those results
+- [x] 0.4 `LLMProvider` with structured output, fallback, quotas, caching, call log and a fake
+- [x] 0.5 Public corpus in `data/corpus`: Microsoft annual reports FY2024 and FY2025
+  (DOCX + XLSX), NIST CSF 1.1 and 2.0, NIST SP 800-207 (PDF)
+- [ ] 0.6 Working keys for a second provider (Groq returned 401)
+
+Exit: every chosen model runs on this machine; measurements recorded.
+
+### Phase 1: Ingestion
+- [ ] 1.1 Schema: users, departments, documents, versions, chunks, tables, images, jobs
+- [ ] 1.2 Blob store, content hashing, skip unchanged files, version linking
+- [ ] 1.3 PDF and DOCX parsers with headings, pages and tables; vision fallback for scanned pages
+- [ ] 1.4 XLSX parser into DuckDB, with sheet and column descriptions
+- [ ] 1.5 Image extraction; vision captions only for meaningful figures
+- [ ] 1.6 Section-aware chunking with document and heading context
+- [ ] 1.7 Worker with job status, retries and failure reasons
+
+Exit: the corpus ingests; re-running changes nothing; a sample of pages is checked by hand.
+
+### Phase 2: Retrieval and benchmark
+- [ ] 2.1 Dense + BM25 indexing with permission and version filters
+- [ ] 2.2 RRF fusion and reranking
+- [ ] 2.3 Image search by SigLIP and caption
+- [ ] 2.4 Table search and guarded DuckDB queries
+- [ ] 2.5 First 40 questions with known sources, drafted by Claude and reviewed by you
+- [ ] 2.6 Recall@K, MRR and NDCG runner, comparing dense, BM25, hybrid and reranked
+- [ ] 2.7 Permission leak tests
+
+Exit: comparison table produced; text Recall@5 target 85%; zero permission leaks.
+
+### Phase 3: Agent workflow
+- [ ] 3.1 Graph state, plan schema with dependencies, limits
+- [ ] 3.2 Retrieval tools returning structured evidence
+- [ ] 3.3 Research step with bounded corrective retrieval and multi-hop
+- [ ] 3.4 Answer step with claim-level citations
+- [ ] 3.5 Verification: citations, numbers, dates, contradictions, abstention
+- [ ] 3.6 Execution trace: steps, latency, tokens, cost
+- [ ] 3.7 Plain-RAG baseline for comparison
+
+Exit: comparison, calculation, diagram and unanswerable questions work end to end.
+
+### Phase 4: API and UI
+- [ ] 4.1 FastAPI: upload, status, search, query with streaming, conversations, feedback
+- [ ] 4.2 Login and basic roles; rate limits
+- [ ] 4.3 Conversation memory for follow-up questions
+- [ ] 4.4 Streamlit: Knowledge Base, Assistant, Agent Trace, Evaluation
+
+Exit: full demo from upload to cited answer in the browser.
+
+### Phase 5: Evaluation and hardening
+- [ ] 5.1 Grow the benchmark to about 120 questions, including unanswerable ones; keep a held-out set
+- [ ] 5.2 Faithfulness, citation accuracy, abstention, routing, latency and cost
+- [ ] 5.3 Agentic vs plain RAG comparison
+- [ ] 5.4 Prompt injection and failure tests; caching keyed by permissions
+- [ ] 5.5 Dockerfile and Compose, CI, README with real results
+
+Exit: measured report. Targets: citation accuracy 95%, faithfulness 90%.
+
+### Phase 6: Optional extensions
+Audio/video, PPTX, PostgreSQL + S3 cloud deployment, React, knowledge graph. Chosen
+from benchmark gaps and your interests.
+
+## 6. Risks
+
+| Risk | Response |
+|---|---|
+| Low RAM or VRAM | Phase 0 measurements, fallback models, small batches, models unloaded between stages |
+| No Docker locally | Run natively; validate containers in CI or on another machine |
+| API cost | Logged per query, captions cached, hard limits per query |
+| Confidential data sent to a cloud model | Public or synthetic documents only |
+| Benchmark bias | You review questions; held-out set is not used for tuning |
+
+## 7. Decisions needed
+
+1. LLM provider (recommended: cloud API)
+2. UI (recommended: Streamlit)
+3. Corpus (recommended: public annual reports for two years plus two versions of a technical manual)

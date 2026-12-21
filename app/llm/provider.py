@@ -1,0 +1,286 @@
+"""LLM access across free-tier providers, with caching, quota tracking and fallback."""
+
+import base64
+import hashlib
+import json
+import math
+import re
+import time
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any, Protocol, TypeVar
+
+import openai
+from pydantic import BaseModel, ValidationError
+
+from app.config import Settings
+from app.llm.store import LLMStore
+
+T = TypeVar("T", bound=BaseModel)
+DAY_S = 86_400
+IMAGE_TOKENS = 1_500  # rough allowance per image when estimating request size
+
+
+class LLMError(RuntimeError):
+    """No configured model could answer."""
+
+
+@dataclass(frozen=True)
+class Image:
+    data: bytes
+    mime: str = "image/png"
+
+
+@dataclass(frozen=True)
+class LLMResult:
+    text: str
+    target: str
+    cached: bool = False
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+@dataclass(frozen=True)
+class Limits:
+    rpm: int
+    rpd: int
+    tpm: int | None = None
+    # True when the quota covers all of the provider's models together.
+    shared: bool = False
+
+
+BASE_URLS = {
+    "google": "https://generativelanguage.googleapis.com/v1beta/openai/",
+    "groq": "https://api.groq.com/openai/v1",
+    "openrouter": "https://openrouter.ai/api/v1",
+}
+
+# Published or user-reported free-tier limits, December 2026. A 429 always takes precedence.
+PROVIDER_LIMITS = {
+    "groq": Limits(rpm=10, rpd=100, tpm=8_000),
+    "google": Limits(rpm=5, rpd=20, tpm=250_000),
+    "openrouter": Limits(rpm=20, rpd=50, shared=True),
+}
+MODEL_LIMITS = {
+    "google:gemini-3.1-flash-lite": Limits(rpm=15, rpd=500, tpm=250_000),
+}
+
+
+class LLMProvider(Protocol):
+    def complete(
+        self, prompt: str, *, system: str = "", images: list[Image] | None = None
+    ) -> LLMResult: ...
+
+    def structured(
+        self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
+    ) -> T: ...
+
+
+class CloudLLM:
+    def __init__(
+        self,
+        settings: Settings,
+        store: LLMStore,
+        clients: dict[str, Any] | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ):
+        self._settings = settings
+        self._store = store
+        self._sleep = sleep
+        self._cooldown: dict[str, float] = {}
+        self._clients = clients if clients is not None else self._build_clients(settings)
+
+    @staticmethod
+    def _build_clients(settings: Settings) -> dict[str, Any]:
+        keys = {
+            "google": settings.google_api_key,
+            "groq": settings.groq_api_key,
+            "openrouter": settings.openrouter_api_key,
+        }
+        return {
+            name: openai.OpenAI(
+                api_key=key.get_secret_value(),
+                base_url=BASE_URLS[name],
+                timeout=settings.llm_timeout_s,
+                max_retries=0,  # hidden retries would burn daily quota uncounted
+            )
+            for name, key in keys.items()
+            if key.get_secret_value()
+        }
+
+    def complete(
+        self, prompt: str, *, system: str = "", images: list[Image] | None = None
+    ) -> LLMResult:
+        return self._run(prompt, system, images or [], None)
+
+    def structured(
+        self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
+    ) -> T:
+        result = self._run(prompt, system, images or [], schema)
+        return schema.model_validate_json(_extract_json(result.text))
+
+    def _run(
+        self, prompt: str, system: str, images: list[Image], schema: type[BaseModel] | None
+    ) -> LLMResult:
+        targets = self._targets(bool(images))
+        if schema:
+            system = (
+                f"{system}\n\nReply with one JSON object only, matching this JSON Schema:\n"
+                f"{json.dumps(schema.model_json_schema())}"
+            ).strip()
+        key = _cache_key(targets, prompt, system, images, schema is not None)
+        if hit := self._store.get_cached(key):
+            return LLMResult(text=hit[1], target=hit[0], cached=True)
+
+        messages = _messages(prompt, system, images)
+        estimate = (len(prompt) + len(system)) // 3 + IMAGE_TOKENS * len(images) + 1_000
+        deadline = time.time() + self._settings.llm_max_wait_s
+        errors: list[str] = []
+        failed: set[str] = set()
+
+        while True:
+            soonest = math.inf
+            for target in targets:
+                if target in failed:
+                    continue
+                ready_at = self._ready_at(target, estimate)
+                if ready_at > time.time():
+                    soonest = min(soonest, ready_at)
+                    continue
+                try:
+                    result = self._call(target, messages, schema is not None)
+                    if schema:
+                        schema.model_validate_json(_extract_json(result.text))
+                except openai.RateLimitError as exc:
+                    self._cooldown[target] = time.time() + _retry_after(exc)
+                    soonest = min(soonest, self._cooldown[target])
+                    errors.append(f"{target}: rate limited")
+                except (openai.OpenAIError, ValidationError, ValueError) as exc:
+                    failed.add(target)
+                    errors.append(f"{target}: {_describe(exc)}")
+                else:
+                    self._store.put_cached(key, target, result.text)
+                    return result
+
+            if soonest > deadline:
+                detail = "; ".join(errors) or "all quotas are used up for now"
+                raise LLMError(f"No model could answer. {detail}")
+            self._sleep(max(0.5, soonest - time.time()))
+
+    def _targets(self, vision: bool) -> list[str]:
+        names = self._settings.llm_vision_models if vision else self._settings.llm_text_models
+        targets = [t.strip() for t in names.split(",") if t.strip()]
+        for target in targets:
+            if target.partition(":")[0] not in BASE_URLS:
+                raise LLMError(f"Unknown provider in model setting: {target}")
+        usable = [t for t in targets if t.partition(":")[0] in self._clients]
+        if not usable:
+            raise LLMError("No API key is set for the configured models. See .env.example.")
+        return usable
+
+    def _ready_at(self, target: str, estimate: int) -> float:
+        """Earliest time this target should be called; infinity if the request never fits."""
+        provider = target.partition(":")[0]
+        limits = MODEL_LIMITS.get(target, PROVIDER_LIMITS[provider])
+        if limits.tpm and estimate > limits.tpm:
+            return math.inf
+        prefix = f"{provider}:" if limits.shared else target
+        now = time.time()
+        ready = self._cooldown.get(target, 0.0)
+        day_calls, _, day_oldest = self._store.usage_since(prefix, now - DAY_S)
+        if day_calls >= limits.rpd:
+            ready = max(ready, day_oldest + DAY_S)
+        calls, tokens, oldest = self._store.usage_since(prefix, now - 60)
+        if calls >= limits.rpm or (limits.tpm and calls and tokens + estimate > limits.tpm):
+            ready = max(ready, oldest + 60)
+        return ready
+
+    def _call(self, target: str, messages: list[dict], as_json: bool) -> LLMResult:
+        provider, _, model = target.partition(":")
+        extra = {"response_format": {"type": "json_object"}} if as_json else {}
+        start = time.time()
+        status, tokens_in, tokens_out = "error", 0, 0
+        try:
+            response = self._clients[provider].chat.completions.create(
+                model=model, messages=messages, temperature=0, **extra
+            )
+            if response.usage:
+                tokens_in = response.usage.prompt_tokens or 0
+                tokens_out = response.usage.completion_tokens or 0
+            choice = response.choices[0] if response.choices else None
+            text = (choice.message.content or "").strip() if choice else ""
+            if not text:
+                raise ValueError("empty response")
+            if choice.finish_reason == "length":
+                raise ValueError("response was cut off")
+            status = "ok"
+            return LLMResult(text, target, False, tokens_in, tokens_out)
+        except openai.RateLimitError:
+            status = "rate_limited"
+            raise
+        finally:
+            self._store.log_call(target, status, tokens_in, tokens_out, time.time() - start)
+
+
+class FakeLLM:
+    """Scripted provider for tests: returns queued replies and records prompts."""
+
+    def __init__(self, replies: list[str | BaseModel]):
+        self._replies = list(replies)
+        self.prompts: list[str] = []
+
+    def complete(
+        self, prompt: str, *, system: str = "", images: list[Image] | None = None
+    ) -> LLMResult:
+        self.prompts.append(prompt)
+        reply = self._replies.pop(0)
+        text = reply.model_dump_json() if isinstance(reply, BaseModel) else reply
+        return LLMResult(text, "fake")
+
+    def structured(
+        self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
+    ) -> T:
+        return schema.model_validate_json(self.complete(prompt).text)
+
+
+def _messages(prompt: str, system: str, images: list[Image]) -> list[dict]:
+    content: Any = prompt
+    if images:
+        content = [{"type": "text", "text": prompt}]
+        for image in images:
+            encoded = base64.b64encode(image.data).decode()
+            url = f"data:{image.mime};base64,{encoded}"
+            content.append({"type": "image_url", "image_url": {"url": url}})
+    messages = [{"role": "system", "content": system}] if system else []
+    return [*messages, {"role": "user", "content": content}]
+
+
+def _cache_key(
+    targets: list[str], prompt: str, system: str, images: list[Image], as_json: bool
+) -> str:
+    image_hashes = [hashlib.sha256(i.data).hexdigest() for i in images]
+    payload = json.dumps([targets, system, prompt, image_hashes, as_json])
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def _extract_json(text: str) -> str:
+    """Strip Markdown fences or surrounding prose that some models add."""
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if not match:
+        raise ValueError("no JSON object in response")
+    return match.group(0)
+
+
+def _retry_after(exc: openai.RateLimitError) -> float:
+    try:
+        return max(1.0, float(exc.response.headers.get("retry-after", "")))
+    except ValueError:
+        return 60.0
+
+
+def _describe(exc: Exception) -> str:
+    if isinstance(exc, openai.APIStatusError):
+        return f"HTTP {exc.status_code}"
+    if isinstance(exc, ValidationError):
+        return "reply did not match the schema"
+    return str(exc) or type(exc).__name__

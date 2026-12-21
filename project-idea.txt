@@ -1,0 +1,843 @@
+Project 1: Advanced Agentic Multimodal Enterprise Knowledge Intelligence System
+Recommended portfolio project
+ 3–5 years AI Engineer level
+
+
+This should be designed as a production-grade enterprise AI knowledge platform, not just a chatbot that answers questions from uploaded PDFs.
+
+The central idea is to build an AI system that can understand different types of enterprise information, retrieve relevant evidence, use specialized agents to investigate complex questions, and generate accurate answers with verifiable citations.
+1. Project overview
+15
+The problem
+Imagine an enterprise has the following information:
+- 10,000 PDF documents.
+- 2,000 Excel spreadsheets.
+- 5,000 Word documents.
+- Product images and technical diagrams.
+- Recorded meetings and training videos.
+- Audio recordings.
+- Internal policies and technical manuals.
+All this information is stored across different systems.
+
+An employee might ask:
+1. What was our revenue in 2024 compared with 2025?
+2. Find the technical diagram explaining the cooling system.
+3. Which meeting discussed the database migration?
+4. Compare the technical specifications in these two PDF documents.
+5. Find the section in the company policy explaining employee reimbursement.
+6. Summarize the differences between the old and new versions of a technical manual.
+A traditional RAG system struggles with these questions because they require different retrieval mechanisms, multiple documents, numerical calculations, visual understanding and sometimes several reasoning steps.
+Your solution
+Build a unified platform where users can upload or connect enterprise data and ask questions in natural language.
+
+The system should:
+1. Understand the user's question.
+2. Identify the required information modalities.
+3. Decompose complex queries into subtasks.
+4. Select the appropriate specialized agents.
+5. Retrieve relevant information from multiple databases.
+6. Rerank and validate retrieved evidence.
+7. Perform calculations or tool calls when required.
+8. Generate a response with source citations.
+9. Evaluate whether the answer is sufficiently supported.
+2. High-level system architecture
+This is the architecture I recommend implementing.
+medium.com
+The application can be divided into six major layers.
+Layer	Responsibility
+Data ingestion	Process different document formats
+Multimodal processing	Extract text, images, tables, audio and video
+Knowledge storage	Store embeddings, metadata and structured data
+Retrieval	Hybrid and modality-specific retrieval
+Agent orchestration	Plan, retrieve, reason and verify
+Application	API, UI, authentication and monitoring
+Let's break down each layer.
+3. Data ingestion and multimodal processing
+This is one of the most important components. Your system must convert different types of enterprise files into searchable representations.
+3.1 Supported data formats
+Format	Processing approach	Output
+PDF	PyMuPDF / Docling	Text, layout, tables
+DOCX	python-docx / Docling	Text, headings, tables
+XLSX	openpyxl / pandas	Structured data, sheets
+PPTX	python-pptx / Docling	Slides, text, images
+Images	OCR + Vision LLM	Text, objects, descriptions
+Audio	Whisper	Transcripts and timestamps
+Video	FFmpeg + Whisper + Vision	Frames, scenes, transcripts
+3.2 Processing architecture
+medium.com
+For example, when a user uploads a PDF:
+
+Step 1: Document classification
+
+Identify whether the document contains:
+- Text-based content.
+- Scanned pages.
+- Tables.
+- Charts.
+- Images.
+- Technical diagrams.
+Step 2: Document parsing
+
+Use Docling or Unstructured to extract the document structure.
+
+Don't simply extract all PDF text and split it into chunks. You will lose relationships between headings, paragraphs, tables and figures.
+
+Step 3: Contextual chunking
+
+Consider this example:
+
+Original document:
+Section 4: Database Infrastructure
+
+4.1 Database Configuration
+
+The production database uses PostgreSQL 16.
+
+4.2 Connection Pooling
+
+The application uses PgBouncer
+with a maximum pool size of 100.
+Instead of creating independent chunks, preserve the section hierarchy:
+{
+  "document": "database_manual.pdf",
+  "section": "Database Infrastructure",
+  "subsection": "Connection Pooling",
+  "content": "The application uses PgBouncer with a maximum pool size of 100.",
+  "page": 12
+}
+This makes retrieval more meaningful.
+
+Step 4: Generate embeddings
+
+Use different representations depending on the content:
+Content	Suggested approach
+Text	BGE-M3 / E5
+Images	CLIP / SigLIP
+Tables	Text serialization + embeddings
+Charts	Vision model descriptions + image embeddings
+Audio	Transcript embeddings
+Video	Frame embeddings + transcript embeddings
+You don't necessarily need a separate embedding model for every modality. Some models support multiple modalities, while others require separate encoders.
+
+Step 5: Store the processed data
+
+Store:
+- Original file reference.
+- Extracted content.
+- Chunk metadata.
+- Embeddings.
+- Document relationships.
+- Page and timestamp information.
+A key architectural decision: keep the original files in object storage, such as MinIO or S3, rather than putting large files directly into your vector database.
+4. Knowledge storage architecture
+You should avoid trying to store everything inside one vector database.
+
+Use a combination of databases.
+Storage architecture
+Enterprise Knowledge Storage
+
+Common document and content identifiers
+Qdrant
+
+Dense vectors, image vectors, metadata filtering
+OpenSearch
+
+BM25 and keyword retrieval
+PostgreSQL
+
+Users, document metadata, structured data and permissions
+MinIO / S3
+
+Original files, images, audio and video
+Redis
+
+Caching, task coordination and short-lived conversation state.
+Why multiple databases?
+Suppose the user asks:
+
+"Find all documents mentioning PostgreSQL connection pooling and show the relevant technical diagrams."
+
+You need:
+- OpenSearch: Find documents mentioning connection pooling.
+- Qdrant: Retrieve semantically relevant passages and diagrams.
+- PostgreSQL: Filter by user permissions and document metadata.
+- MinIO: Retrieve the original diagram.
+Each component has a different responsibility.
+5. Agentic RAG architecture
+This is the core of the project.
+
+I recommend LangGraph for orchestration instead of implementing everything as independent LangChain agents.
+
+Why?
+
+Because you need:
+- Explicit control flow.
+- Conditional routing.
+- Shared execution state.
+- Retry mechanisms.
+- Human approval.
+- Multi-step execution.
+- Error handling.
+5.1 Agent architecture
+linkedin.com
+Design the following agents.
+Agent	Main responsibility
+Planner Agent	Understand and decompose user requests
+Router Agent	Select retrieval tools and agents
+Text Retrieval Agent	Retrieve text and document passages
+Vision Agent	Retrieve and understand visual content
+Table Agent	Retrieve and analyze structured tables
+Audio/Video Agent	Retrieve transcripts and video segments
+Research Agent	Combine evidence from multiple sources
+Verification Agent	Check answer grounding and evidence
+Response Agent	Generate the final answer
+5.2 Planner Agent
+The Planner Agent determines what needs to happen before retrieval.
+
+Example user question:
+
+"Compare the database architecture in the 2024 and 2025 technical reports, and identify the changes in connection pooling."
+
+The planner generates:
+{
+  "intent": "document_comparison",
+  "tasks": [
+    {
+      "task": "Find 2024 database architecture",
+      "agent": "text_retrieval"
+    },
+    {
+      "task": "Find 2025 database architecture",
+      "agent": "text_retrieval"
+    },
+    {
+      "task": "Find connection pooling diagrams",
+      "agent": "vision"
+    },
+    {
+      "task": "Compare technical differences",
+      "agent": "research"
+    },
+    {
+      "task": "Verify supporting evidence",
+      "agent": "verification"
+    }
+  ]
+}
+The important part is that the planner should not merely generate a list of agents. It should generate structured tasks, dependencies, expected outputs and completion conditions.
+5.3 Router Agent
+The Router decides which tools should execute.
+
+For example:
+def route_query(query_analysis):    routes = []    if query_analysis.requires_text:        routes.append("text_retrieval")    if query_analysis.requires_visual:        routes.append("vision_retrieval")    if query_analysis.requires_tables:        routes.append("table_retrieval")    if query_analysis.requires_audio_video:        routes.append("video_retrieval")    return routes
+In production, this should use a structured LLM output with schema validation rather than relying only on keyword-based routing.
+5.4 Specialized retrieval agents
+Each agent should have its own retrieval logic.
+
+Text Retrieval Agent
+- Query rewriting.
+- BM25 retrieval.
+- Dense vector retrieval.
+- Hybrid search.
+- Cross-encoder reranking.
+Vision Agent
+- Image embeddings.
+- Visual similarity search.
+- Image captioning.
+- Chart and diagram interpretation.
+- Source page retrieval.
+Table Agent
+- Spreadsheet sheet identification.
+- Column and row selection.
+- Structured SQL or Python calculations.
+- Table retrieval and comparison.
+Audio/Video Agent
+- Transcript search.
+- Timestamp-based retrieval.
+- Scene and frame retrieval.
+- Audio-visual evidence matching.
+These agents should return structured evidence, not free-form answers.
+
+Example:
+{
+  "source": "database_architecture.pdf",
+  "page": 12,
+  "content_type": "text",
+  "evidence": "The production database uses PgBouncer.",
+  "confidence": 0.94
+}
+The confidence field here should represent a calibrated or explicitly defined retrieval score, not an LLM's unsupported self-assessment.
+6. Advanced retrieval techniques
+This is where you can demonstrate deeper RAG engineering knowledge.
+
+I recommend implementing the following techniques.
+6.1 Hybrid retrieval
+Combine dense vector search with BM25.
+
+Example query:
+
+"Find documents related to PostgreSQL connection pooling."
+
+Dense retrieval finds semantically similar content.
+
+BM25 finds exact terms such as:
+- PgBouncer.
+- Connection pool.
+- PostgreSQL.
+- max_connections.
+Combine results using Reciprocal Rank Fusion (RRF).
+\[
+RRF(d)=\sum_{r \in R}\frac{1}{k+rank_r(d)}
+\]
+Here:
+- \(d\) = retrieved document.
+- \(R\) = retrieval result lists.
+- \(k\) = ranking constant.
+6.2 Cross-encoder reranking
+After hybrid retrieval, retrieve the top 30–50 candidates and rerank them using a cross-encoder.
+
+Example:
+User Query
+    |
+    v
+BM25 Retrieval --------+
+                       |
+Dense Vector Search ---+
+                       |
+                       v
+                RRF Fusion
+                       |
+                       v
+             Top 30 Candidates
+                       |
+                       v
+              Cross Encoder
+                       |
+                       v
+               Top 5 Results
+This improves relevance by scoring query-document pairs together.
+6.3 Contextual retrieval
+Instead of embedding a chunk without context, attach relevant document and section information.
+
+For example:
+
+Original chunk:
+
+"Maximum pool size is 100."
+
+Context-enriched chunk:
+
+"According to the Database Infrastructure section of the 2025 Enterprise Architecture Manual, the PgBouncer connection pool has a maximum pool size of 100."
+
+This reduces ambiguity.
+6.4 Multi-hop retrieval
+Some questions require multiple retrieval operations.
+
+Example:
+
+"Which database was used by the application that replaced the old payment service?"
+
+The system must:
+1. Find the document describing the payment service replacement.
+2. Identify the new application.
+3. Find its architecture documentation.
+4. Identify its database.
+5. Verify the result.
+This is more sophisticated than ordinary top-k retrieval.
+6.5 Corrective RAG
+The Verification Agent should evaluate retrieved evidence.
+
+If evidence is insufficient:
+- Rewrite the query.
+- Expand search terms.
+- Search another modality.
+- Retrieve more documents.
+- Ask the user for clarification when necessary.
+Do not allow endless retrieval loops. Set a maximum retry count and a stopping condition.
+7. End-to-end example: How the system works
+Let's walk through a realistic enterprise question.
+User query
+"Compare the 2024 and 2025 infrastructure reports. Identify changes in database architecture, connection pooling and server configuration. Include relevant diagrams and tables."1. Planner Agent
+   
+   Decomposes the question into three comparison tasks: database architecture, connection pooling and server configuration.
+2. Router Agent
+   
+   Assigns document retrieval, visual retrieval and table analysis tasks.
+3. Text Retrieval Agent
+   
+   Finds the relevant sections from both annual reports.
+4. Vision Agent
+   
+   Retrieves architecture diagrams from the corresponding PDF pages.
+5. Table Agent
+   
+   Extracts server configuration tables and compares the values.
+6. Research Agent
+   
+   Combines the retrieved evidence and calculates differences.
+7. Verification Agent
+   
+   Checks every major claim against the source documents.
+8. Response Agent
+   
+   Generates a structured comparison with page references and relevant diagrams.
+Expected output
+Parameter	2024 report	2025 report
+Database	PostgreSQL 14	PostgreSQL 16
+Pooling	Direct connections	PgBouncer
+Maximum pool size	50	100
+Deployment	Single instance	High availability
+Illustrative sample output, not actual findings from real reports.
+
+The final response should include:
+- Executive summary.
+- Comparison table.
+- Relevant architecture diagrams.
+- Source document references.
+- Page numbers.
+- Supporting extracted passages.
+- Explanation of changes.
+This example demonstrates why combining multimodal RAG and agentic RAG is valuable.
+8. Conversation memory and knowledge graph
+An enterprise assistant should maintain context across multiple questions.
+
+Consider this conversation:
+
+User: "Find the 2025 infrastructure report."
+
+Assistant: "Found the report."
+
+User: "Compare it with the previous year's report."
+
+Assistant should understand that "it" refers to the 2025 report.
+
+Implement two kinds of memory:
+
+Short-term memory
+- Current conversation.
+- Previously retrieved documents.
+- Current task state.
+- User's follow-up references.
+Long-term memory
+- User preferences.
+- Frequently accessed documents.
+- Saved research context.
+- Relevant enterprise entities and relationships.
+Use PostgreSQL for conversation and task state, with Redis for temporary state and caching.
+Optional advanced feature: Knowledge graph
+Use Neo4j to establish relationships between:
+- Documents.
+- Departments.
+- Projects.
+- Employees.
+- Products.
+- Systems.
+- Technical components.
+Example:
+Project A
+   |
+   +---- uses ----> PostgreSQL
+   |
+   +---- documented_in ----> Architecture.pdf
+   |
+   +---- discussed_in ----> Meeting_2025.mp4
+   |
+   +---- has_diagram ----> Database_Architecture.png
+This enables relationship-based and multi-hop retrieval.
+
+Don't introduce Neo4j simply to make the architecture look advanced. Add it when entity relationships and multi-hop questions justify the complexity.
+9. Verification and hallucination prevention
+This is an important production engineering requirement.
+
+Your system should not confidently answer a question when the retrieved evidence is insufficient.
+
+I recommend implementing a Verification Agent with these checks:
+Validation	Purpose
+Evidence coverage	Are all requested questions supported?
+Citation validation	Does the cited page actually contain the evidence?
+Contradiction detection	Do retrieved documents disagree?
+Numerical validation	Are calculations correct?
+Temporal validation	Are outdated documents being used?
+Permission validation	Can this user access the sources?
+Example
+User:
+
+"What was the server capacity in 2025?"
+
+The system retrieves a 2024 report but cannot find the 2025 information.
+
+Bad response:
+
+"The server capacity was 500 GB."
+
+Correct response:
+
+"I found server capacity information in the 2024 report, but couldn't verify the 2025 capacity from the available documents."
+
+Implement:
+- Citation-level evidence tracking.
+- Answer grounding checks.
+- Contradiction handling.
+- Abstention when evidence is insufficient.
+- Retrieval retries with bounded execution.
+A useful principle: The system should know when it doesn't have enough evidence to answer.
+10. API design
+Use FastAPI to expose your application functionality.
+
+Suggested endpoints:
+API	Method	Purpose
+/documents/upload	POST	Upload documents
+/documents/{id}	GET	Get document details
+/documents/{id}/status	GET	Check ingestion status
+/query	POST	Execute agentic RAG
+/conversations	POST	Create conversation
+/conversations/{id}	GET	Retrieve conversation
+/feedback	POST	Submit answer feedback
+/search	POST	Direct retrieval without agent orchestration
+/health	GET	Health check
+Example query request:
+{
+  "conversation_id": "conv_001",
+  "query": "Compare database architecture in 2024 and 2025",
+  "modalities": [
+    "text",
+    "image",
+    "table"
+  ],
+  "response_format": "detailed",
+  "include_citations": true
+}
+Example response:
+{
+  "status": "completed",
+  "answer": "The database architecture changed...",
+  "sources": [
+    {
+      "document": "report_2024.pdf",
+      "page": 12,
+      "type": "text"
+    },
+    {
+      "document": "report_2025.pdf",
+      "page": 18,
+      "type": "image"
+    }
+  ],
+  "agents_executed": [
+    "planner",
+    "text_retrieval",
+    "vision",
+    "research",
+    "verification"
+  ]
+}
+11. Recommended technology stack
+I would use the following stack for the first implementation.
+Backend and orchestration
+Python
+FastAPI
+LangGraph
+LangChain
+Pydantic
+Document processing
+Docling
+PyMuPDF
+Unstructured
+OpenCV
+FFmpeg
+Whisper
+Models
+GPT / Gemini
+BGE-M3
+CLIP / SigLIP
+Cross-Encoder
+Storage and retrieval
+Qdrant
+OpenSearch
+PostgreSQL
+Redis
+MinIO
+Neo4j (optional)
+Frontend and deployment
+React
+Streamlit (prototype)
+Docker
+Docker Compose
+AWS
+Observability and evaluation
+Langfuse
+RAGAS
+Prometheus
+Grafana
+OpenTelemetry
+Model selection
+You don't need to run every model locally.
+
+For an initial implementation:
+Component	Suggested model
+Main reasoning	GPT or Gemini
+Embeddings	BGE-M3
+Reranking	BGE Reranker
+Image understanding	Gemini Vision or GPT vision
+Image retrieval	CLIP / SigLIP
+Audio transcription	Whisper
+Structured extraction	LLM with structured output
+Keep model integrations behind a common interface so you can switch providers without changing your orchestration architecture.
+12. Repository structure
+I recommend separating ingestion, retrieval, agents and API layers.
+multimodal-enterprise-rag/
+│
+├── app/
+│   ├── main.py
+│   ├── config.py
+│   │
+│   ├── api/
+│   │   ├── documents.py
+│   │   ├── query.py
+│   │   ├── conversations.py
+│   │   └── feedback.py
+│   │
+│   ├── ingestion/
+│   │   ├── document_loader.py
+│   │   ├── pdf_processor.py
+│   │   ├── image_processor.py
+│   │   ├── table_processor.py
+│   │   ├── audio_processor.py
+│   │   ├── video_processor.py
+│   │   └── chunking.py
+│   │
+│   ├── embeddings/
+│   │   ├── text_embeddings.py
+│   │   ├── image_embeddings.py
+│   │   └── embedding_factory.py
+│   │
+│   ├── retrieval/
+│   │   ├── dense_retriever.py
+│   │   ├── sparse_retriever.py
+│   │   ├── hybrid_retriever.py
+│   │   ├── reranker.py
+│   │   └── multimodal_retriever.py
+│   │
+│   ├── agents/
+│   │   ├── planner.py
+│   │   ├── router.py
+│   │   ├── text_agent.py
+│   │   ├── vision_agent.py
+│   │   ├── table_agent.py
+│   │   ├── video_agent.py
+│   │   ├── research_agent.py
+│   │   ├── verification_agent.py
+│   │   └── response_agent.py
+│   │
+│   ├── orchestration/
+│   │   ├── graph.py
+│   │   ├── state.py
+│   │   └── nodes.py
+│   │
+│   ├── evaluation/
+│   │   ├── retrieval_metrics.py
+│   │   ├── rag_metrics.py
+│   │   └── agent_metrics.py
+│   │
+│   └── database/
+│       ├── postgres.py
+│       ├── qdrant.py
+│       ├── redis.py
+│       └── storage.py
+│
+├── frontend/
+├── tests/
+├── scripts/
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+13. Evaluation: How will you prove your RAG system works?
+A common portfolio mistake is showing that the chatbot answers questions without measuring whether the answers are correct.
+
+You need a benchmark dataset.
+
+Create approximately 200–300 test questions covering:
+- 50 text retrieval questions.
+- 50 table-related questions.
+- 50 image and diagram questions.
+- 50 multi-document reasoning questions.
+- 50 cross-modal questions.
+- Additional unanswerable questions for abstention testing.
+For each question, maintain expected answers and ground-truth source references.
+Evaluation metrics
+Metric	What it measures
+Recall@K	Whether relevant evidence is retrieved
+Precision@K	How much retrieved evidence is relevant
+MRR	Ranking quality
+NDCG	Quality of ranked results
+Faithfulness	Whether answers are supported by evidence
+Answer relevancy	Whether answers address the question
+Citation accuracy	Whether citations support claims
+Tool selection accuracy	Whether the right agent/tools were selected
+Task completion rate	Whether multi-step tasks finish correctly
+Use RAGAS for relevant RAG evaluation metrics, but implement custom evaluations for multimodal retrieval and agent orchestration.
+Example performance targets
+These are proposed engineering targets, not measured results.
+Metric	Initial target
+Text retrieval Recall@5	85%
+Citation accuracy	95%
+Faithfulness	90%
+Tool selection accuracy	90%
+Successful task completion	90%
+Do not optimize only for these numbers. Track latency, cost, failure rate and permission violations too.
+14. Production engineering features
+To make this project stand out as a 3-year experienced AI Engineer's portfolio project, implement these:
+1. Asynchronous ingestion: Process large files using background workers instead of blocking API requests.
+2. Incremental indexing: Reprocess only changed documents.
+3. Document versioning: Support old and new versions of documents.
+4. Access control: Restrict retrieval according to user and department permissions.
+5. Caching: Cache repeated retrieval and expensive model operations where safe.
+6. Observability: Trace individual agent execution and tool calls.
+7. Retry mechanisms: Handle model, database and processing failures.
+8. Rate limiting: Control API and model usage.
+9. Prompt injection defense: Treat retrieved documents as untrusted content.
+10. Human-in-the-loop: Allow users to review high-impact operations and uncertain answers.
+A particularly important feature is document-level access control. Never retrieve confidential information and then rely on the LLM to decide whether it should be disclosed. Apply permission filters during retrieval itself.
+15. Implementation roadmap
+I recommend an 8-week development plan. Build incrementally rather than implementing all agents simultaneously.
+8-week project roadmap
+1. Week 1 – Document ingestion
+   - PDF, DOCX, PPTX and XLSX processing.
+   - Layout-aware parsing.
+   - Contextual chunking.
+   - Metadata extraction.
+   - Original file storage.
+2. Week 2 – Multimodal embeddings
+   - Text embeddings.
+   - Image embeddings.
+   - Table representation.
+   - Image and chart understanding.
+   - Audio/video processing.
+3. Week 3 – Advanced retrieval
+   - Qdrant integration.
+   - BM25 integration.
+   - Hybrid retrieval.
+   - RRF fusion.
+   - Cross-encoder reranking.
+   - Metadata filtering.
+4. Week 4 – Agentic architecture
+   - LangGraph implementation.
+   - Planner Agent.
+   - Router Agent.
+   - Specialized retrieval agents.
+   - Shared graph state.
+5. Week 5 – Advanced reasoning
+   - Multi-hop retrieval.
+   - Query decomposition.
+   - Research Agent.
+   - Verification Agent.
+   - Corrective retrieval.
+   - Citation generation.
+6. Week 6 – Application development
+   - FastAPI.
+   - React or Streamlit.
+   - Document upload.
+   - Conversational interface.
+   - Streaming responses.
+   - Conversation memory.
+7. Week 7 – Evaluation and optimization
+   - RAGAS.
+   - Retrieval benchmarks.
+   - Agent execution tracing.
+   - Latency optimization.
+   - Caching.
+   - Failure handling.
+8. Week 8 – Deployment
+   - Docker Compose.
+   - Cloud deployment.
+   - Authentication and access control.
+   - Langfuse.
+   - Monitoring dashboards.
+   - Documentation and demo.
+16. What should the final application look like?
+I would build a UI with these main sections:
+Knowledge Base
+
+Upload, manage, version and organize documents.
+AI Assistant
+
+Ask questions across all supported modalities.
+Agent Execution
+
+View agent routing, tools, execution steps and errors.
+Evaluation Dashboard
+
+Measure retrieval quality, faithfulness, latency and cost.
+17. Important architectural decisions
+Before implementation, there are some engineering choices worth making.
+Decision	My recommendation
+Agent framework	LangGraph
+Retrieval architecture	Hybrid retrieval + reranking
+Vector database	Qdrant
+Sparse retrieval	OpenSearch
+Document parser	Docling
+Main database	PostgreSQL
+Task processing	Celery + Redis
+API	FastAPI
+Tracing	Langfuse
+Evaluation	RAGAS + custom benchmarks
+Three things I would avoid:
+1. Don't create an agent for every small operation. Some tasks should be ordinary deterministic Python functions.
+2. Don't send every document to a vision LLM. Use specialized parsers and only invoke expensive vision models when necessary.
+3. Don't let agents freely call each other without orchestration limits. Use explicit graph transitions, budgets, timeouts and retry limits.
+18. Define your MVP versus advanced version
+This project is large. Trying to implement every modality, database and agent in the first version will make development unnecessarily difficult.
+
+I would divide it into two releases.
+Feature	MVP	Advanced version
+PDF and DOCX ingestion	Yes	Yes
+Excel and tables	Yes	Yes
+Image and diagram retrieval	Yes	Yes
+Audio and video	No	Yes
+Hybrid search	Yes	Yes
+Reranking	Yes	Yes
+Planner and Router	Yes	Yes
+Specialized agents	3–4	7–8
+Multi-hop retrieval	Basic	Advanced
+Knowledge graph	No	Optional
+Verification	Yes	Advanced
+Evaluation dashboard	Basic	Advanced
+Enterprise RBAC	Basic	Advanced
+My suggestion: Complete the MVP first, benchmark it, and then extend it with audio/video retrieval and more advanced agent workflows.
+19. What will this project demonstrate in interviews?
+If implemented properly, you can discuss:
+- How you designed a multimodal ingestion pipeline.
+- Why you chose contextual chunking over naive chunking.
+- How you combined BM25 and dense vector retrieval.
+- Why you used RRF.
+- How cross-encoder reranking improves retrieval.
+- How LangGraph manages agent execution.
+- How you implemented multi-hop retrieval.
+- How you handled conflicting information.
+- How you reduced hallucinations.
+- How you evaluated retrieval and generation separately.
+- How you controlled inference costs and latency.
+- How you implemented secure document retrieval.
+These are substantially stronger engineering discussions than simply saying you built a RAG chatbot.
+20. Let's finalize the implementation direction
+Before moving into actual coding, I want to establish the project configuration. The biggest decision is how much of the system you want to build initially.
+1. Project scope
+MVP first, then advanced features (recommended)
+Full advanced implementation from the beginning
+2. LLM and embedding strategy
+Cloud APIs – GPT / Gemini
+Open-source models, locally hosted
+Hybrid – cloud LLM + open-source embeddings
+3. Deployment
+Local development using Docker
+AWS cloud deployment
+Local development + cloud production
+4. Frontend
+React + FastAPI
+Streamlit + FastAPI
+5. Development timeline
+4–6 weeks
+8–10 weeks
+12–16 weeks
+Finalize project configuration
+My recommendation is to prioritize a working, measurable MVP before adding every advanced feature. The quality of retrieval, evidence grounding, orchestration and evaluation will determine how strong this portfolio project actually becomes.
