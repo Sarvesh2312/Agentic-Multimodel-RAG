@@ -1,0 +1,77 @@
+"""Accept uploads: store the file, detect unchanged content, create versions and jobs."""
+
+import hashlib
+from dataclasses import dataclass
+from pathlib import Path
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db.models import Department, Document, DocumentVersion, Job
+from app.ingestion.office import PARSERS
+from app.storage.blobs import BlobStore
+
+
+@dataclass
+class AddResult:
+    version: DocumentVersion
+    created: bool  # False when the content equals an existing version of the document
+
+
+def add_file(
+    session: Session,
+    blobs: BlobStore,
+    data: bytes,
+    filename: str,
+    *,
+    document_name: str | None = None,
+    department: str | None = None,
+    doc_date: str | None = None,
+    uploaded_by: int | None = None,
+) -> AddResult:
+    suffix = Path(filename).suffix.lower()
+    if suffix not in PARSERS:
+        raise ValueError(f"unsupported file type {suffix or filename!r}; use {sorted(PARSERS)}")
+    if not data:
+        raise ValueError("file is empty")
+    name = (document_name or Path(filename).stem).strip()
+    digest = hashlib.sha256(data).hexdigest()
+
+    document = session.scalar(select(Document).where(Document.name == name))
+    if document is None:
+        document = Document(name=name, department_id=_department_id(session, department))
+        session.add(document)
+        session.flush()
+    else:
+        # Content identical to any existing version is not stored again.
+        for existing in reversed(document.versions):
+            if existing.sha256 == digest and existing.status != "failed":
+                return AddResult(existing, False)
+
+    number = (document.versions[-1].number + 1) if document.versions else 1
+    version = DocumentVersion(
+        document=document,
+        number=number,
+        filename=Path(filename).name,
+        size=len(data),
+        sha256=digest,
+        blob_key=blobs.put(data, suffix.lstrip(".")),
+        doc_date=doc_date,
+        uploaded_by=uploaded_by,
+    )
+    session.add(version)
+    session.flush()
+    session.add(Job(version_id=version.id, kind="parse"))
+    session.commit()
+    return AddResult(version, True)
+
+
+def _department_id(session: Session, name: str | None) -> int | None:
+    if not name:
+        return None
+    department = session.scalar(select(Department).where(Department.name == name))
+    if department is None:
+        department = Department(name=name)
+        session.add(department)
+        session.flush()
+    return department.id

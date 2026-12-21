@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     llm_max_wait_s: float = 65
 
     data_dir: Path = Path("data")
+    database_url: str = "sqlite:///data/app.sqlite"
+    blob_dir: Path = Path("data/blobs")
 
 
 @lru_cache

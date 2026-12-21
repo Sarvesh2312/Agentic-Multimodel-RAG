@@ -18,7 +18,7 @@ on a benchmark from the first retrieval phase onward.
 | Celery + Redis | Job table in the database + one worker process | Durable and retryable; enough for one machine |
 | 9 agents | 4 LLM steps (plan, research, answer, verify); the rest are tools | Retrieval, fusion and SQL are deterministic; fewer LLM calls means less cost, latency and error |
 | Separate Planner and Router | One planner with schema-validated output | Routing is a field in the plan |
-| Tables as embedded text | Embeddings find the table; DuckDB SQL computes the answer | LLM arithmetic over table text is unreliable |
+| Tables as embedded text | Embeddings find the table; read-only SQL over stored table cells computes the answer | LLM arithmetic over table text is unreliable |
 | Docling for everything | PyMuPDF, python-docx and openpyxl; vision model for scanned pages | Docling needs PyTorch, too heavy for this RAM |
 | LangChain + LangGraph | LangGraph + a thin provider interface | Fewer abstractions to debug |
 | Evaluation in week 7 | Starts in Phase 2 | Otherwise retrieval choices are guesses |
@@ -34,7 +34,7 @@ React, AWS, Grafana.
 ## 3. Architecture
 
 ```
-Upload -> blob store + job row -> worker: parse -> chunk -> embed -> Qdrant / DuckDB / SQL DB
+Upload -> blob store + job row -> worker: parse -> chunk -> caption -> embed -> Qdrant + SQL DB
 
 Query -> plan -> retrieve (text | image | table tools, run per subtask)
               -> research (enough evidence? if not, rewrite and retry, max 2)
@@ -53,7 +53,7 @@ Rules:
 
 ## 4. Stack
 
-Python 3.11 with uv, FastAPI, LangGraph, Pydantic, SQLAlchemy, Qdrant, DuckDB, PyMuPDF,
+Python 3.11 with uv, FastAPI, LangGraph, Pydantic, SQLAlchemy (SQLite), Qdrant, PyMuPDF,
 python-docx, openpyxl, Streamlit, pytest.
 
 Local models run on the CPU as ONNX through fastembed. PyTorch was dropped: this laptop
@@ -107,22 +107,44 @@ Work stops for your review at the end of every phase.
 
 Exit: every chosen model runs on this machine; measurements recorded.
 
-### Phase 1: Ingestion
-- [ ] 1.1 Schema: users, departments, documents, versions, chunks, tables, images, jobs
-- [ ] 1.2 Blob store, content hashing, skip unchanged files, version linking
-- [ ] 1.3 PDF and DOCX parsers with headings, pages and tables; vision fallback for scanned pages
-- [ ] 1.4 XLSX parser into DuckDB, with sheet and column descriptions
-- [ ] 1.5 Image extraction; vision captions only for meaningful figures
-- [ ] 1.6 Section-aware chunking with document and heading context
-- [ ] 1.7 Worker with job status, retries and failure reasons
+### Phase 1: Ingestion (done 21 Dec 2026)
+- [x] 1.1 Schema: users, departments, documents, versions, chunks, tables, cells, images, jobs
+- [x] 1.2 Blob store, content hashing, skip unchanged files, version linking
+- [x] 1.3 PDF and DOCX parsers with headings, pages and tables; vision fallback for scanned pages
+- [x] 1.4 XLSX parser; every table (Excel, Word, PDF) stored as labelled cells in SQLite
+- [x] 1.5 Image extraction and vector-figure rendering; captions from the vision model,
+  with logos marked decorative
+- [x] 1.6 Section-aware chunking with document, date and heading context
+- [x] 1.7 Worker with job status, retries, back-off and failure reasons
 
-Exit: the corpus ingests; re-running changes nothing; a sample of pages is checked by hand.
+Exit: met. The corpus ingests in about 2 minutes without captions; re-running changes nothing.
+Hand review files: `uv run python -m scripts.inspect_doc "<document>"` writes `data/review/`.
+
+| Document | Chunks | Tables | Images (captioned) |
+|---|---|---|---|
+| Microsoft Annual Report 2024 | 401 | 75 | 3 (3) |
+| Microsoft Annual Report 2025 | 347 | 68 | 3 (3) |
+| Microsoft Financial Statements FY24, FY25 | 43 each | 12 each | 0 |
+| NIST CSF v1.1 (version 1) | 128 | 6 | 3 (3) |
+| NIST CSF v2.0 (version 2, current) | 71 | 2 | 9 (7) |
+| NIST SP 800-207 | 177 | 6 | 12 (12) |
+
+Changes from the original Phase 1 plan:
+- SQLite instead of DuckDB for tables, because DuckDB allows only one process to open a
+  file while another writes to it. Phase 2 queries run on a read-only connection limited
+  to SELECT on the cells.
+- Headings come from the PDF outline, font size or bold text (Word reports here use no
+  heading styles).
+- Contextual chunk prefixes are built from metadata, not written by an LLM, to save free quota.
+
+Known limits: Word files have no page numbers, so their citations use section names. 47
+text chunks are one-line notes such as "Refer to accompanying notes."
 
 ### Phase 2: Retrieval and benchmark
 - [ ] 2.1 Dense + BM25 indexing with permission and version filters
 - [ ] 2.2 RRF fusion and reranking
 - [ ] 2.3 Image search by SigLIP and caption
-- [ ] 2.4 Table search and guarded DuckDB queries
+- [ ] 2.4 Table search and guarded read-only SQL over table cells
 - [ ] 2.5 First 40 questions with known sources, drafted by Claude and reviewed by you
 - [ ] 2.6 Recall@K, MRR and NDCG runner, comparing dense, BM25, hybrid and reranked
 - [ ] 2.7 Permission leak tests
