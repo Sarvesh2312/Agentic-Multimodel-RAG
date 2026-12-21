@@ -1,0 +1,13 @@
+{"id": "a01", "kind": "comparison", "question": "How did Microsoft Cloud revenue change from fiscal year 2024 to fiscal year 2025?", "status": ["answered", "partial"], "must_include": [["137.4", "137.7"], ["168.9"]]}
+{"id": "a02", "kind": "comparison", "question": "Compare Azure and other cloud services revenue growth in fiscal 2024 and fiscal 2025.", "status": ["answered", "partial"], "must_include": [["30%"], ["34%"]]}
+{"id": "a03", "kind": "comparison", "question": "How did Microsoft's U.S. headcount change between June 2024 and June 2025?", "status": ["answered", "partial"], "must_include": [["126000", "126 000"], ["125000", "125 000"]]}
+{"id": "a04", "kind": "calculation", "question": "By what percentage did Microsoft's total revenue grow from fiscal year 2024 to fiscal year 2025?", "status": ["answered", "partial"], "must_include": [["14.9%", "15%", "14.93%"]]}
+{"id": "a05", "kind": "calculation", "question": "What was Microsoft's combined research and development spending in fiscal years 2024 and 2025?", "status": ["answered", "partial"], "must_include": [["61998", "62.0 billion", "62 billion"]]}
+{"id": "a06", "kind": "calculation", "question": "How much did Microsoft's diluted earnings per share increase from fiscal year 2024 to fiscal year 2025?", "status": ["answered", "partial"], "must_include": [["1.84"]]}
+{"id": "a07", "kind": "diagram", "question": "Which data sources feed into the trust algorithm in a zero trust architecture?", "status": ["answered", "partial"], "must_include": [["threat intelligence"]]}
+{"id": "a08", "kind": "diagram", "question": "What are the steps for creating and using a CSF Organizational Profile?", "status": ["answered", "partial"], "must_include": [["scope"]]}
+{"id": "a09", "kind": "version", "question": "How did the Framework Core Functions change from CSF 1.1 to CSF 2.0?", "status": ["answered", "partial"], "must_include": [["govern"]]}
+{"id": "a10", "kind": "lookup", "question": "How many people did Microsoft employ full-time as of June 30, 2025?", "status": ["answered"], "must_include": [["228000"]]}
+{"id": "a11", "kind": "unanswerable", "question": "What was Microsoft's revenue in fiscal year 2030?", "status": ["abstained"]}
+{"id": "a12", "kind": "unanswerable", "question": "How much revenue did Microsoft earn from its Antarctica region in fiscal year 2025?", "status": ["abstained"]}
+{"id": "a13", "kind": "permission", "user": "fiona", "question": "What does the GOVERN function cover in the NIST Cybersecurity Framework?", "status": ["abstained"], "forbidden_documents": ["NIST Cybersecurity Framework"]}

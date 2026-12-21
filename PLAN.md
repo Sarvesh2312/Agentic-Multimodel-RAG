@@ -1,6 +1,7 @@
 # Agentic Multimodal RAG: Implementation Plan
 
-Status: DRAFT, awaiting approval. Based on `project-idea.txt`, which is unchanged.
+Status: approved; Phases 0-2 done, Phase 3 in review. Based on `project-idea.txt`, which is
+unchanged.
 
 ## 1. Goal
 
@@ -103,7 +104,7 @@ Work stops for your review at the end of every phase.
 - [x] 0.4 `LLMProvider` with structured output, fallback, quotas, caching, call log and a fake
 - [x] 0.5 Public corpus in `data/corpus`: Microsoft annual reports FY2024 and FY2025
   (DOCX + XLSX), NIST CSF 1.1 and 2.0, NIST SP 800-207 (PDF)
-- [ ] 0.6 Working keys for a second provider (Groq returned 401)
+- [x] 0.6 Working keys for a second provider (Groq answered in Phase 3)
 
 Exit: every chosen model runs on this machine; measurements recorded.
 
@@ -180,15 +181,64 @@ Changes from the original Phase 2 plan:
   of that copy only.
 
 ### Phase 3: Agent workflow
-- [ ] 3.1 Graph state, plan schema with dependencies, limits
-- [ ] 3.2 Retrieval tools returning structured evidence
-- [ ] 3.3 Research step with bounded corrective retrieval and multi-hop
-- [ ] 3.4 Answer step with claim-level citations
-- [ ] 3.5 Verification: citations, numbers, dates, contradictions, abstention
-- [ ] 3.6 Execution trace: steps, latency, tokens, cost
-- [ ] 3.7 Plain-RAG baseline for comparison
+- [x] 3.1 Graph state, plan schema with dependencies, limits
+- [x] 3.2 Retrieval tools returning structured evidence
+- [x] 3.3 Research step with bounded corrective retrieval and multi-hop
+- [x] 3.4 Answer step with claim-level citations
+- [x] 3.5 Verification: citations, numbers, dates, contradictions, abstention
+- [x] 3.6 Execution trace: steps, latency, tokens, cost
+- [x] 3.7 Plain-RAG baseline for comparison
 
 Exit: comparison, calculation, diagram and unanswerable questions work end to end.
+
+Result (21 Dec 2026): met. 13 end-to-end questions with real cloud models
+(`uv run python -m scripts.eval_agent`, report in `eval/results/agent.md`):
+
+| Mode | Passed | Citation accuracy | Unsupported claims shown | LLM calls | Tokens | p50 latency |
+|---|---|---|---|---|---|---|
+| agent | 11/13 (12/13 in the previous run) | 95.7% | 0 | 3.1 | about 6,000-8,000 | 7-12 s |
+| plain RAG | 10/13 | 94.7% | 1 | 1 | about 2,300-2,800 | about 2 s |
+
+Tokens and latency are from the first, uncached runs; rate-limit waits on the free tiers
+caused some single questions to take 30-95 s. Cost is $0 (free tiers). The pass count
+moves by one between runs because the answer model's wording varies (a06: one run states
+the EPS difference of $1.84, the next only both EPS values).
+
+Final run by type: comparison 2/3, calculation 2/3, diagram 2/2, version 1/1, lookup 1/1,
+unanswerable 2/2, permission 1/1 (no evidence from the other department's document).
+
+How it works (`app/agent/`):
+- LangGraph: plan -> question search -> research, one step per node visit -> answer ->
+  one corrective round if the answer is incomplete -> answer -> verify.
+- The plan is schema-checked (at most 4 steps, dependencies only on earlier steps,
+  document names checked against what the user may read).
+- Tools: text (hybrid search), table (the LLM writes SQL over permitted cells, one repair,
+  may decline), image (CLIP + captions). Permissions come from SQL, never from the LLM.
+- Code checks on every claim: cited ids exist, numbers and years appear in the cited
+  evidence (allowing units, rounding and one step of arithmetic), quotes found. Then one
+  LLM check per answer: support per claim, contradictions, and whether the answer
+  addresses the question. Failing claims are dropped; no claim left means abstain.
+- Limits per question: 8 LLM calls, 240 s, 2 retrieval retries per step. If the model
+  fails, the plan falls back to one search and the answer abstains.
+
+Findings:
+- The remaining failure (a03, U.S. headcount 2024 vs 2025) is the answer model: the
+  corrective round retrieves both paragraphs, but flash-lite reads only one; the verifier
+  then judges the answer incomplete and the agent abstains instead of half-answering.
+- The agent caught that the FY25 report restates FY24 Microsoft Cloud revenue ($137.7
+  billion, new definition) against $137.4 billion in the FY24 report.
+- Early runs showed the planner renaming metrics and over-restricting documents; fixed by
+  prompt rules, a plain search on the whole question, and treating document filters as
+  hints.
+- One baseline run gave FY24 diluted EPS as $11.82 (the table says 11.80) and the number
+  check accepted it, because it allowed 0.6% either way. The check now holds a number to
+  the precision it is written in: "11.82" must match within 0.005, "15%" within 0.5.
+
+Changes from the original Phase 3 plan:
+- Corrective retrieval runs without an extra LLM call: it reuses the planner's
+  rephrasings, each step's goal and the gap the answer reported.
+- Groq (gpt-oss-120b) works now; its 8,000 tokens/minute limit sends long answer prompts
+  to Gemini flash-lite.
 
 ### Phase 4: API and UI
 - [ ] 4.1 FastAPI: upload, status, search, query with streaming, conversations, feedback

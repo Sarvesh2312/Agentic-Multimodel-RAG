@@ -17,6 +17,7 @@ from app.config import Settings
 from app.llm.store import LLMStore
 
 T = TypeVar("T", bound=BaseModel)
+Reply = Any  # str | BaseModel | Exception | Callable[[str, type | None], ...]
 DAY_S = 86_400
 IMAGE_TOKENS = 1_500  # rough allowance per image when estimating request size
 
@@ -75,6 +76,10 @@ class LLMProvider(Protocol):
         self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
     ) -> T: ...
 
+    def structured_result(
+        self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
+    ) -> tuple[T, LLMResult]: ...
+
 
 class CloudLLM:
     def __init__(
@@ -116,8 +121,14 @@ class CloudLLM:
     def structured(
         self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
     ) -> T:
+        return self.structured_result(prompt, schema, system=system, images=images)[0]
+
+    def structured_result(
+        self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
+    ) -> tuple[T, LLMResult]:
+        """The parsed reply plus the call's details (model, tokens, cache hit)."""
         result = self._run(prompt, system, images or [], schema)
-        return schema.model_validate_json(_extract_json(result.text))
+        return schema.model_validate_json(_extract_json(result.text)), result
 
     def _run(
         self, prompt: str, system: str, images: list[Image], schema: type[BaseModel] | None
@@ -223,24 +234,45 @@ class CloudLLM:
 
 
 class FakeLLM:
-    """Scripted provider for tests: returns queued replies and records prompts."""
+    """Scripted provider for tests: returns queued replies and records prompts.
 
-    def __init__(self, replies: list[str | BaseModel]):
+    A reply may be a string, a model, or a function of (prompt, schema) returning either,
+    so tests can answer by content instead of by call order.
+    """
+
+    def __init__(self, replies: list[Reply]):
         self._replies = list(replies)
         self.prompts: list[str] = []
+        self.schemas: list[str] = []
 
     def complete(
         self, prompt: str, *, system: str = "", images: list[Image] | None = None
     ) -> LLMResult:
-        self.prompts.append(prompt)
-        reply = self._replies.pop(0)
-        text = reply.model_dump_json() if isinstance(reply, BaseModel) else reply
-        return LLMResult(text, "fake")
+        return self._next(prompt, None)
 
     def structured(
         self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
     ) -> T:
-        return schema.model_validate_json(self.complete(prompt).text)
+        return self.structured_result(prompt, schema, system=system, images=images)[0]
+
+    def structured_result(
+        self, prompt: str, schema: type[T], *, system: str = "", images: list[Image] | None = None
+    ) -> tuple[T, LLMResult]:
+        result = self._next(prompt, schema)
+        return schema.model_validate_json(result.text), result
+
+    def _next(self, prompt: str, schema: type[BaseModel] | None) -> LLMResult:
+        self.prompts.append(prompt)
+        self.schemas.append(schema.__name__ if schema else "")
+        if not self._replies:
+            raise LLMError("FakeLLM has no reply left")
+        reply = self._replies.pop(0)
+        if callable(reply) and not isinstance(reply, BaseModel):
+            reply = reply(prompt, schema)
+        if isinstance(reply, Exception):
+            raise reply
+        text = reply.model_dump_json() if isinstance(reply, BaseModel) else reply
+        return LLMResult(text, "fake", False, len(prompt) // 4, len(text) // 4)
 
 
 def _messages(prompt: str, system: str, images: list[Image]) -> list[dict]:

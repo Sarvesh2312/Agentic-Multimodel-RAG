@@ -99,3 +99,7 @@ def xlsx_bytes() -> bytes:
     buffer = io.BytesIO()
     wb.save(buffer)
     return buffer.getvalue()
+
+
+# Shared knowledge-base fixture for retrieval and agent tests.
+from tests.kb import kb  # noqa: E402, F401

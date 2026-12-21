@@ -1,0 +1,613 @@
+"""The agent: plan -> research (one step at a time) -> answer -> verify, as a LangGraph graph.
+
+LLM calls: one plan, one SQL draft per table step (plus one repair), one query fill per
+multi-hop step, one answer and one verification. Retrieval, retries, permissions and the
+code checks are deterministic. Every call goes through `Run.ask`, which enforces the
+per-question limits and records the trace.
+"""
+
+import re
+import time
+from dataclasses import dataclass, field
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel, ValidationError
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.agent import prompts
+from app.agent.checks import ClaimCheck, check_claim, mixed_versions
+from app.agent.evidence import Evidence, from_hit, from_image, from_sql
+from app.agent.schemas import (
+    PLACEHOLDER,
+    Answer,
+    FilledQuery,
+    Plan,
+    SQLDraft,
+    SubTask,
+    Verification,
+)
+from app.agent.trace import Trace
+from app.db.database import Database
+from app.db.models import Document, DocumentVersion, User
+from app.llm.provider import LLMError, LLMProvider
+from app.retrieval.scope import Scope
+from app.retrieval.search import Searcher
+from app.retrieval.table_sql import SCHEMA_DOC, SQLRefused, TableSQL
+
+STOPWORDS = frozenset(
+    "the and for with from that this what which how did does was were are has have its "
+    "their our about into than between across over under per all any".split()
+)
+ABSTAIN_TEXT = "I could not find enough evidence in the documents you can access to answer this."
+
+
+class BudgetExceeded(Exception):
+    pass
+
+
+LLM_FAILURES = (LLMError, BudgetExceeded, ValidationError, ValueError)
+
+
+@dataclass
+class Limits:
+    max_llm_calls: int = 8
+    max_seconds: float = 240
+    max_retries: int = 2  # extra retrieval attempts per step
+    text_k: int = 6
+    question_k: int = 4  # plain search on the whole question, alongside the plan's steps
+    wide_k: int = 2  # results from all documents added to a step limited to some
+    retry_searches: int = 6  # searches in the corrective round (no LLM calls)
+    image_k: int = 2
+    table_k: int = 3
+    max_evidence: int = 18
+    verify_with_llm: bool = True
+    sufficient_coverage: float = 0.5
+
+
+@dataclass
+class FinalClaim:
+    text: str
+    evidence: list[str]
+    quote: str
+    errors: list[str]
+    warnings: list[str]
+    verdict: str | None
+    kept: bool
+
+
+@dataclass
+class AgentResult:
+    question: str
+    mode: str
+    status: str  # answered | partial | abstained
+    answer: str
+    claims: list[FinalClaim]
+    evidence: list[Evidence]
+    plan: Plan | None
+    missing: str
+    warnings: list[str]
+    trace: Trace
+
+    @property
+    def cited(self) -> list[Evidence]:
+        used = {e for c in self.claims if c.kept for e in c.evidence}
+        return [item for item in self.evidence if item.id in used]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "question": self.question,
+            "mode": self.mode,
+            "status": self.status,
+            "answer": self.answer,
+            "missing": self.missing,
+            "warnings": self.warnings,
+            "claims": [c.__dict__ for c in self.claims],
+            "evidence": [e.model_dump() for e in self.evidence],
+            "plan": self.plan.model_dump() if self.plan else None,
+            "trace": self.trace.to_dict(),
+        }
+
+
+@dataclass
+class Run:
+    """Everything one question needs: user, trace, evidence store and the LLM budget."""
+
+    agent: "Agent"
+    session: Session
+    user: User
+    question: str
+    trace: Trace = field(default_factory=Trace)
+    evidence: list[Evidence] = field(default_factory=list)
+    calls: int = 0
+    tried: set[str] = field(default_factory=set)  # queries already searched
+    found: dict[str, list[str]] = field(default_factory=dict)  # step id -> evidence ids
+
+    def ask(self, purpose: str, prompt: str, schema: type[BaseModel], system: str):
+        limits = self.agent.limits
+        if self.calls >= limits.max_llm_calls:
+            raise BudgetExceeded(f"limit of {limits.max_llm_calls} LLM calls reached")
+        if time.time() - self.trace.started > limits.max_seconds:
+            raise BudgetExceeded(f"time limit of {limits.max_seconds:.0f}s reached")
+        self.calls += 1
+        start = time.perf_counter()
+        try:
+            value, result = self.agent.llm.structured_result(prompt, schema, system=system)
+        except LLM_FAILURES as exc:
+            self.trace.add_llm(purpose, None, time.perf_counter() - start, error=str(exc))
+            raise
+        self.trace.add_llm(purpose, result, time.perf_counter() - start)
+        return value
+
+    def add(self, items: list[Evidence]) -> list[Evidence]:
+        """Store new evidence with fresh ids; return the stored items (existing ones reused)."""
+        known = {e.source_key(): e for e in self.evidence}
+        stored = []
+        for item in items:
+            step = item.subtask
+            if (existing := known.get(item.source_key())) is None:
+                item.id = f"E{len(self.evidence) + 1}"
+                self.evidence.append(item)
+                known[item.source_key()] = existing = item
+            ids = self.found.setdefault(step, [])
+            if existing.id not in ids:
+                ids.append(existing.id)
+            stored.append(existing)
+        return stored
+
+    def scope(self, *, history: bool = False, documents: list[str] | None = None) -> Scope:
+        return Scope.for_user(self.session, self.user, history=history, documents=documents)
+
+
+class State(TypedDict, total=False):
+    run: Run
+    plan: Plan
+    done: list[str]
+    answer: Answer
+    retried: bool
+    result: AgentResult
+
+
+class Agent:
+    def __init__(
+        self,
+        db: Database,
+        searcher: Searcher,
+        table_sql: TableSQL,
+        llm: LLMProvider,
+        limits: Limits | None = None,
+    ):
+        self.db = db
+        self.searcher = searcher
+        self.table_sql = table_sql
+        self.llm = llm
+        self.limits = limits or Limits()
+        graph = StateGraph(State)
+        graph.add_node("plan", self._plan)
+        graph.add_node("research", self._research)
+        graph.add_node("answer", self._answer)
+        graph.add_node("retry", self._retry)
+        graph.add_node("verify", self._verify)
+        graph.add_edge(START, "plan")
+        graph.add_conditional_edges("plan", self._next, ["research", "answer"])
+        graph.add_conditional_edges("research", self._next, ["research", "answer"])
+        graph.add_conditional_edges("answer", self._after_answer, ["retry", "verify"])
+        graph.add_edge("retry", "answer")
+        graph.add_edge("verify", END)
+        self.graph = graph.compile()
+
+    def run(self, question: str, user_id: int) -> AgentResult:
+        with self.db.session() as session:
+            user = session.get(User, user_id)
+            if user is None:
+                raise ValueError(f"no user with id {user_id}")
+            run = Run(self, session, user, question.strip())
+            final = self.graph.invoke({"run": run, "done": [], "retried": False})
+            return final["result"]
+
+    # Nodes -------------------------------------------------------------------------------
+
+    def _plan(self, state: State) -> dict:
+        run = state["run"]
+        documents = accessible_documents(run)
+        with run.trace.step("plan") as step:
+            prompt = f"{prompts.documents_block(documents)}\n\nQuestion: {run.question}"
+            try:
+                plan = run.ask("plan", prompt, Plan, prompts.PLAN_SYSTEM)
+            except LLM_FAILURES as exc:
+                step.detail["fallback"] = f"single text search ({exc})"
+                plan = Plan(
+                    question_type="lookup",
+                    subtasks=[SubTask(id="S1", goal=run.question, tool="text", query=run.question)],
+                )
+            names = {name for name, *_ in documents}
+            for task in plan.subtasks:
+                unknown = [d for d in task.documents if d not in names]
+                if unknown:
+                    step.detail.setdefault("ignored_documents", []).extend(unknown)
+                    task.documents = [d for d in task.documents if d in names]
+            step.detail["plan"] = plan.model_dump()
+        if plan.subtasks:
+            with run.trace.step("search question") as step:
+                hits = self.searcher.search(
+                    run.session, run.question, run.scope(), k=self.limits.question_k
+                )
+                run.tried.add(run.question)
+                stored = run.add([from_hit(h, "Q") for h in hits])
+                step.detail["evidence"] = [f"{e.id} {e.document} {e.location}" for e in stored]
+        return {"plan": plan}
+
+    def _next(self, state: State) -> str:
+        pending = [t for t in state["plan"].subtasks if t.id not in state["done"]]
+        return "research" if pending else "answer"
+
+    def _research(self, state: State) -> dict:
+        run, plan, done = state["run"], state["plan"], state["done"]
+        task = next(t for t in plan.subtasks if t.id not in done)
+        with run.trace.step(f"research {task.id} ({task.tool})") as step:
+            query = self._fill(run, task, step.detail)
+            attempts = [(query, task.documents)]
+            attempts += [(alt, task.documents) for alt in task.alt_queries]
+            if task.documents:
+                attempts.append((query, []))  # corrective: widen to every document
+            attempts = attempts[: 1 + self.limits.max_retries]
+            tried = []
+            for number, (q, documents) in enumerate(attempts, 1):
+                scope = run.scope(history=task.history, documents=documents or None)
+                if documents and not scope.version_ids:
+                    scope = run.scope(history=task.history)
+                items, sufficient, info = self._retrieve(run, task, q, scope)
+                stored = run.add(items)
+                tried.append(
+                    {
+                        "attempt": number,
+                        "query": q,
+                        "documents": documents,
+                        "sufficient": sufficient,
+                        "evidence": [f"{e.id} {e.document} {e.location}" for e in stored],
+                        **info,
+                    }
+                )
+                run.tried.add(q)
+                if sufficient:
+                    break
+            if task.documents and task.tool != "image":
+                # A document filter is a hint: keep the best results from every document too.
+                hits = self.searcher.search(
+                    run.session, query, run.scope(history=task.history), k=self.limits.wide_k
+                )
+                stored = run.add([from_hit(h, task.id) for h in hits])
+                step.detail["widened"] = [f"{e.id} {e.document} {e.location}" for e in stored]
+            step.detail["attempts"] = tried
+        return {"done": [*done, task.id]}
+
+    def _answer(self, state: State) -> dict:
+        run = state["run"]
+        with run.trace.step("answer") as step:
+            selected = select_evidence(run, self.limits.max_evidence)
+            step.detail["evidence_given"] = [e.id for e in selected]
+            if not selected:
+                answer = Answer(status="insufficient", missing="no evidence was found")
+            else:
+                prompt = f"{prompts.evidence_block(selected)}\n\nQuestion: {run.question}"
+                try:
+                    answer = run.ask("answer", prompt, Answer, prompts.ANSWER_SYSTEM)
+                except LLM_FAILURES as exc:
+                    answer = Answer(status="insufficient", missing=f"the model failed: {exc}")
+            step.detail["status"] = answer.status
+            step.detail["claims"] = len(answer.claims)
+        return {"answer": answer}
+
+    def _after_answer(self, state: State) -> str:
+        """One corrective round when the answer is incomplete and the budget allows it."""
+        answer, run = state["answer"], state["run"]
+        if (
+            answer.status == "answered"
+            or state["retried"]
+            or not state["plan"].subtasks
+            or run.calls >= self.limits.max_llm_calls - 1  # keep one call for verification
+            or answer.missing.startswith("the model failed")
+        ):
+            return "verify"
+        return "retry"
+
+    def _retry(self, state: State) -> dict:
+        """Search again with the plan's unused rephrasings, every document, and the gap the
+        answer reported; no LLM call. The answer step then runs once more."""
+        run, plan, answer = state["run"], state["plan"], state["answer"]
+        with run.trace.step("corrective retrieval") as step:
+            # The reported gap first, then each step's rephrasings in turn, so every side of a
+            # comparison gets searched before any side is searched twice.
+            per_step = [[*t.alt_queries, t.goal] for t in plan.subtasks]
+            queries = [answer.missing] if answer.missing else []
+            for rank in range(max(len(q) for q in per_step)):
+                queries += [q[rank] for q in per_step if rank < len(q)]
+            queries = [q for q in dict.fromkeys(queries) if q not in run.tried]
+            queries = queries[: self.limits.retry_searches]
+            history = any(t.history for t in plan.subtasks)
+            searched = []
+            for q in queries:
+                hits = self.searcher.search(
+                    run.session, q, run.scope(history=history), k=self.limits.question_k
+                )
+                run.tried.add(q)
+                stored = run.add([from_hit(h, "R") for h in hits])
+                searched.append({"query": q, "evidence": [e.id for e in stored]})
+            step.detail["reason"] = f"answer was {answer.status}: {answer.missing}"
+            step.detail["searches"] = searched
+        return {"retried": True}
+
+    def _verify(self, state: State) -> dict:
+        run, answer = state["run"], state["answer"]
+        plan = state.get("plan")
+        with run.trace.step("verify") as step:
+            result = verify_answer(
+                run,
+                answer,
+                plan,
+                use_llm=self.limits.verify_with_llm,
+                detail=step.detail,
+            )
+        return {"result": result}
+
+    # Retrieval ---------------------------------------------------------------------------
+
+    def _fill(self, run: Run, task: SubTask, detail: dict) -> str:
+        needed = PLACEHOLDER.findall(task.query)
+        if not needed:
+            return task.query
+        by_id = {e.id: e for e in run.evidence}
+        found = [by_id[i] for n in needed for i in run.found.get(n, [])][:6]
+        prompt = (
+            f"{prompts.evidence_block(found, max_chars=800)}\n\nQuery: {task.query}\n"
+            f"Placeholders: {', '.join('{' + n + '}' for n in needed)}"
+        )
+        try:
+            query = run.ask("fill query", prompt, FilledQuery, prompts.FILL_SYSTEM).query
+        except LLM_FAILURES as exc:
+            query = PLACEHOLDER.sub("", task.query)
+            detail["fill_error"] = str(exc)
+        detail["filled_query"] = query
+        return query
+
+    def _retrieve(
+        self, run: Run, task: SubTask, query: str, scope: Scope
+    ) -> tuple[list[Evidence], bool, dict]:
+        session, limits = run.session, self.limits
+        info: dict[str, Any] = {}
+        if task.tool == "image":
+            images = self.searcher.search_images(session, query, scope, k=limits.image_k)
+            items = [image_evidence(session, hit, task.id) for hit in images]
+            hits = self.searcher.search(session, query, scope, k=limits.text_k - len(items))
+            items += [from_hit(h, task.id) for h in hits]
+            info["images"] = len(images)
+            return items, bool(images), info
+
+        hits = self.searcher.search(session, query, scope, k=limits.text_k)
+        items = [from_hit(h, task.id) for h in hits]
+        coverage = term_coverage(query, items)
+        info["coverage"] = round(coverage, 2)
+        if task.tool == "table":
+            computed = self._compute(run, task, query, scope, info)
+            if computed is not None:
+                return [computed, *items[:3]], True, info
+        return items, coverage >= limits.sufficient_coverage, info
+
+    def _compute(
+        self, run: Run, task: SubTask, query: str, scope: Scope, info: dict
+    ) -> Evidence | None:
+        tables = self.searcher.search_tables(run.session, query, scope, k=self.limits.table_k)
+        info["tables"] = [f"{t.table_id} {t.title!r} ({t.document})" for t in tables]
+        if not tables:
+            return None
+        prompt = (
+            f"{SCHEMA_DOC}\n\nCandidate tables:\n<document>\n{prompts.tables_block(tables)}\n"
+            f"</document>\n\nStep: {task.goal}\nSearch query: {query}\n"
+            f"Original question: {run.question}"
+        )
+        error = None
+        for _ in range(2):  # one repair after a refused or empty query
+            text = (
+                prompt
+                if error is None
+                else (
+                    f"{prompt}\n\nYour previous SQL:\n{info['sql'][-1]}\nIt failed: {error}\n"
+                    "Fix it."
+                )
+            )
+            try:
+                draft = run.ask("write sql", text, SQLDraft, prompts.SQL_SYSTEM)
+            except LLM_FAILURES as exc:
+                info["sql_error"] = str(exc)
+                return None
+            sql = draft.sql.strip()
+            if not sql:
+                info["sql_declined"] = draft.reason or "no table has the item"
+                return None
+            info.setdefault("sql", []).append(sql)
+            try:
+                result = self.table_sql.run(sql, scope)
+            except SQLRefused as exc:
+                error = str(exc)
+                info.setdefault("sql_errors", []).append(error)
+                continue
+            if not result.rows:
+                error = "the query returned no rows; check the exact labels"
+                info.setdefault("sql_errors", []).append(error)
+                continue
+            used = [t for t in tables if re.search(rf"\b{t.table_id}\b", sql)] or tables[:1]
+            first = used[0]
+            version = run.session.get(DocumentVersion, first.version_id)
+            return from_sql(
+                result,
+                sql,
+                task.id,
+                " / ".join(dict.fromkeys(t.document for t in used)),
+                version.number,
+                first.doc_date,
+                [t.title for t in used],
+            )
+        return None
+
+
+# Shared with the baseline ------------------------------------------------------------------
+
+
+def accessible_documents(run: Run) -> list[tuple[str, int, str | None, bool]]:
+    scope = run.scope(history=True)
+    rows = run.session.execute(
+        select(
+            Document.name,
+            DocumentVersion.number,
+            DocumentVersion.doc_date,
+            DocumentVersion.is_current,
+        )
+        .join(Document)
+        .where(DocumentVersion.id.in_(scope.version_ids))
+        .order_by(Document.name, DocumentVersion.number)
+    ).all()
+    return [tuple(r) for r in rows]
+
+
+def image_evidence(session: Session, hit, subtask: str) -> Evidence:
+    version = session.get(DocumentVersion, hit.version_id)
+    return from_image(hit, subtask, version.number, version.doc_date)
+
+
+def key_terms(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9][a-z0-9.\-]*[a-z0-9]|[a-z0-9]", text.lower())
+    return {w for w in words if (len(w) >= 3 or w.isdigit()) and w not in STOPWORDS}
+
+
+def term_coverage(query: str, items: list[Evidence]) -> float:
+    """Share of the query's key terms found in one of the top three items (best item)."""
+    terms = key_terms(query)
+    if not terms or not items:
+        return 0.0
+    best = 0.0
+    for item in items[:3]:
+        found = key_terms(f"{item.document} {item.location} {item.text}")
+        best = max(best, len(terms & found) / len(terms))
+    return best
+
+
+def select_evidence(run: Run, limit: int) -> list[Evidence]:
+    """Round-robin over steps, so every step keeps its best evidence within the limit.
+    Computed (SQL) results go first in their step; an item found by two steps counts once.
+    Evidence from the corrective round ("R") is chosen and shown first: the first answer
+    already saw the rest and found it lacking."""
+    by_id = {e.id: e for e in run.evidence}
+    steps = sorted(run.found, key=lambda step: step != "R")
+    groups = [
+        sorted((by_id[i] for i in run.found[step]), key=lambda e: e.kind != "sql") for step in steps
+    ]
+    chosen: dict[str, Evidence] = {}
+    while len(chosen) < limit and any(groups):
+        for group in groups:
+            while group and group[0].id in chosen:
+                group.pop(0)
+            if group and len(chosen) < limit:
+                item = group.pop(0)
+                chosen[item.id] = item
+    retried = set(run.found.get("R", []))
+    return sorted(chosen.values(), key=lambda e: (e.id not in retried, int(e.id[1:])))
+
+
+def verify_answer(
+    run: Run,
+    answer: Answer,
+    plan: Plan | None,
+    *,
+    use_llm: bool,
+    detail: dict,
+    mode: str = "agent",
+    drop_failed: bool = True,
+) -> AgentResult:
+    evidence = {e.id: e for e in run.evidence}
+    checks: list[ClaimCheck] = [check_claim(c, evidence, run.question) for c in answer.claims]
+    detail["code_checks"] = [
+        {"claim": i + 1, "errors": c.errors, "warnings": c.warnings} for i, c in enumerate(checks)
+    ]
+    verdicts: dict[int, str] = {}
+    warnings: list[str] = []
+    relevance = "yes"  # unknown without the LLM check; code checks cannot judge it
+    passing = [i for i, c in enumerate(checks) if c.ok]
+    if use_llm and passing:
+        cited = sorted(
+            {e for i in passing for e in answer.claims[i].evidence}, key=lambda e: int(e[1:])
+        )
+        claims_text = "\n".join(
+            f"{n}. {answer.claims[i].text} (cites {', '.join(answer.claims[i].evidence)})"
+            for n, i in enumerate(passing, 1)
+        )
+        prompt = (
+            f"{prompts.evidence_block([evidence[e] for e in cited])}\n\n"
+            f"Question: {run.question}\n\nClaims:\n{claims_text}"
+        )
+        try:
+            verification = run.ask("verify", prompt, Verification, prompts.VERIFY_SYSTEM)
+            for v in verification.verdicts:
+                if 1 <= v.claim <= len(passing):
+                    verdicts[passing[v.claim - 1]] = v.verdict
+            warnings += [f"contradiction: {c}" for c in verification.contradictions]
+            relevance = verification.answers_question
+            detail["answers_question"] = relevance
+            if relevance != "yes":
+                gap = verification.answer_gap or "the claims do not fully answer the question"
+                warnings.append(f"answers the question {relevance}: {gap}")
+            detail["llm_verdicts"] = [v.model_dump() for v in verification.verdicts]
+        except LLM_FAILURES as exc:
+            detail["llm_check"] = f"skipped: {exc}"
+    elif use_llm:
+        detail["llm_check"] = "skipped: no claim passed the code checks"
+
+    question_type = plan.question_type if plan else "lookup"
+    if question_type not in ("version", "comparison"):
+        warnings += [f"mixes versions of {d}" for d in mixed_versions(answer.claims, evidence)]
+
+    final = []
+    for i, (claim, check) in enumerate(zip(answer.claims, checks, strict=True)):
+        verdict = verdicts.get(i)
+        kept = not drop_failed or (check.ok and verdict != "unsupported")
+        final.append(
+            FinalClaim(
+                claim.text, claim.evidence, claim.quote, check.errors, check.warnings, verdict, kept
+            )
+        )
+    kept = [c for c in final if c.kept]
+    dropped = len(final) - len(kept)
+    if not kept or relevance == "no":
+        status = "abstained"
+        text = ABSTAIN_TEXT
+    else:
+        weak = (
+            dropped
+            or answer.status != "answered"
+            or relevance == "partly"
+            or any(c.verdict == "partial" for c in kept)
+        )
+        status = "partial" if weak else "answered"
+        text = " ".join(f"{c.text} [{', '.join(c.evidence)}]" for c in kept)
+    detail["status"] = status
+    detail["dropped_claims"] = dropped
+    return AgentResult(
+        question=run.question,
+        mode=mode,
+        status=status,
+        answer=text,
+        claims=final,
+        evidence=run.evidence,
+        plan=plan,
+        missing=answer.missing,
+        warnings=warnings,
+        trace=run.trace,
+    )
+
+
+def answer_from(run: Run, items: list[Evidence]) -> Answer:
+    prompt = f"{prompts.evidence_block(items)}\n\nQuestion: {run.question}"
+    return run.ask("answer", prompt, Answer, prompts.ANSWER_SYSTEM)
+
+
+__all__ = ["Agent", "AgentResult", "Limits", "Run"]
