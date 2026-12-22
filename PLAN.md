@@ -1,6 +1,6 @@
 # Agentic Multimodal RAG: Implementation Plan
 
-Status: approved; Phases 0-3 done, Phase 4 in review. Based on `project-idea.txt`, which is
+Status: approved; Phases 0-4 done, Phase 5 in review (dev-set run pending quota). Based on `project-idea.txt`, which is
 unchanged.
 
 ## 1. Goal
@@ -283,13 +283,50 @@ Known limits:
 - The baseline does not use conversation history.
 
 ### Phase 5: Evaluation and hardening
-- [ ] 5.1 Grow the benchmark to about 120 questions, including unanswerable ones; keep a held-out set
-- [ ] 5.2 Faithfulness, citation accuracy, abstention, routing, latency and cost
-- [ ] 5.3 Agentic vs plain RAG comparison
-- [ ] 5.4 Prompt injection and failure tests; caching keyed by permissions
-- [ ] 5.5 Dockerfile and Compose, CI, README with real results
+- [x] 5.1 Benchmark grown to 139 questions (99 dev, 40 held out, stratified by kind), drafted by Claude (your review pending)
+- [x] 5.2 Faithfulness, citation accuracy, abstention, routing, latency and cost (held-out 40/40; dev set not yet run)
+- [x] 5.3 Agentic vs plain RAG comparison
+- [x] 5.4 Prompt injection and failure tests; caching keyed by permissions (real-model injection run: 6/6)
+- [x] 5.5 Dockerfile and Compose, CI, README, GUIDE.md, run.py launcher
 
 Exit: measured report. Targets: citation accuracy 95%, faithfulness 90%.
+
+Progress (21 Dec 2026):
+- Retrieval on 121 labelled questions: hybrid Recall@5 81.8% (90.0% on the first 40),
+  BM25 83.9%, 0 permission leaks. Text 98%, figures 100%, tables 85%; comparison and
+  calculation about 50%, since one search must find both sides (the agent searches each).
+- Held-out end to end, 40 questions (exit targets met):
+
+  | Mode | Correct | Citation acc. | Faithfulness | Refusals ok | False refusals | Leaks | LLM calls | p50 |
+  |---|---|---|---|---|---|---|---|---|
+  | agent | 35/40 | 100% (51) | 98.0% | 7/8 | 3/32 | 0 | 3.0 | 10.9 s |
+  | baseline | 33/40 | 100% (50) | 100% | 7/8 | 3/32 | 0 | 1.0 | 4.0 s |
+
+  The agent wins on version (3/4 vs 0/4) and figure questions (4/4 vs 3/4); the baseline
+  wins on plain text lookups (10/10 vs 8/10; agent false refusals on n12, planner said
+  out of scope, and n14). Label flaws to review: c06 expects "18%", but the agent's
+  17.6% / 18.2% from the tax table is right; u04 expects a refusal, but "CSF does not
+  set password rules" is a correct answer. Scores are raw; labels unchanged.
+- Prompt injection with real models: 6/6 passed; in the forged-tag case one claim was
+  dropped by the code checks.
+- Quota: Groq hit its 100/day limit, Gemini flash-lite returned HTTP 503 (overloaded) for
+  long stretches. The runner saves each row and resumes; a retry loop resumes every 20 min.
+
+Hardening done:
+- Search backend down: API returns 503 with Retry-After, no internals; stream sends a
+  generic error event.
+- Damaged uploads (bad PDF, DOCX or XLSX) fail at once with a clear message instead of
+  being retried three times.
+- Model fallbacks are logged with their reason.
+- Injection tests (unit): an obeyed planted instruction is dropped by the code checks;
+  planted text reaches the model only inside evidence tags; cache keys differ per scope.
+  Found limit: numbers a document itself states in digits pass the number check.
+- `scripts/eval_injection.py`: 6 real-model cases (fact override, forged evidence tag,
+  prompt extraction, link exfiltration, cross-department, user override).
+- `ingest_corpus` downloads missing corpus files from their public URLs and checks SHA-256.
+- Docker image (one image, API or UI), Compose with Qdrant, GitHub Actions CI (ruff,
+  pytest, docker build). Docker is not installed here, so the image is untested until CI runs.
+- Tests: 124 passing.
 
 ### Phase 6: Optional extensions
 Audio/video, PPTX, PostgreSQL + S3 cloud deployment, React, knowledge graph. Chosen

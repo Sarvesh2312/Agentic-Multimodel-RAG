@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import json
+import logging
 import math
 import re
 import time
@@ -15,6 +16,8 @@ from pydantic import BaseModel, ValidationError
 
 from app.config import Settings
 from app.llm.store import LLMStore
+
+log = logging.getLogger("llm")
 
 T = TypeVar("T", bound=BaseModel)
 Reply = Any  # str | BaseModel | Exception | Callable[[str, type | None], ...]
@@ -169,6 +172,7 @@ class CloudLLM:
                 except (openai.OpenAIError, ValidationError, ValueError) as exc:
                     failed.add(target)
                     errors.append(f"{target}: {_describe(exc)}")
+                    log.warning("LLM call failed, trying the next model: %s", errors[-1])
                 else:
                     self._store.put_cached(key, target, result.text)
                     return result

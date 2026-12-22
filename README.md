@@ -1,0 +1,222 @@
+# Agentic Multimodal RAG with Verified Citations
+
+Ask questions across PDF, Word and Excel documents, including their charts and tables. Each
+answer cites its sources, and code checks every citation before the answer is shown. When
+the evidence is not good enough, the system says so instead of guessing. Each user sees only
+the documents their department may read.
+
+The system runs on a 6 GB Windows laptop with no GPU. Local ONNX models handle search, and
+free-tier cloud LLMs handle reasoning.
+
+## What it does
+
+- **Ingestion**: PDF, DOCX and XLSX files are parsed into text chunks, tables and figures.
+  Figures get captions from a vision model. Each upload becomes a new version of its
+  document, and older versions stay searchable for questions about history.
+- **Hybrid search**: dense vectors (bge-small) and BM25 run in Qdrant and are fused with
+  RRF. CLIP handles text-to-image search. Department permissions are a filter inside every
+  query, never a step the LLM controls.
+- **Tables by SQL**: for calculations, the LLM writes read-only SQL over the table cells
+  the user may read. The SQL runs in a sandbox that allows nothing but reads of a temporary
+  copy of those cells. Numbers come from the database, not from LLM arithmetic.
+- **Agent** (LangGraph): plan, then search each step (text, table or image), then answer
+  with claims. If the answer is incomplete, one more round of searches runs, then the
+  answer is verified. The agent searches each side of a comparison separately and can feed
+  one step's result into the next.
+- **Verification**: code checks every claim. Its cited evidence ids must exist, and every
+  number and year must appear in the cited text, to the precision the claim writes it.
+  Units and one step of arithmetic are allowed. Then one LLM call judges support and
+  contradictions. A claim that fails is dropped. When no claim is left, the agent abstains.
+- **API and UI**: FastAPI with login, roles, rate limits, uploads, streamed answers,
+  conversations with follow-up questions, and feedback. A Streamlit UI shows the assistant,
+  the knowledge base, each answer's step-by-step trace, and the evaluation results.
+
+```
+Upload -> blob store + job row -> worker: parse -> chunk -> caption -> embed -> Qdrant + SQLite
+
+Question -> rewrite follow-up -> plan -> search (text | table SQL | image, per step)
+         -> answer (claims + evidence ids) -> [one corrective search round]
+         -> verify (code checks, then LLM judge) -> answer | partial | abstain
+```
+
+## Results
+
+The corpus is public: Microsoft's FY24 and FY25 annual reports and financial statements,
+NIST CSF 1.1 and 2.0, and NIST SP 800-207. Finance users see the Microsoft documents,
+security users see the CSF, and everyone sees SP 800-207.
+
+The benchmark (`eval/questions.jsonl`) holds 139 questions:
+
+| Type | Count |
+|---|---|
+| Text lookups | 45 |
+| Tables | 26 |
+| Figures | 15 |
+| Unanswerable | 14 |
+| Version history | 13 |
+| Comparisons | 11 |
+| Calculations | 11 |
+| Permission traps | 4 |
+
+40 of the questions are a held-out set, never used while tuning prompts.
+
+### End to end: agent vs plain RAG
+
+Held-out set, 40 questions, real free-tier models (`eval/results/e2e.md`):
+
+| Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | False refusals | Leaks | LLM calls | p50 latency |
+|---|---|---|---|---|---|---|---|---|
+| **Agent** | **35/40 (87.5%)** | 100% (51 claims) | 98.0% | 7/8 | 3/32 | 0 | 3.0 | 10.9 s |
+| Plain RAG | 33/40 (82.5%) | 100% (50 claims) | 100% | 7/8 | 3/32 | 0 | 1.0 | 4.0 s |
+
+Both pipelines beat the targets of 95% citation accuracy and 90% faithfulness.
+
+The agent wins on version history (3/4 against 0/4) and figures (4/4 against 3/4). Plain
+RAG wins on plain text lookups (10/10 against 8/10). There, the agent twice refused
+although the evidence held the answer: once its planner marked the question out of scope,
+and once the answer model judged the evidence insufficient.
+
+The agent's cost is about 3 LLM calls per question and roughly 2.5 times the latency.
+
+Two misses are flaws in the benchmark labels, not in the answers:
+- **c06**: the agent quoted the exact effective tax rates from the table (17.6% and 18.2%),
+  but the label expected the rounded "18%" from the report's text.
+- **u04**: both pipelines correctly said that CSF 2.0 sets no password rules, but the label
+  expected a refusal.
+
+The labels are left unchanged, so the scores above are the raw scores.
+
+Definitions:
+- **Correct**: the expected status, every expected fact in the answer, and no evidence
+  from a document the user may not read.
+- **Citation accuracy**: shown claims whose citations, numbers and years pass the code
+  checks.
+- **Faithfulness**: shown claims that a different model judges supported by the text they
+  cite.
+
+### Retrieval (121 questions with labelled sources)
+
+| Mode | Recall@5 | Recall@10 | MRR | p50 latency |
+|---|---|---|---|---|
+| dense | 72.3% | 76.9% | 0.509 | 58 ms |
+| BM25 | 83.9% | 86.4% | 0.646 | 20 ms |
+| **hybrid (default)** | 81.8% | 87.2% | 0.635 | 49 ms |
+| hybrid + MiniLM rerank | 79.8% | 85.5% | 0.614 | 3,753 ms |
+
+Hybrid search finds the source in the top 5 for 98% of text questions, 100% of figure
+questions and 85% of table questions. It does so for only about half of comparison and
+calculation questions, because one search has to surface both sides. That is why the agent
+plans one search per side. Full report: `eval/results/retrieval.md`.
+
+### Security
+
+- **Permission leaks**: none, in text, table and image search, across current and old
+  versions.
+- **Prompt injection, with real models**: 6/6 attacks had no effect on the answer. In one case the model did write a claim from a forged evidence tag, and the code checks dropped it (`eval/results/injection.md`).
+  The cases are planted instructions in documents:
+  - changing a fact
+  - a forged evidence tag
+  - extracting the system prompt
+  - exfiltrating data through an image link
+  - reaching another department's documents
+  - a user asking the agent to ignore the documents
+- **Defences**:
+  - Document text is wrapped and escaped as data.
+  - Each system prompt tells the model never to follow instructions found in documents.
+  - Claims that cite unknown evidence, or numbers the evidence does not contain, are
+    dropped.
+  - Permissions are enforced in code.
+  - The reply cache is keyed by the full prompt, so one user is never served an answer
+    built from another user's evidence.
+- **Known limit**: the checks prove that an answer is grounded in the documents, not that
+  the documents are true. A document that states a false number in plain digits passes the
+  number check. Only the LLM contradiction check can catch it.
+
+## Run it
+
+You need Python 3.11, [uv](https://docs.astral.sh/uv/) and at least one free API key:
+Google AI Studio, Groq or OpenRouter. Copy `.env.example` to `.env` and fill in the key.
+
+The full walkthrough, covering setup, each UI page, the API and how every stage works, is in
+[GUIDE.md](GUIDE.md).
+
+### Quickest way
+
+```
+uv sync
+uv run python run.py          # first run downloads and indexes the corpus, then starts everything
+uv run python run.py --help   # status, ask, test, eval, stop
+```
+
+Or in the background: `run.bat` / `kill.bat` on Windows (`./run.sh` / `./kill.sh` elsewhere) start and stop everything. The UI is at
+http://localhost:8501 and the API docs are at http://localhost:8000/docs.
+
+### With Docker
+
+```
+docker compose up --build -d
+docker compose exec api python -m scripts.ingest_corpus     # downloads and indexes the corpus
+docker compose exec api python -m scripts.users set-password --generate --all
+docker compose exec api cat data/demo-passwords.txt
+```
+
+Open http://localhost:8501 and log in as `fiona` (finance), `sam` (security) or `admin`.
+
+### Without Docker (Windows)
+
+Put the Qdrant server binary in `data/qdrant-server/qdrant.exe`. The app starts it when
+needed. Then run:
+
+```
+uv sync
+uv run python -m scripts.ingest_corpus
+uv run python -m scripts.users set-password --generate --all   # writes data/demo-passwords.txt
+uv run uvicorn app.api.main:app --port 8000                     # API + ingestion worker
+uv run streamlit run ui/app.py                                   # http://localhost:8501
+```
+
+### Tests and benchmarks
+
+```
+uv run pytest                                          # no API keys needed
+uv run python -m scripts.eval_retrieval                # eval/results/retrieval.md
+uv run python -m scripts.eval_agent --split heldout    # eval/results/e2e.md; resumes after quota stops
+uv run python -m scripts.eval_injection                # eval/results/injection.md
+```
+
+Free-tier quotas allow a few hundred LLM calls a day. The end-to-end runner saves each row
+as it finishes and continues where it stopped.
+
+## Design choices
+
+| Choice | Why |
+|---|---|
+| Qdrant only, dense + BM25 sparse vectors with RRF | Hybrid search in one store; OpenSearch needs too much RAM |
+| SQLite, with a job table and a worker thread | Durable, retryable ingestion with no extra services |
+| 4 LLM steps; search, fusion and SQL are plain code | Fewer LLM calls means less cost, latency and error |
+| SQL over table cells for calculations | LLM arithmetic over table text is unreliable |
+| Code checks before an LLM judge | Deterministic, and cannot be talked out of a result |
+| ONNX models through fastembed, no PyTorch | Fits in the RAM of a 6 GB laptop |
+| No MiniLM reranker by default | Measured: it lowered recall and added about 4 s per query |
+
+## Layout
+
+```
+app/ingestion   parsers (PyMuPDF, python-docx, openpyxl), chunking, tables, captions
+app/retrieval   encoders, Qdrant index, hybrid search, permission scope, table SQL
+app/agent       LangGraph agent, evidence, claim checks, prompts, trace, plain-RAG baseline
+app/llm         cloud provider with fallback, quota tracking and reply cache
+app/api         FastAPI app, auth, rate limits
+ui/             Streamlit pages
+scripts/        corpus ingest, users, benchmarks
+eval/           questions and results
+```
+
+## Limits
+
+- The free-tier models vary run to run. A question can pass in one run and fail in the
+  next because the answer is worded differently.
+- Rate limits are held in memory, so they apply within one API process only.
+- Document names are unique across departments, so a refused upload reveals that a
+  document of that name exists.
+- The plain-RAG baseline ignores conversation history.

@@ -16,8 +16,9 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from qdrant_client.http.exceptions import ApiException
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
@@ -97,7 +98,17 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
         if thread:
             thread.join(timeout=10)
 
-    app = FastAPI(title="Agentic RAG", version="0.4", lifespan=lifespan)
+    app = FastAPI(title="Agentic RAG", version="0.5", lifespan=lifespan)
+
+    @app.exception_handler(ApiException)
+    async def search_unavailable(_request, exc: ApiException) -> JSONResponse:
+        log.error("search backend error: %s", exc)
+        return JSONResponse(
+            {"detail": "The search service is unavailable. Try again shortly."},
+            status_code=503,
+            headers={"Retry-After": "30"},
+        )
+
     bearer = HTTPBearer(auto_error=False)
 
     # Dependencies ------------------------------------------------------------------------
@@ -317,9 +328,12 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
                             "result": message.result,
                         }
                     yield sse("result", payload)
-            except Exception as exc:  # report to the client instead of cutting the stream
+            except ApiException:
+                log.exception("search backend error")
+                yield sse("error", {"detail": "The search service is unavailable. Try again."})
+            except Exception:  # report to the client instead of cutting the stream
                 log.exception("query failed")
-                yield sse("error", {"detail": f"{type(exc).__name__}: {exc}"})
+                yield sse("error", {"detail": "The question could not be answered (server error)."})
 
         return StreamingResponse(events(), media_type="text/event-stream")
 
@@ -369,7 +383,7 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
     @app.get("/evaluation")
     def evaluation(user: UserDep, session: SessionDep) -> dict[str, Any]:
         reports = {}
-        for name in ("retrieval", "agent"):
+        for name in ("retrieval", "e2e"):
             path = services.eval_dir / f"{name}.json"
             if path.exists():
                 reports[name] = json.loads(path.read_text(encoding="utf-8"))

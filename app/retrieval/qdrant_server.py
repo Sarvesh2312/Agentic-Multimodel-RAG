@@ -20,7 +20,8 @@ def _pid_file(settings: Settings):
 
 def is_up(settings: Settings) -> bool:
     try:
-        QdrantClient(url=settings.qdrant_url, timeout=2).get_collections()
+        client = QdrantClient(url=settings.qdrant_url, timeout=2, check_compatibility=False)
+        client.get_collections()
         return True
     except Exception:
         return False
@@ -31,6 +32,13 @@ def ensure_running(settings: Settings | None = None, wait_s: float = 30) -> None
     settings = settings or get_settings()
     if is_up(settings):
         return
+    if not settings.qdrant_manage:
+        deadline = time.time() + wait_s
+        while time.time() < deadline:
+            time.sleep(1)
+            if is_up(settings):
+                return
+        raise RuntimeError(f"Qdrant is not answering at {settings.qdrant_url}")
     exe = settings.qdrant_exe.resolve()
     if not exe.exists():
         raise FileNotFoundError(f"Qdrant server not found at {exe}")
@@ -97,6 +105,6 @@ if __name__ == "__main__":
         ensure_running(s)
         print("running at", s.qdrant_url)
     elif command == "stop":
-        print("stopped" if stop(s) else "no server started by this project is running")
+        print("Stopped Qdrant." if stop(s) else "Qdrant not started by this project; left alone.")
     else:
         print("up" if is_up(s) else "down", s.qdrant_url)

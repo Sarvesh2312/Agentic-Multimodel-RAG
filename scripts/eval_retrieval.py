@@ -28,7 +28,7 @@ from app.retrieval.encoders import LocalEncoders
 from app.retrieval.scope import Scope, access_tag
 from app.retrieval.search import MODES, Searcher
 
-QUESTIONS = Path("eval/retrieval_questions.jsonl")
+QUESTIONS = Path("eval/questions.jsonl")
 RESULTS = Path("eval/results")
 K = 10
 
@@ -51,7 +51,9 @@ def matches(group: dict, document: str, version: int, text: str) -> bool:
 
 
 def load_questions() -> list[dict]:
-    return [json.loads(line) for line in QUESTIONS.read_text(encoding="utf-8").splitlines() if line]
+    """Questions with known sources; unanswerable and permission ones have none."""
+    rows = [json.loads(line) for line in QUESTIONS.read_text(encoding="utf-8").splitlines() if line]
+    return [q for q in rows if q.get("relevant")]
 
 
 def scope_for(session, question: dict) -> Scope:

@@ -276,3 +276,34 @@ def test_queries_are_rate_limited(kb):
         for _ in range(3)
     ]
     assert codes == [200, 200, 429]
+
+
+def _search_down(*_args, **_kwargs):
+    from qdrant_client.http.exceptions import ResponseHandlingException
+
+    raise ResponseHandlingException(ConnectionError("connection refused"))
+
+
+def test_search_backend_down_returns_503(api, monkeypatch):
+    headers = api.login("guest")
+    monkeypatch.setattr(api.kb.searcher, "search", _search_down)
+    response = api.client.get("/search", params={"q": "travel policy"}, headers=headers)
+    assert response.status_code == 503
+    assert "unavailable" in response.json()["detail"]
+    assert "connection refused" not in response.text  # no internals leak to the client
+
+
+def test_stream_reports_errors_without_internals(api, monkeypatch):
+    headers = api.login("guest")
+
+    def broken(*_args, **_kwargs):
+        yield from ()
+        raise RuntimeError("secret internal detail")
+
+    monkeypatch.setattr(Agent, "stream", broken)
+    response = api.client.post(
+        "/query/stream", json={"question": "travel policy?"}, headers=headers
+    )
+    kind, payload = parse_sse(response.text)[-1]
+    assert kind == "error" and "server error" in payload["detail"]
+    assert "secret internal detail" not in response.text

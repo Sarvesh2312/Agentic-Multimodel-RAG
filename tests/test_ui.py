@@ -45,3 +45,47 @@ def test_wrong_password_says_so():
 def test_login_trims_pasted_whitespace():
     at = login(" fiona ", "secret-pass\n")
     assert [t.value for t in at.title] == ["Logged in"]
+
+
+EVALUATION_SCRIPT = """
+import sys
+sys.path.insert(0, "ui")
+import streamlit as st
+import views
+
+SUMMARY = {
+    "questions": 2, "correct": 1, "citation_accuracy": 1.0, "faithfulness": 0.9,
+    "refused_correctly": 1, "should_refuse": 1, "false_refusals": 0, "leaks": 0,
+    "llm_calls_avg": 3, "latency_p50_s": 12.0,
+}
+ROW = {"split": "heldout", "kind": "text", "correct": True, "status": "answered",
+       "answer": "It grew 15%.", "llm_calls": 3, "latency_ms": 9000}
+
+
+class FakeClient:
+    def get(self, path):
+        assert path == "/evaluation"
+        return {
+            "feedback": {"up": 3, "down": 1},
+            "e2e": {
+                "questions": {"dev": 0, "heldout": 1},
+                "summary": {"heldout": {"agent": SUMMARY, "baseline": SUMMARY}, "dev": {}},
+                "by_kind": [
+                    {"split": "heldout", "mode": m, "kind": "text", "correct": 1,
+                     "questions": 1} for m in ("agent", "baseline")
+                ],
+                "rows": [ROW | {"id": "n01", "mode": m} for m in ("agent", "baseline")],
+            },
+        }
+
+
+st.session_state.setdefault("client", FakeClient())
+views.evaluation_page()
+"""
+
+
+def test_evaluation_page_shows_end_to_end_results():
+    at = AppTest.from_string(EVALUATION_SCRIPT, default_timeout=30).run()
+    assert not at.exception
+    assert [s.value for s in at.subheader] == ["Agent vs plain RAG, end to end"]
+    assert len(at.dataframe) == 3  # summary, per kind, all answers

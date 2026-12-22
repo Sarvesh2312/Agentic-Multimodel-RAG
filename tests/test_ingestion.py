@@ -89,10 +89,30 @@ def test_reparse_does_not_duplicate_rows(env, docx_bytes):
         ) == before
 
 
-def test_corrupt_file_is_retried_then_marked_failed(env):
+@pytest.mark.parametrize("name", ["broken.pdf", "broken.docx", "broken.xlsx"])
+def test_damaged_file_fails_at_once_without_retries(env, name):
     db, blobs, worker, _ = env
     with db.session() as session:
-        version_id = add_file(session, blobs, b"not a real pdf", "broken.pdf").version.id
+        version_id = add_file(session, blobs, b"not a real file", name).version.id
+    worker.run_once()
+    with db.session() as session:
+        job = session.scalars(select(Job)).one()
+        assert job.status == "failed" and job.attempts == 1
+        version = session.get(DocumentVersion, version_id)
+        assert version.status == "failed" and "damaged" in version.error
+        assert not version.is_current
+
+
+def test_transient_parse_error_is_retried_then_marked_failed(env, monkeypatch):
+    db, blobs, worker, _ = env
+    import app.worker as worker_module
+
+    def flaky(*_args):
+        raise OSError("disk busy")
+
+    monkeypatch.setattr(worker_module, "parse_version", flaky)
+    with db.session() as session:
+        version_id = add_file(session, blobs, b"%PDF-1.4", "a.pdf").version.id
         session.execute(Job.__table__.update().values(max_attempts=2))
         session.commit()
     worker.run_once()
@@ -104,9 +124,7 @@ def test_corrupt_file_is_retried_then_marked_failed(env):
     worker.run_once()
     with db.session() as session:
         assert session.scalars(select(Job)).one().status == "failed"
-        version = session.get(DocumentVersion, version_id)
-        assert version.status == "failed" and version.error
-        assert not version.is_current
+        assert session.get(DocumentVersion, version_id).status == "failed"
 
 
 def test_unsupported_and_empty_files_are_rejected(env):

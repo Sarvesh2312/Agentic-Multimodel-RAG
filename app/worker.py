@@ -14,6 +14,7 @@ from sqlalchemy import DateTime, bindparam, text, update
 from app.config import get_settings
 from app.db.database import Database
 from app.db.models import DocumentVersion, Job, utcnow
+from app.ingestion.office import BadDocument
 from app.ingestion.pipeline import RetryLater, caption_version, parse_version
 from app.llm.provider import LLMProvider
 from app.retrieval.encoders import Encoders
@@ -105,7 +106,8 @@ class Worker:
     def _fail(self, session, job_id: int, exc: Exception) -> None:
         job = session.get(Job, job_id)
         job.error = f"{type(exc).__name__}: {exc}"[:2000]
-        if job.attempts < job.max_attempts:
+        permanent = isinstance(exc, BadDocument)  # a damaged file fails the same way every time
+        if job.attempts < job.max_attempts and not permanent:
             delay = exc.delay_s if isinstance(exc, RetryLater) else 30 * 2 ** (job.attempts - 1)
             job.status, job.run_after = "queued", utcnow() + timedelta(seconds=delay)
             log.warning("job %s %s retry in %ss: %s", job_id, job.kind, delay, job.error)

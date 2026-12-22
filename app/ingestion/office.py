@@ -129,15 +129,23 @@ def parse_xlsx(data: bytes) -> ParsedDocument:
 PARSERS = {".pdf": "pdf", ".docx": "docx", ".xlsx": "xlsx"}
 
 
+class BadDocument(Exception):
+    """The file cannot be opened as its type says. Retrying will not help."""
+
+
 def parse_file(data: bytes, filename: str) -> ParsedDocument:
+    import zipfile
+
+    import pymupdf
+
     from app.ingestion.pdf import parse_pdf
 
     suffix = filename[filename.rfind(".") :].lower() if "." in filename else ""
     kind = PARSERS.get(suffix)
-    if kind == "pdf":
-        return parse_pdf(data)
-    if kind == "docx":
-        return parse_docx(data)
-    if kind == "xlsx":
-        return parse_xlsx(data)
-    raise ValueError(f"unsupported file type: {suffix or filename}")
+    parser = {"pdf": parse_pdf, "docx": parse_docx, "xlsx": parse_xlsx}.get(kind)
+    if parser is None:
+        raise ValueError(f"unsupported file type: {suffix or filename}")
+    try:
+        return parser(data)
+    except (pymupdf.FileDataError, zipfile.BadZipFile, KeyError) as exc:
+        raise BadDocument(f"the file is damaged or not a real {kind.upper()} file") from exc

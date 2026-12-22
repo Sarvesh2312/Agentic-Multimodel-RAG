@@ -13,9 +13,11 @@ class Settings(BaseSettings):
     openrouter_api_key: SecretStr = SecretStr("")
 
     # Comma-separated "provider:model" entries, tried in order.
+    # Flash-lite first: its token-per-minute limit fits long answer prompts; Groq's 8,000
+    # tokens a minute would make those wait. Groq stays as fallback and serves the judge.
     llm_text_models: str = (
-        "groq:openai/gpt-oss-120b,"
         "google:gemini-3.1-flash-lite,"
+        "groq:openai/gpt-oss-120b,"
         "google:gemini-helium,"
         "openrouter:z-ai/glm-5.3:free"
     )
@@ -23,6 +25,10 @@ class Settings(BaseSettings):
         "google:gemini-3.1-flash-lite,"
         "google:gemini-helium,"
         "openrouter:nvidia/nemotron-3.5-super-vl:free"
+    )
+    # Independent judge for the evaluation: a different model first, to limit self-preference.
+    llm_judge_models: str = (
+        "groq:openai/gpt-oss-120b,google:gemini-helium,google:gemini-3.1-flash-lite"
     )
     llm_timeout_s: float = 90
     # Longest time one call may wait for a rate limit to clear before failing.
@@ -35,6 +41,8 @@ class Settings(BaseSettings):
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_exe: Path = Path("data/qdrant-server/qdrant.exe")
     qdrant_storage: Path = Path("data/qdrant-storage")
+    # False when Qdrant runs elsewhere (Docker Compose): wait for it, never start it.
+    qdrant_manage: bool = True
     model_dir: Path = Path("data/models")
     # ONNX threads per model; low because this laptop has little RAM and 4 cores.
     model_threads: int = 2
