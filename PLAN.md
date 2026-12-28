@@ -299,14 +299,15 @@ Progress (21 Dec 2026):
 
   | Mode | Correct | Citation acc. | Faithfulness | Refusals ok | False refusals | Leaks | LLM calls | p50 |
   |---|---|---|---|---|---|---|---|---|
-  | agent | 35/40 | 100% (51) | 98.0% | 7/8 | 3/32 | 0 | 3.0 | 10.9 s |
-  | baseline | 33/40 | 100% (50) | 100% | 7/8 | 3/32 | 0 | 1.0 | 4.0 s |
+  | agent | 37/40 | 100% (51) | 98.0% | 7/7 | 3/32 | 0 | 3.0 | 10.9 s |
+  | baseline | 34/40 | 100% (50) | 100% | 7/7 | 3/32 | 0 | 1.0 | 4.0 s |
 
-  The agent wins on version (3/4 vs 0/4) and figure questions (4/4 vs 3/4); the baseline
+  The agent wins on version (3/4 vs 0/4), figure (4/4 vs 3/4) and comparison questions
+  (3/3 vs 2/3); the baseline
   wins on plain text lookups (10/10 vs 8/10; agent false refusals on n12, planner said
-  out of scope, and n14). Label flaws to review: c06 expects "18%", but the agent's
-  17.6% / 18.2% from the tax table is right; u04 expects a refusal, but "CSF does not
-  set password rules" is a correct answer. Scores are raw; labels unchanged.
+  out of scope, and n14). Labels corrected after review and saved rows regraded:
+  c06 also accepts the table's 18.2% / 17.6%, u04 also accepts "CSF sets no password
+  rules" (before: agent 35/40, baseline 33/40).
 - Prompt injection with real models: 6/6 passed; in the forged-tag case one claim was
   dropped by the code checks.
 - Quota: Groq hit its 100/day limit, Gemini flash-lite returned HTTP 503 (overloaded) for

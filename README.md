@@ -66,25 +66,27 @@ Held-out set, 40 questions, real free-tier models (`eval/results/e2e.md`):
 
 | Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | False refusals | Leaks | LLM calls | p50 latency |
 |---|---|---|---|---|---|---|---|---|
-| **Agent** | **35/40 (87.5%)** | 100% (51 claims) | 98.0% | 7/8 | 3/32 | 0 | 3.0 | 10.9 s |
-| Plain RAG | 33/40 (82.5%) | 100% (50 claims) | 100% | 7/8 | 3/32 | 0 | 1.0 | 4.0 s |
+| **Agent** | **37/40 (92.5%)** | 100% (51 claims) | 98.0% | 7/7 | 3/32 | 0 | 3.0 | 10.9 s |
+| Plain RAG | 34/40 (85.0%) | 100% (50 claims) | 100% | 7/7 | 3/32 | 0 | 1.0 | 4.0 s |
 
 Both pipelines beat the targets of 95% citation accuracy and 90% faithfulness.
 
-The agent wins on version history (3/4 against 0/4) and figures (4/4 against 3/4). Plain
+The agent wins on version history (3/4 against 0/4), figures (4/4 against 3/4) and
+comparisons (3/3 against 2/3). Plain
 RAG wins on plain text lookups (10/10 against 8/10). There, the agent twice refused
 although the evidence held the answer: once its planner marked the question out of scope,
 and once the answer model judged the evidence insufficient.
 
 The agent's cost is about 3 LLM calls per question and roughly 2.5 times the latency.
 
-Two misses are flaws in the benchmark labels, not in the answers:
-- **c06**: the agent quoted the exact effective tax rates from the table (17.6% and 18.2%),
-  but the label expected the rounded "18%" from the report's text.
-- **u04**: both pipelines correctly said that CSF 2.0 sets no password rules, but the label
-  expected a refusal.
+Two benchmark labels were corrected after the run, and the saved answers were regraded
+without calling the models again (`python -m scripts.eval_agent --report`):
+- **c06** now accepts the exact effective tax rates from the table (18.2% for FY2024 and
+  17.6% for FY2025), as well as the rounded "18%" from the report's text.
+- **u04** now accepts the answer that CSF 2.0 sets no password rules, as well as a refusal.
+  It no longer counts as a question that must be refused, so there are 7 of those.
 
-The labels are left unchanged, so the scores above are the raw scores.
+Before the corrections, the agent scored 35/40 and plain RAG 33/40.
 
 Definitions:
 - **Correct**: the expected status, every expected fact in the answer, and no evidence

@@ -14,7 +14,7 @@ when the models stop answering, rather than recording quota failures as wrong an
 
 uv run python -m scripts.eval_agent --split heldout
 uv run python -m scripts.eval_agent --split dev --only q01,k03 --fresh
-uv run python -m scripts.eval_agent --report        (rebuild the report from saved rows)
+uv run python -m scripts.eval_agent --report        (regrade saved rows, rebuild the report)
 """
 
 import argparse
@@ -99,15 +99,27 @@ def judge(llm: CloudLLM, question: str, result: AgentResult) -> list[bool] | Non
     return [by_number.get(n, False) for n in range(1, len(claims) + 1)]
 
 
-def grade(question: dict, result: AgentResult, judged: list[bool] | None) -> dict:
-    answer = normalize(result.answer)
+def check(question: dict, status: str, answer: str, leaked: list[str]) -> tuple[list, bool]:
+    """Missing answer groups and correctness. Groups apply only to answers, not refusals."""
+    text = normalize(answer)
     missing = [
         group
         for group in question.get("answer", [])
-        if not any(normalize(alt) in answer for alt in group)
+        if status != "abstained" and not any(normalize(alt) in text for alt in group)
     ]
+    return missing, status in question["status"] and not missing and not leaked
+
+
+def regrade(row: dict, question: dict) -> dict:
+    """Grade a saved row again against the current labels, without calling any model."""
+    missing, correct = check(question, row["status"], row["answer"], row["leaked"])
+    return {**row, "missing": missing, "correct": correct, "expected_status": question["status"]}
+
+
+def grade(question: dict, result: AgentResult, judged: list[bool] | None) -> dict:
     forbidden = set(question.get("forbidden_documents", []))
     leaked = sorted({e.document for e in result.evidence} & forbidden)
+    missing, correct = check(question, result.status, result.answer, leaked)
     shown = shown_claims(result)
     totals = result.trace.totals()
     route = ROUTES.get(question["kind"])
@@ -119,7 +131,7 @@ def grade(question: dict, result: AgentResult, judged: list[bool] | None) -> dic
         "split": question["split"],
         "kind": question["kind"],
         "mode": result.mode,
-        "correct": result.status in question["status"] and not missing and not leaked,
+        "correct": correct,
         "status": result.status,
         "expected_status": question["status"],
         "missing": missing,
@@ -278,7 +290,8 @@ def report(rows: list[dict], total_questions: dict[str, int]) -> str:
 
 
 def write_report(questions: list[dict]) -> None:
-    rows = list(load_rows().values())
+    by_id = {q["id"]: q for q in questions}
+    rows = [regrade(r, by_id[r["id"]]) for r in load_rows().values() if r["id"] in by_id]
     totals = {s: sum(q["split"] == s for q in questions) for s in ("dev", "heldout")}
     (OUT / "e2e.md").write_text(report(rows, totals), encoding="utf-8")
     summary = {

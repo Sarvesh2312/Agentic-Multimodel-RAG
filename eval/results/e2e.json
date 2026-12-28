@@ -8,14 +8,14 @@
     "heldout": {
       "agent": {
         "questions": 40,
-        "correct": 35,
+        "correct": 37,
         "answerable": 32,
-        "correct_answerable": 28,
+        "correct_answerable": 29,
         "shown_claims": 51,
         "citation_accuracy": 1.0,
         "judged_claims": 51,
         "faithfulness": 0.9803921568627451,
-        "should_refuse": 8,
+        "should_refuse": 7,
         "refused_correctly": 7,
         "false_refusals": 3,
         "leaks": 0,
@@ -29,14 +29,14 @@
       },
       "baseline": {
         "questions": 40,
-        "correct": 33,
+        "correct": 34,
         "answerable": 32,
         "correct_answerable": 26,
         "shown_claims": 50,
         "citation_accuracy": 1.0,
         "judged_claims": 50,
         "faithfulness": 1.0,
-        "should_refuse": 8,
+        "should_refuse": 7,
         "refused_correctly": 7,
         "false_refusals": 3,
         "leaks": 0,
@@ -62,7 +62,7 @@
       "split": "heldout",
       "mode": "agent",
       "kind": "comparison",
-      "correct": 2,
+      "correct": 3,
       "questions": 3
     },
     {
@@ -97,7 +97,7 @@
       "split": "heldout",
       "mode": "agent",
       "kind": "unanswerable",
-      "correct": 5,
+      "correct": 6,
       "questions": 6
     },
     {
@@ -153,7 +153,7 @@
       "split": "heldout",
       "mode": "baseline",
       "kind": "unanswerable",
-      "correct": 5,
+      "correct": 6,
       "questions": 6
     },
     {
@@ -764,7 +764,7 @@
       "split": "heldout",
       "kind": "comparison",
       "mode": "agent",
-      "correct": false,
+      "correct": true,
       "status": "answered",
       "llm_calls": 3,
       "latency_ms": 34920,
@@ -907,7 +907,7 @@
       "split": "heldout",
       "kind": "unanswerable",
       "mode": "agent",
-      "correct": false,
+      "correct": true,
       "status": "answered",
       "llm_calls": 3,
       "latency_ms": 3616,
@@ -918,7 +918,7 @@
       "split": "heldout",
       "kind": "unanswerable",
       "mode": "baseline",
-      "correct": false,
+      "correct": true,
       "status": "answered",
       "llm_calls": 1,
       "latency_ms": 1945,
