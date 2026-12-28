@@ -55,7 +55,8 @@ class Api:
             PlainRAG(kb.db, kb.searcher, self.llm),
             kb.worker,
             RateLimiter(
-                limits or {a: (1000, 60.0) for a in ("query", "search", "upload", "login")}
+                limits
+                or {a: (1000, 60.0) for a in ("query", "search", "upload", "login", "transcribe")}
             ),
         )
         self.services = services

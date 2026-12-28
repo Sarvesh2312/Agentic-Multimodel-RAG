@@ -55,6 +55,15 @@ class Client:
         )
         return self._check(response)
 
+    def transcribe(self, data: bytes, filename: str = "question.wav") -> dict:
+        response = self._http.post(
+            "/transcribe",
+            headers=self._headers(),
+            files={"audio": (filename, data, "audio/wav")},
+            timeout=120,
+        )
+        return self._check(response)
+
     def add_url(self, body: dict) -> dict:
         # Fetching a page and its images can take a while.
         return self.post("/documents/url", body, timeout=120)

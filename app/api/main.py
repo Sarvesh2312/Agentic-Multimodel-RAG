@@ -36,6 +36,7 @@ from app.api.schemas import (
     NewUser,
     QueryRequest,
     QueryResponse,
+    TranscriptOut,
     UploadResponse,
     UrlRequest,
     UserOut,
@@ -57,6 +58,7 @@ from app.db.models import (
 from app.ingestion.fetch import Fetcher, FetchError, filename_for
 from app.ingestion.service import _department_id, add_file
 from app.ingestion.web import page_info
+from app.llm.speech import MAX_AUDIO_BYTES, SpeechError, Transcriber, vocabulary_prompt
 from app.retrieval.scope import Scope, access_tag
 from app.retrieval.search import MODES, Searcher
 from app.storage.blobs import BlobStore
@@ -71,6 +73,7 @@ DEFAULT_LIMITS = {
     "search": (60, 60.0),
     "upload": (20, 3600.0),
     "login": (10, 300.0),
+    "transcribe": (20, 60.0),
 }
 
 
@@ -84,6 +87,7 @@ class ApiServices:
     worker: Worker | None = None
     limiter: RateLimiter = field(default_factory=lambda: RateLimiter(DEFAULT_LIMITS))
     eval_dir: Path = EVAL_DIR
+    transcriber: Transcriber | None = None
     fetcher: Fetcher = field(default_factory=Fetcher)
 
 
@@ -206,6 +210,30 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
                 or_(Document.department_id.is_(None), Document.department_id == user.department_id)
             )
         return [document_out(session, d) for d in session.scalars(query)]
+
+    @app.post("/transcribe", response_model=TranscriptOut)
+    def transcribe(
+        user: UserDep, session: SessionDep, audio: Annotated[UploadFile, File()]
+    ) -> TranscriptOut:
+        """Turn a spoken question into text. The audio is sent to the speech model and not
+        stored. Whisper is told the names of the documents this user may read."""
+        limit("transcribe", user.id)
+        if services.transcriber is None:
+            raise HTTPException(503, "Speech recognition is not configured.")
+        data = audio.file.read(MAX_AUDIO_BYTES + 1)
+        query = select(Document.name).order_by(Document.name)
+        if not user.is_admin:
+            query = query.where(
+                or_(Document.department_id.is_(None), Document.department_id == user.department_id)
+            )
+        prompt = vocabulary_prompt(list(session.scalars(query)))
+        try:
+            result = services.transcriber.transcribe(
+                data, filename=Path(audio.filename or "question.wav").name, prompt=prompt
+            )
+        except SpeechError as exc:
+            raise HTTPException(400, f"Could not transcribe: {exc}.") from exc
+        return TranscriptOut(text=result.text, model=result.model, seconds=result.seconds)
 
     @app.get("/versions/{version_id}", response_model=VersionOut)
     def version(version_id: int, user: UserDep, session: SessionDep) -> VersionOut:
@@ -576,7 +604,15 @@ def build_services() -> ApiServices:
     blobs = LocalBlobStore(settings.blob_dir)
     searcher = core.searcher
     worker = Worker(core.db, blobs, lambda: core.llm, lambda: (searcher.client, searcher.encoders))
-    return ApiServices(core.db, blobs, searcher, core.agent, core.baseline, worker)
+    return ApiServices(
+        core.db,
+        blobs,
+        searcher,
+        core.agent,
+        core.baseline,
+        worker,
+        transcriber=Transcriber(settings),
+    )
 
 
 def _production_app() -> FastAPI:

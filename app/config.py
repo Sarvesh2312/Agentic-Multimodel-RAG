@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     llm_judge_models: str = (
         "groq:openai/gpt-oss-120b,google:gemini-helium,google:gemini-3.1-flash-lite"
     )
+    # Speech to text for spoken questions, most accurate first (see app/llm/speech.py).
+    stt_models: str = (
+        "groq:whisper-large-v3,groq:whisper-large-v3-turbo,google:gemini-3.1-flash-lite"
+    )
+    stt_language: str = "en"  # ISO 639-1; empty lets Whisper detect it
     llm_timeout_s: float = 90
     # Longest time one call may wait for a rate limit to clear before failing.
     llm_max_wait_s: float = 65

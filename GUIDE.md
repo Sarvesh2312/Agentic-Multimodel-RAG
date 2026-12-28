@@ -138,8 +138,8 @@ uv run python -m scripts.users list
 
 ### Assistant page
 
-This is where you ask questions. Type a question in the box at the bottom. Each step of the
-agent appears as it happens:
+This is where you ask questions. Type a question in the box at the bottom, or press the
+**microphone** in the box and speak it. Each step of the agent appears as it happens:
 1. plan
 2. searches
 3. answer
@@ -212,6 +212,27 @@ To add a web page, open **Add a web page** and paste its address, for example
   that need a login or that build their content with JavaScript.
 
 The **Source** column shows the address each web version came from.
+
+#### Asking by voice
+
+Press the microphone in the question box, speak, and press it again to stop. The browser
+asks once for permission to use the microphone; this works on `localhost` without HTTPS.
+- The recording goes to the API, which sends it to **Whisper Large v3** on Groq, the most
+  accurate Whisper model, and asks the transcribed text as your question. The question shows
+  "Spoken, transcribed by whisper-large-v3" under it.
+- To check the text before it is asked, turn on **Check spoken questions first** in the
+  sidebar. The text then appears in a box where you can correct it, then press **Ask**.
+- Whisper is told the names of the documents you may read and the corpus' terms (Azure,
+  NIST CSF, zero trust, ...), so these come out spelled right. Names of documents you may
+  not read are never sent.
+- If Whisper Large v3 is unavailable, Whisper Large v3 Turbo is used, then Gemini.
+- A silent recording, or one too faint to hold speech, is refused with "no speech was
+  heard" instead of being sent. Whisper tends to invent words like "Thank you for
+  watching" in silence; parts it rates as probably not speech are dropped.
+- Recordings may be up to 5 minutes. The audio is not stored. Like questions, it is sent
+  to a cloud model, so speak only what you would type.
+- English is assumed for best accuracy (`STT_LANGUAGE=en`). Set `STT_LANGUAGE=` (empty)
+  in `.env` to let Whisper detect the language, or set another code such as `de`.
 
 ### Agent Trace page
 
@@ -428,6 +449,7 @@ one process does everything. Interactive documentation is at <http://127.0.0.1:8
 | `POST /documents/url` | Fetch a web page (or a linked PDF, Word, Excel or PowerPoint file) and add it; body `{"url": ..., "document_name"?, "department"?, "doc_date"?}` |
 | `GET /versions/{id}`, `GET /images/{id}` | Version details; a figure image |
 | `GET /search?q=...` | Raw search results, permission-scoped |
+| `POST /transcribe` | Turn a recorded question (WAV, form field `audio`) into text |
 | `POST /query` | Ask a question; returns the full result |
 | `POST /query/stream` | Same, streamed as server-sent events (one per step, then the result) |
 | `GET /conversations`, `GET /conversations/{id}` | Saved conversations |
@@ -483,6 +505,8 @@ Settings are read from `.env` or environment variables:
 | `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | empty | Provider keys; at least one is needed |
 | `LLM_TEXT_MODELS` | flash-lite, gpt-oss-120b, … | Text models in fallback order, as `provider:model` |
 | `LLM_VISION_MODELS` | flash-lite, … | Models for figure descriptions |
+| `STT_MODELS` | Groq whisper-large-v3, whisper-large-v3-turbo, Gemini flash-lite | Speech-to-text models, tried in order |
+| `STT_LANGUAGE` | `en` | Language spoken; empty lets Whisper detect it |
 | `LLM_JUDGE_MODELS` | gpt-oss-120b, … | Independent judge for the evaluation |
 | `QDRANT_URL` | `http://127.0.0.1:6333` | Search server |
 | `QDRANT_MANAGE` | `true` | Start Qdrant if it is down (`false` in Docker) |

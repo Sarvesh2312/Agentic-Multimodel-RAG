@@ -147,6 +147,11 @@ def assistant_page() -> None:
             default="agent",
             help="agent: plan, search, verify. baseline: one search, one answer.",
         )
+        review = st.toggle(
+            "Check spoken questions first",
+            key="review_voice",
+            help="Show the text of a spoken question so you can correct it before it is asked.",
+        )
         for c in conversations[:15]:
             if st.button(c["title"][:40], key=f"c{c['id']}", width="stretch", type="tertiary"):
                 st.session_state.conversation_id = c["id"]
@@ -165,11 +170,13 @@ def assistant_page() -> None:
             "Ask about the documents you can access. Follow-up questions use the conversation."
         )
 
-    question = st.chat_input("Ask a question")
+    question, heard_by = read_question(review)
     if not question:
         return
     with st.chat_message("user"):
         st.markdown(question)
+        if heard_by:
+            st.caption(f"Spoken, transcribed by {heard_by.split(':')[-1]}", width="content")
     with st.chat_message("assistant"):
         body = {"question": question, "conversation_id": conversation_id, "mode": mode or "agent"}
         with st.status("Working...", expanded=True) as status:
@@ -194,6 +201,53 @@ def assistant_page() -> None:
             st.session_state.conversation_id = payload["conversation_id"]
             st.session_state.last_message_id = payload["message_id"]
             answer_view({"id": payload["message_id"], "result": payload["result"]})
+
+
+def read_question(review: bool) -> tuple[str | None, str | None]:
+    """The question typed or spoken this run, and the speech model when it was spoken.
+
+    The microphone in the chat box records 16 kHz audio, which the API transcribes. With
+    review on, the text is shown in an editable box first instead of being asked at once."""
+    draft = st.session_state.get("voice_draft")
+    if draft:
+        with st.form("voice_review"):
+            text = st.text_area("You said", draft["text"], help="Correct it, then ask.")
+            ask, discard = st.columns(2)
+            asked = ask.form_submit_button("Ask", type="primary", width="stretch")
+            discarded = discard.form_submit_button("Discard", width="stretch")
+        if asked or discarded:
+            st.session_state.pop("voice_draft")
+        if asked and text.strip():
+            return text.strip(), draft["model"]
+        if discarded:
+            st.rerun()
+    value = st.chat_input(
+        "Ask a question, or press the microphone to speak",
+        accept_audio=True,
+        audio_sample_rate=16000,
+    )
+    if not value:
+        return None, None
+    if isinstance(value, str):
+        return value.strip() or None, None
+    typed = (value.text or "").strip()
+    if value.audio is None:
+        return typed or None, None
+    with st.spinner("Transcribing..."):
+        try:
+            heard = client().transcribe(value.audio.getvalue(), value.audio.name or "question.wav")
+        except ApiError as exc:
+            st.error(exc.detail)
+            return None, None
+    spoken = heard["text"].strip()
+    if not spoken:
+        st.warning("No speech was heard. Check the microphone and try again.")
+        return None, None
+    question = f"{typed} {spoken}" if typed else spoken
+    if review:
+        st.session_state.voice_draft = {"text": question, "model": heard["model"]}
+        st.rerun()
+    return question, heard["model"]
 
 
 # Knowledge base ------------------------------------------------------------------------------

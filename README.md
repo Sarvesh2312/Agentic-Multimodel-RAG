@@ -35,6 +35,10 @@ free-tier cloud LLMs handle reasoning.
 - **API and UI**: FastAPI with login, roles, rate limits, uploads, streamed answers,
   conversations with follow-up questions, and feedback. A Streamlit UI shows the assistant,
   the knowledge base, each answer's step-by-step trace, and the evaluation results.
+- **Voice questions**: press the microphone in the question box and speak. Whisper Large v3
+  (on Groq's free tier) transcribes it, told the names of the documents you may read so
+  terms like "NIST CSF 2.0" come out spelled right. Silent recordings are refused instead
+  of letting Whisper invent words, and you can review the text before it is asked.
 
 ```
 Upload -> blob store + job row -> worker: parse -> chunk -> caption -> embed -> Qdrant + SQLite

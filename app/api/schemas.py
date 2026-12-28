@@ -59,6 +59,12 @@ class UrlRequest(BaseModel):
     doc_date: str | None = Field(None, pattern=r"^\d{4}(-\d{2}(-\d{2})?)?$")
 
 
+class TranscriptOut(BaseModel):
+    text: str  # empty when no speech was heard
+    model: str
+    seconds: float
+
+
 class UploadResponse(BaseModel):
     document: str
     version_id: int
