@@ -110,6 +110,9 @@ class ImageRecord(Base):
     height: Mapped[int]
     section: Mapped[list[str]] = mapped_column(default=list)
     caption_hint: Mapped[str | None]  # e.g. the "Figure 3: ..." line printed near it
+    # Text around the image in its section, given to the captioner. Added after Phase 5;
+    # Database adds the column to older databases.
+    context: Mapped[str | None]
     is_page_scan: Mapped[bool] = mapped_column(default=False)
     # pending / captioned / decorative / skipped
     status: Mapped[str] = mapped_column(String(20), default="pending")

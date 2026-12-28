@@ -7,6 +7,8 @@ from app.ingestion.blocks import Block, Heading, ImageBlock, Paragraph, TableBlo
 from app.ingestion.tables import TableModel, normalize_table, row_lines
 
 MAX_TOKENS = 350  # bge-small reads 512 tokens; this leaves room for the context prefix
+CONTEXT_BEFORE = 600  # characters of text before an image passed to the captioner
+CONTEXT_AFTER = 400
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])")
 
 
@@ -36,6 +38,7 @@ class TableDraft:
 class ImageDraft:
     block: ImageBlock
     section: list[str]
+    context: str | None = None  # nearby text of the same section, for the caption prompt
 
 
 @dataclass
@@ -64,7 +67,8 @@ def assemble(blocks: list[Block], max_tokens: int = MAX_TOKENS) -> Assembled:
             )
             buffer.clear()
 
-    for block in _merge_continued_tables(blocks):
+    merged = _merge_continued_tables(blocks)
+    for position, block in enumerate(merged):
         if isinstance(block, Heading):
             flush()
             headings = [h for h in headings if h[0] < block.level] + [(block.level, block.text)]
@@ -92,9 +96,38 @@ def assemble(blocks: list[Block], max_tokens: int = MAX_TOKENS) -> Assembled:
             out.tables.append(TableDraft(model, section(), block.page, block.page_end))
             _table_chunks(out, model, len(out.tables) - 1, section(), block, max_tokens, intro)
         elif isinstance(block, ImageBlock):
-            out.images.append(ImageDraft(block, section()))
+            context = None if block.is_page_scan else image_context(merged, position)
+            out.images.append(ImageDraft(block, section(), context))
     flush()
     return out
+
+
+def image_context(
+    blocks: list[Block], position: int, before: int = CONTEXT_BEFORE, after: int = CONTEXT_AFTER
+) -> str | None:
+    """The text around the image at blocks[position], within its section: what the document
+    says about the figure, so the captioner can name what it shows."""
+
+    def gather(indices, limit: int) -> list[str]:
+        texts, size = [], 0
+        for i in indices:
+            block = blocks[i]
+            if isinstance(block, Heading):
+                break  # stay in the image's own section
+            if isinstance(block, Paragraph):
+                texts.append(block.text)
+                size += len(block.text)
+                if size >= limit:
+                    break
+        return texts
+
+    earlier = " ".join(reversed(gather(range(position - 1, -1, -1), before)))
+    later = " ".join(gather(range(position + 1, len(blocks)), after))
+    earlier = ("..." + earlier[-before:].split(" ", 1)[-1]) if len(earlier) > before else earlier
+    later = (later[:after].rsplit(" ", 1)[0] + "...") if len(later) > after else later
+    parts = [f"Before the image: {earlier}" if earlier else "",
+             f"After the image: {later}" if later else ""]  # fmt: skip
+    return "\n".join(p for p in parts if p) or None
 
 
 def _split_long(paragraph: Paragraph, max_tokens: int) -> list[Paragraph]:

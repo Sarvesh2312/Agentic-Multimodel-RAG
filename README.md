@@ -1,7 +1,7 @@
 # Agentic Multimodal RAG with Verified Citations
 
-Ask questions across PDF, Word and Excel documents and web pages, including their charts
-and tables. Each
+Ask questions across PDF, Word, Excel and PowerPoint documents and web pages, including
+their charts and tables. Each
 answer cites its sources, and code checks every citation before the answer is shown. When
 the evidence is not good enough, the system says so instead of guessing. Each user sees only
 the documents their department may read.
@@ -11,8 +11,10 @@ free-tier cloud LLMs handle reasoning.
 
 ## What it does
 
-- **Ingestion**: PDF, DOCX and XLSX files and web pages are parsed into text chunks, tables
-  and figures. Figures get captions from a vision model. A web page is added by its address:
+- **Ingestion**: PDF, DOCX, XLSX and PPTX files and web pages are parsed into text chunks,
+  tables and figures. Figures get captions from a vision model, which also sees the text
+  around each figure, so it can name what the figure shows. PowerPoint charts are read from the data
+  stored in the file, so their numbers are exact. A web page is added by its address:
   the server fetches it, keeps the main content (no menus, footers or cookie banners) and
   stores it with its images as a snapshot. Each upload becomes a new version of its
   document, and older versions stay searchable for questions about history.
@@ -211,7 +213,7 @@ as it finishes and continues where it stopped.
 ## Layout
 
 ```
-app/ingestion   parsers (PyMuPDF, python-docx, openpyxl, lxml for HTML), safe web fetch,
+app/ingestion   parsers (PyMuPDF, python-docx, openpyxl, python-pptx, lxml for HTML), safe web fetch,
                 chunking, tables, captions
 app/retrieval   encoders, Qdrant index, hybrid search, permission scope, table SQL
 app/agent       LangGraph agent, evidence, claim checks, prompts, trace, plain-RAG baseline

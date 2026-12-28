@@ -42,6 +42,7 @@ DOCUMENT_TYPES = {
     "application/pdf": ".pdf",
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ".docx",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ".xlsx",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation": ".pptx",
 }
 IMAGE_TYPES = {"image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"}
 
@@ -127,7 +128,7 @@ class Fetcher:
                 if content_type not in accept:
                     raise FetchError(
                         f"the link points to {content_type or 'an unknown type'}, not a web "
-                        "page, PDF, Word or Excel file"
+                        "page, PDF, Word, Excel or PowerPoint file"
                     )
                 declared = response.headers.get("content-length", "")
                 if declared.isdigit() and int(declared) > max_bytes:

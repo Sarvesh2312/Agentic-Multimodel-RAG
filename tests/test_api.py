@@ -130,7 +130,10 @@ def upload(api, headers, name="Budget", department=None, data=None, filename="b.
 
 def test_upload_is_parsed_by_the_worker(api):
     headers = api.login("fiona")
-    response = upload(api, headers)
+    # Built once: a .docx stores the time it was written (2-second resolution), so building
+    # it again can give different bytes, which rightly count as a new version.
+    data = make_docx("The budget is 5 million.")
+    response = upload(api, headers, data=data)
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["created"] and body["version"] == 1
@@ -143,7 +146,7 @@ def test_upload_is_parsed_by_the_worker(api):
     assert version["status"] == "ready" and version["is_current"]
     assert {j["kind"]: j["status"] for j in version["jobs"]} == {"parse": "done", "index": "done"}
     # Same content again: no new version.
-    assert upload(api, headers).json()["created"] is False
+    assert upload(api, headers, data=data).json()["created"] is False
     # Other departments cannot see it.
     assert (
         api.client.get(f"/versions/{body['version_id']}", headers=api.login("sam")).status_code

@@ -207,8 +207,8 @@ def knowledge_page() -> None:
         with st.expander("Upload a document", icon=":material/upload_file:"):
             with st.form("upload", clear_on_submit=True):
                 file = st.file_uploader(
-                    "PDF, Word, Excel or saved web page (HTML)",
-                    type=["pdf", "docx", "xlsx", "html", "htm"],
+                    "PDF, Word, Excel, PowerPoint or saved web page (HTML)",
+                    type=["pdf", "docx", "xlsx", "pptx", "html", "htm"],
                 )
                 name = st.text_input("Document name", help="An existing name adds a new version.")
                 if user["is_admin"]:
@@ -236,8 +236,8 @@ def knowledge_page() -> None:
                 url = st.text_input("Page address", placeholder="https://example.com/handbook")
                 st.caption(
                     "The page's main text, tables and images are stored as a snapshot. A link "
-                    "to a PDF, Word or Excel file works too. Add the same address again to "
-                    "store a new version if the page changed."
+                    "to a PDF, Word, Excel or PowerPoint file works too. Add the same address "
+                    "again to store a new version if the page changed."
                 )
                 name = st.text_input("Document name", help="Empty: the page's title")
                 if user["is_admin"]:

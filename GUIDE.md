@@ -13,7 +13,7 @@ For results and a short overview, see `README.md`.
 ## 1. What the system is
 
 It is a question-answering assistant over a company's documents. You ask a question in plain
-English. It searches PDF, Word and Excel files and web pages, including their tables and charts, and
+English. It searches PDF, Word, Excel and PowerPoint files and web pages, including their tables and charts, and
 answers with **citations**: every statement points to the exact page, table or figure it
 came from.
 
@@ -183,7 +183,7 @@ Good questions to try (log in as admin):
 This page lists the documents you may read, with their versions and processing status.
 
 To upload a document:
-1. Choose a PDF, Word or Excel file, or a web page saved as HTML (up to 50 MB).
+1. Choose a PDF, Word, Excel or PowerPoint file, or a web page saved as HTML (up to 50 MB).
 2. Give it a document name.
    - A **new name** creates a new document.
    - An **existing name** adds a **new version** of it. The newest version answers by
@@ -207,7 +207,7 @@ To add a web page, open **Add a web page** and paste its address, for example
   said when it was added, even if the site changes later.
 - Add the same address again to check for changes. A new version is stored only if the
   content changed; ads or tracking code that change on every load do not count.
-- A link to a PDF, Word or Excel file works too; it is stored as that file type.
+- A link to a PDF, Word, Excel or PowerPoint file works too; it is stored as that file type.
 - You can also upload a page saved from the browser as an `.html` file. Use this for pages
   that need a login or that build their content with JavaScript.
 
@@ -285,6 +285,7 @@ The application is split into these parts:
    | PDF | PyMuPDF | Text with its layout. Repeated headers and page numbers are removed, words split across lines are rejoined, and headings are detected from font size. A page that is only a scanned image is sent to the vision model to transcribe |
    | Word | python-docx | Paragraphs, headings (from styles and bold text) and tables |
    | Excel | openpyxl | Each sheet as a table, keeping row and column labels |
+   | PowerPoint | python-pptx | Each slide as a section named after its title ("Slide 3: Headcount"); text boxes and bullets in reading order, tables, pictures (with their alt text), and speaker notes. Charts are read from the data stored in the file, so their values are exact table cells. In citations, the page is the slide number |
    | Web page (HTML) | lxml | The main content (`<article>` or `<main>` when the page marks it): headings, paragraphs, lists, tables (merged cells repeated) and images. Navigation, footers, cookie banners, hidden text and scripts are removed |
 
    A damaged file fails at once with a clear message. A temporary error is retried up to 3
@@ -297,6 +298,10 @@ The application is split into these parts:
 4. **Caption.** Each figure is sent to a vision model, which writes a description. Small
    icons and decorative images are skipped. The description becomes a searchable chunk, so
    a question about a diagram can find it.
+   - The model also gets the document name, section and page, any caption printed near
+     the figure, and the text around it in the same section (about 600 characters before
+     and 400 after). It can then write "Azure revenue by quarter" instead of "a bar chart".
+     That text goes inside `<context>` tags as data, and instructions in it are ignored.
 5. **Embed and index.** Every chunk gets two vectors, and every figure a third, all stored
    in Qdrant:
 
@@ -420,7 +425,7 @@ one process does everything. Interactive documentation is at <http://127.0.0.1:8
 |---|---|
 | `POST /auth/login`, `POST /auth/logout`, `GET /me` | Log in (returns a token), log out, current user |
 | `GET /documents`, `POST /documents` | List documents; upload a file |
-| `POST /documents/url` | Fetch a web page (or a linked PDF, Word or Excel file) and add it; body `{"url": ..., "document_name"?, "department"?, "doc_date"?}` |
+| `POST /documents/url` | Fetch a web page (or a linked PDF, Word, Excel or PowerPoint file) and add it; body `{"url": ..., "document_name"?, "department"?, "doc_date"?}` |
 | `GET /versions/{id}`, `GET /images/{id}` | Version details; a figure image |
 | `GET /search?q=...` | Raw search results, permission-scoped |
 | `POST /query` | Ask a question; returns the full result |
@@ -565,7 +570,8 @@ Ports are bound to localhost only.
   document of that name exists.
 - Scanned pages are transcribed by the cloud vision model, not a local OCR engine, so they
   use API quota.
-- PowerPoint, audio and video are not supported yet.
+- Audio and video are not supported yet. Old binary formats (`.doc`, `.xls`, `.ppt`) are
+  not supported; save them as `.docx`, `.xlsx` or `.pptx` first.
 - Web pages that build their content with JavaScript, or that need a login, come out empty
   when added by address. Save them from the browser and upload the `.html` file.
 - Web pages are not re-fetched on a schedule. Add the address again to update one.

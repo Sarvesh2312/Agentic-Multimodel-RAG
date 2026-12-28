@@ -134,7 +134,14 @@ def parse_xlsx(data: bytes) -> ParsedDocument:
     return ParsedDocument(blocks, None, warnings)
 
 
-PARSERS = {".pdf": "pdf", ".docx": "docx", ".xlsx": "xlsx", ".html": "html", ".htm": "html"}
+PARSERS = {
+    ".pdf": "pdf",
+    ".docx": "docx",
+    ".xlsx": "xlsx",
+    ".pptx": "pptx",
+    ".html": "html",
+    ".htm": "html",
+}
 
 
 def parse_file(data: bytes, filename: str) -> ParsedDocument:
@@ -143,13 +150,18 @@ def parse_file(data: bytes, filename: str) -> ParsedDocument:
     import pymupdf
 
     from app.ingestion.pdf import parse_pdf
+    from app.ingestion.slides import parse_pptx
     from app.ingestion.web import parse_html
 
     suffix = filename[filename.rfind(".") :].lower() if "." in filename else ""
     kind = PARSERS.get(suffix)
-    parser = {"pdf": parse_pdf, "docx": parse_docx, "xlsx": parse_xlsx, "html": parse_html}.get(
-        kind
-    )
+    parser = {
+        "pdf": parse_pdf,
+        "docx": parse_docx,
+        "xlsx": parse_xlsx,
+        "pptx": parse_pptx,
+        "html": parse_html,
+    }.get(kind)
     if parser is None:
         raise ValueError(f"unsupported file type: {suffix or filename}")
     try:
