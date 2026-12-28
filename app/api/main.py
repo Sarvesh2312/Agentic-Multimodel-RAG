@@ -37,6 +37,7 @@ from app.api.schemas import (
     QueryRequest,
     QueryResponse,
     UploadResponse,
+    UrlRequest,
     UserOut,
     VersionOut,
 )
@@ -51,8 +52,11 @@ from app.db.models import (
     Job,
     Message,
     User,
+    WebSource,
 )
+from app.ingestion.fetch import Fetcher, FetchError, filename_for
 from app.ingestion.service import _department_id, add_file
+from app.ingestion.web import page_info
 from app.retrieval.scope import Scope, access_tag
 from app.retrieval.search import MODES, Searcher
 from app.storage.blobs import BlobStore
@@ -80,6 +84,7 @@ class ApiServices:
     worker: Worker | None = None
     limiter: RateLimiter = field(default_factory=lambda: RateLimiter(DEFAULT_LIMITS))
     eval_dir: Path = EVAL_DIR
+    fetcher: Fetcher = field(default_factory=Fetcher)
 
 
 def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
@@ -219,9 +224,41 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
         doc_date: Annotated[str | None, Form(pattern=r"^\d{4}(-\d{2}(-\d{2})?)?$")] = None,
     ) -> UploadResponse:
         limit("upload", user.id)
-        department = department or None
         filename = Path(file.filename or "upload").name
         name = (document_name or Path(filename).stem).strip()
+        department = upload_target(session, user, name, department or None)
+        data = file.file.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(413, f"Files may be at most {MAX_UPLOAD_BYTES // 2**20} MB.")
+        return store(session, user, data, filename, name, department, doc_date)
+
+    @app.post("/documents/url", response_model=UploadResponse, status_code=201)
+    def add_url(body: UrlRequest, user: UserDep, session: SessionDep) -> UploadResponse:
+        """Fetch a web page (or a linked PDF, Word or Excel file) and add it as a document.
+        Adding the same URL again stores a new version only when the content changed."""
+        limit("upload", user.id)
+        if not user.is_admin and not user.department_id:
+            raise HTTPException(403, "You may only upload to your own department.")
+        try:
+            fetched = services.fetcher.page(body.url)
+        except FetchError as exc:
+            raise HTTPException(400, f"Could not add the page: {exc}.") from exc
+        filename = filename_for(fetched.url, fetched.suffix)
+        doc_date = body.doc_date
+        name = (body.document_name or "").strip()
+        if fetched.suffix == ".html":
+            info = page_info(fetched.data)
+            name = name or info.title or ""
+            doc_date = doc_date or info.date
+        name = name or Path(filename).stem
+        department = upload_target(session, user, name, body.department or None)
+        return store(
+            session, user, fetched.data, filename, name, department, doc_date,
+            source=(body.url.strip(), fetched.url),
+        )  # fmt: skip
+
+    def upload_target(session: Session, user: User, name: str, department: str | None):
+        """The department a new version of name goes to; raises when the user may not."""
         if not user.is_admin:
             own = session.get(Department, user.department_id) if user.department_id else None
             if own is None or department not in (None, own.name):
@@ -236,9 +273,9 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
                 raise HTTPException(
                     400, f"{name!r} belongs to {current or 'everyone'}; upload it there."
                 )
-        data = file.file.read(MAX_UPLOAD_BYTES + 1)
-        if len(data) > MAX_UPLOAD_BYTES:
-            raise HTTPException(413, f"Files may be at most {MAX_UPLOAD_BYTES // 2**20} MB.")
+        return department
+
+    def store(session, user, data, filename, name, department, doc_date, source=None):
         try:
             result = add_file(
                 session,
@@ -249,6 +286,7 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
                 department=department,
                 doc_date=doc_date,
                 uploaded_by=user.id,
+                source=source,
             )
         except ValueError as exc:
             raise HTTPException(400, str(exc)) from exc
@@ -460,6 +498,7 @@ def version_out(session: Session, v: DocumentVersion) -> VersionOut:
         is_current=v.is_current,
         warnings=v.warnings or [],
         created_at=v.created_at,
+        source_url=source.final_url if (source := session.get(WebSource, v.id)) else None,
         jobs=[
             {"kind": j.kind, "status": j.status, "attempts": j.attempts, "error": j.error}
             for j in jobs

@@ -44,3 +44,7 @@ class ParsedDocument:
     blocks: list[Block]
     page_count: int | None = None
     warnings: list[str] = field(default_factory=list)
+
+
+class BadDocument(Exception):
+    """The file cannot be opened as its type says. Retrying will not help."""

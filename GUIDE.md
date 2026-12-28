@@ -13,7 +13,7 @@ For results and a short overview, see `README.md`.
 ## 1. What the system is
 
 It is a question-answering assistant over a company's documents. You ask a question in plain
-English. It searches PDF, Word and Excel files, including their tables and charts, and
+English. It searches PDF, Word and Excel files and web pages, including their tables and charts, and
 answers with **citations**: every statement points to the exact page, table or figure it
 came from.
 
@@ -183,7 +183,7 @@ Good questions to try (log in as admin):
 This page lists the documents you may read, with their versions and processing status.
 
 To upload a document:
-1. Choose a PDF, Word or Excel file (up to 50 MB).
+1. Choose a PDF, Word or Excel file, or a web page saved as HTML (up to 50 MB).
 2. Give it a document name.
    - A **new name** creates a new document.
    - An **existing name** adds a **new version** of it. The newest version answers by
@@ -196,6 +196,22 @@ the department empty to make a document public.
 After the upload, the status moves from *queued* to *ready*, usually within a minute;
 press **Refresh** to update it. Figure descriptions arrive shortly after.
 A damaged file is marked *failed* with the reason.
+
+To add a web page, open **Add a web page** and paste its address, for example
+`https://documentation.ai/blog/how-to-write-a-user-manual`.
+- The document name defaults to the page's title, and the date to the date in the page's
+  metadata. You can type your own for either.
+- The server keeps the page's main content: headings, paragraphs, lists, tables and images.
+  Menus, headers, footers, cookie banners, "On this page" lists and scripts are dropped.
+- The page and its images are stored as a snapshot, so answers keep citing what the page
+  said when it was added, even if the site changes later.
+- Add the same address again to check for changes. A new version is stored only if the
+  content changed; ads or tracking code that change on every load do not count.
+- A link to a PDF, Word or Excel file works too; it is stored as that file type.
+- You can also upload a page saved from the browser as an `.html` file. Use this for pages
+  that need a login or that build their content with JavaScript.
+
+The **Source** column shows the address each web version came from.
 
 ### Agent Trace page
 
@@ -252,7 +268,13 @@ The application is split into these parts:
 
 1. **Upload.** The file is saved in the blob store (`data/blobs/`) under its SHA-256
    fingerprint. A row in the `jobs` table queues it.
-   - The same file uploaded twice is detected and skipped.
+   - The same file uploaded twice is detected and skipped. For web pages the comparison
+     uses the extracted content, not the raw bytes.
+   - A web page is fetched first (`app/ingestion/fetch.py`). Only public `http`/`https`
+     addresses on ports 80 and 443 are allowed. Localhost, private networks and cloud metadata
+     addresses (169.254.169.254) are refused, every redirect is checked again, and the
+     connection goes to the IP address that was checked. Pages may be up to 10 MB; up to 25
+     images from the main content are downloaded (5 MB each) and stored inside the page.
    - A file with a new name creates a new document; with an existing name it creates a new
      version of that document.
 2. **Parse.** A background worker picks up the job, using the parser that matches the file
@@ -263,6 +285,7 @@ The application is split into these parts:
    | PDF | PyMuPDF | Text with its layout. Repeated headers and page numbers are removed, words split across lines are rejoined, and headings are detected from font size. A page that is only a scanned image is sent to the vision model to transcribe |
    | Word | python-docx | Paragraphs, headings (from styles and bold text) and tables |
    | Excel | openpyxl | Each sheet as a table, keeping row and column labels |
+   | Web page (HTML) | lxml | The main content (`<article>` or `<main>` when the page marks it): headings, paragraphs, lists, tables (merged cells repeated) and images. Navigation, footers, cookie banners, hidden text and scripts are removed |
 
    A damaged file fails at once with a clear message. A temporary error is retried up to 3
    times, with growing waits.
@@ -397,6 +420,7 @@ one process does everything. Interactive documentation is at <http://127.0.0.1:8
 |---|---|
 | `POST /auth/login`, `POST /auth/logout`, `GET /me` | Log in (returns a token), log out, current user |
 | `GET /documents`, `POST /documents` | List documents; upload a file |
+| `POST /documents/url` | Fetch a web page (or a linked PDF, Word or Excel file) and add it; body `{"url": ..., "document_name"?, "department"?, "doc_date"?}` |
 | `GET /versions/{id}`, `GET /images/{id}` | Version details; a figure image |
 | `GET /search?q=...` | Raw search results, permission-scoped |
 | `POST /query` | Ask a question; returns the full result |
@@ -542,3 +566,6 @@ Ports are bound to localhost only.
 - Scanned pages are transcribed by the cloud vision model, not a local OCR engine, so they
   use API quota.
 - PowerPoint, audio and video are not supported yet.
+- Web pages that build their content with JavaScript, or that need a login, come out empty
+  when added by address. Save them from the browser and upload the `.html` file.
+- Web pages are not re-fetched on a schedule. Add the address again to update one.

@@ -42,6 +42,7 @@ class VersionOut(BaseModel):
     warnings: list[str]
     created_at: datetime
     jobs: list[dict[str, Any]] = []
+    source_url: str | None = None  # set for versions fetched from a web page
 
 
 class DocumentOut(BaseModel):
@@ -49,6 +50,13 @@ class DocumentOut(BaseModel):
     name: str
     department: str | None
     versions: list[VersionOut]
+
+
+class UrlRequest(BaseModel):
+    url: str = Field(min_length=8, max_length=2000)
+    document_name: str | None = Field(None, max_length=300)
+    department: str | None = None
+    doc_date: str | None = Field(None, pattern=r"^\d{4}(-\d{2}(-\d{2})?)?$")
 
 
 class UploadResponse(BaseModel):

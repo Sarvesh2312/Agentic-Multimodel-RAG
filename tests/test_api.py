@@ -58,6 +58,7 @@ class Api:
                 limits or {a: (1000, 60.0) for a in ("query", "search", "upload", "login")}
             ),
         )
+        self.services = services
         self.client = TestClient(create_app(services))
         with kb.db.session() as session:
             for user in session.scalars(select(User)):

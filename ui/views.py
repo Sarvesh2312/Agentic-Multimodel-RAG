@@ -206,7 +206,10 @@ def knowledge_page() -> None:
     if can_upload:
         with st.expander("Upload a document", icon=":material/upload_file:"):
             with st.form("upload", clear_on_submit=True):
-                file = st.file_uploader("PDF, Word or Excel file", type=["pdf", "docx", "xlsx"])
+                file = st.file_uploader(
+                    "PDF, Word, Excel or saved web page (HTML)",
+                    type=["pdf", "docx", "xlsx", "html", "htm"],
+                )
                 name = st.text_input("Document name", help="An existing name adds a new version.")
                 if user["is_admin"]:
                     department = st.text_input("Department", help="Empty: every user may read it")
@@ -228,6 +231,43 @@ def knowledge_page() -> None:
                         )
                     else:
                         st.info("This exact file is already stored; nothing changed.")
+        with st.expander("Add a web page", icon=":material/language:"):
+            with st.form("add_url", clear_on_submit=True):
+                url = st.text_input("Page address", placeholder="https://example.com/handbook")
+                st.caption(
+                    "The page's main text, tables and images are stored as a snapshot. A link "
+                    "to a PDF, Word or Excel file works too. Add the same address again to "
+                    "store a new version if the page changed."
+                )
+                name = st.text_input("Document name", help="Empty: the page's title")
+                if user["is_admin"]:
+                    department = st.text_input(
+                        "Department", key="url_department", help="Empty: every user may read it"
+                    )
+                else:
+                    department = user["department"]
+                    st.caption(f"Visible to the {department} department and admins.")
+                doc_date = st.text_input(
+                    "Date the content refers to", key="url_date", help="Empty: the page's date"
+                )
+                if st.form_submit_button("Add page", type="primary") and url.strip():
+                    body = {"url": url.strip()}
+                    for key, value in (
+                        ("document_name", name),
+                        ("department", department),
+                        ("doc_date", doc_date),
+                    ):
+                        if value:
+                            body[key] = value
+                    with st.spinner("Fetching the page..."):
+                        result = call(client().add_url, body)
+                    if result["created"]:
+                        st.success(
+                            f"Queued {result['document']} version {result['version']}. "
+                            "Parsing and indexing run in the background."
+                        )
+                    else:
+                        st.info("The page has not changed since it was last added.")
 
     st.button("Refresh", icon=":material/refresh:")
     documents = call(client().get, "/documents")
@@ -244,6 +284,7 @@ def knowledge_page() -> None:
                     "Status": v["status"],
                     "Date": v["doc_date"],
                     "File": v["filename"],
+                    "Source": v.get("source_url") or "",
                     "Size (KB)": round(v["size"] / 1024),
                     "Jobs": jobs,
                     "Error": v["error"] or "",

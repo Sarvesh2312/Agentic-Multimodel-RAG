@@ -55,6 +55,10 @@ class Client:
         )
         return self._check(response)
 
+    def add_url(self, body: dict) -> dict:
+        # Fetching a page and its images can take a while.
+        return self.post("/documents/url", body, timeout=120)
+
     def stream_query(self, body: dict) -> Iterator[tuple[str, dict]]:
         """Yield (event, data) pairs from the server-sent event stream."""
         with self._http.stream(

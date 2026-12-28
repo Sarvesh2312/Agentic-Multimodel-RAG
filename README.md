@@ -1,6 +1,7 @@
 # Agentic Multimodal RAG with Verified Citations
 
-Ask questions across PDF, Word and Excel documents, including their charts and tables. Each
+Ask questions across PDF, Word and Excel documents and web pages, including their charts
+and tables. Each
 answer cites its sources, and code checks every citation before the answer is shown. When
 the evidence is not good enough, the system says so instead of guessing. Each user sees only
 the documents their department may read.
@@ -10,8 +11,10 @@ free-tier cloud LLMs handle reasoning.
 
 ## What it does
 
-- **Ingestion**: PDF, DOCX and XLSX files are parsed into text chunks, tables and figures.
-  Figures get captions from a vision model. Each upload becomes a new version of its
+- **Ingestion**: PDF, DOCX and XLSX files and web pages are parsed into text chunks, tables
+  and figures. Figures get captions from a vision model. A web page is added by its address:
+  the server fetches it, keeps the main content (no menus, footers or cookie banners) and
+  stores it with its images as a snapshot. Each upload becomes a new version of its
   document, and older versions stay searchable for questions about history.
 - **Hybrid search**: dense vectors (bge-small) and BM25 run in Qdrant and are fused with
   RRF. CLIP handles text-to-image search. Department permissions are a filter inside every
@@ -122,6 +125,10 @@ plans one search per side. Full report: `eval/results/retrieval.md`.
   - exfiltrating data through an image link
   - reaching another department's documents
   - a user asking the agent to ignore the documents
+- **Fetching web pages**: only public `http`/`https` addresses on the standard ports.
+  Localhost, private networks and cloud metadata addresses are refused, every redirect is
+  checked again, and the connection goes to the address that was checked, so a DNS change
+  cannot redirect it to an internal machine.
 - **Defences**:
   - Document text is wrapped and escaped as data.
   - Each system prompt tells the model never to follow instructions found in documents.
@@ -204,7 +211,8 @@ as it finishes and continues where it stopped.
 ## Layout
 
 ```
-app/ingestion   parsers (PyMuPDF, python-docx, openpyxl), chunking, tables, captions
+app/ingestion   parsers (PyMuPDF, python-docx, openpyxl, lxml for HTML), safe web fetch,
+                chunking, tables, captions
 app/retrieval   encoders, Qdrant index, hybrid search, permission scope, table SQL
 app/agent       LangGraph agent, evidence, claim checks, prompts, trace, plain-RAG baseline
 app/llm         cloud provider with fallback, quota tracking and reply cache
@@ -222,3 +230,7 @@ eval/           questions and results
 - Document names are unique across departments, so a refused upload reveals that a
   document of that name exists.
 - The plain-RAG baseline ignores conversation history.
+- Web pages are read as the server sends them. Pages that build their content with
+  JavaScript, or sit behind a login, come out empty; save such a page from the browser and
+  upload the HTML file instead. A page is not re-fetched on its own: add the address again
+  to store a new version.

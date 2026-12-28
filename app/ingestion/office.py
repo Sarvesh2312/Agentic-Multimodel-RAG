@@ -13,7 +13,15 @@ from docx.text.paragraph import Paragraph as DocxParagraph
 from openpyxl.utils import get_column_letter
 from PIL import Image
 
-from app.ingestion.blocks import Block, Heading, ImageBlock, Paragraph, ParsedDocument, TableBlock
+from app.ingestion.blocks import (  # noqa: F401  BadDocument is re-exported
+    BadDocument,
+    Block,
+    Heading,
+    ImageBlock,
+    Paragraph,
+    ParsedDocument,
+    TableBlock,
+)
 
 HEADING_STYLE = re.compile(r"^heading\s*(\d)$", re.IGNORECASE)
 MIN_IMAGE_SIDE = 60
@@ -126,11 +134,7 @@ def parse_xlsx(data: bytes) -> ParsedDocument:
     return ParsedDocument(blocks, None, warnings)
 
 
-PARSERS = {".pdf": "pdf", ".docx": "docx", ".xlsx": "xlsx"}
-
-
-class BadDocument(Exception):
-    """The file cannot be opened as its type says. Retrying will not help."""
+PARSERS = {".pdf": "pdf", ".docx": "docx", ".xlsx": "xlsx", ".html": "html", ".htm": "html"}
 
 
 def parse_file(data: bytes, filename: str) -> ParsedDocument:
@@ -139,10 +143,13 @@ def parse_file(data: bytes, filename: str) -> ParsedDocument:
     import pymupdf
 
     from app.ingestion.pdf import parse_pdf
+    from app.ingestion.web import parse_html
 
     suffix = filename[filename.rfind(".") :].lower() if "." in filename else ""
     kind = PARSERS.get(suffix)
-    parser = {"pdf": parse_pdf, "docx": parse_docx, "xlsx": parse_xlsx}.get(kind)
+    parser = {"pdf": parse_pdf, "docx": parse_docx, "xlsx": parse_xlsx, "html": parse_html}.get(
+        kind
+    )
     if parser is None:
         raise ValueError(f"unsupported file type: {suffix or filename}")
     try:

@@ -207,3 +207,17 @@ class Feedback(Base):
     rating: Mapped[int]  # +1 or -1
     comment: Mapped[str] = mapped_column(default="")
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+# Web pages (added after Phase 5). A separate table, so existing databases gain it through
+# create_all without a migration.
+
+
+class WebSource(Base):
+    """Where a version fetched from the web came from."""
+
+    __tablename__ = "web_sources"
+    version_id: Mapped[int] = mapped_column(ForeignKey("document_versions.id"), primary_key=True)
+    url: Mapped[str] = mapped_column(String(2000))  # as the user typed it
+    final_url: Mapped[str] = mapped_column(String(2000))  # after redirects
+    fetched_at: Mapped[datetime] = mapped_column(default=utcnow)
