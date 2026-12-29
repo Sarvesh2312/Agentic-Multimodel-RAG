@@ -210,12 +210,42 @@ def test_comparison_searches_each_side_and_drops_an_invented_number(kb):
     assert names[1:4] == ["search question", "research S1 (text)", "research S2 (text)"]
 
 
-def test_out_of_scope_question_abstains_after_one_call(kb):
-    llm = scripted(Plan=Plan(question_type="out_of_scope"))
+def test_out_of_scope_question_is_still_searched_then_abstains(kb):
+    llm = scripted(
+        Plan=Plan(question_type="out_of_scope"),
+        Answer=Answer(status="insufficient", missing="nothing about colours"),
+    )
     result = agent(kb, llm).run("What is the CEO's favourite colour?", user_id(kb, "guest"))
-    assert result.status == "abstained"
-    assert result.claims == [] and result.evidence == []
-    assert llm.schemas == ["Plan"]
+    assert result.status == "abstained" and result.claims == []
+    assert llm.schemas[:2] == ["Plan", "Answer"]
+    plan_step = result.trace.steps[0]
+    assert plan_step.detail["planner_said"] == "out_of_scope"
+
+
+def test_planner_wrongly_saying_out_of_scope_does_not_block_the_answer(kb):
+    """The planner judges scope from document names; facts it doubts can still be there."""
+
+    def answer(prompt):
+        eid = evidence_id(prompt, "business class")
+        return Answer(
+            status="answered",
+            claims=[
+                Claim(
+                    text="The travel policy allows business class on long flights.", evidence=[eid]
+                )
+            ],
+        )
+
+    llm = scripted(
+        Plan=Plan(question_type="out_of_scope"), Answer=answer, Verification=all_supported
+    )
+    result = agent(kb, llm).run(
+        "What does the travel policy allow for flights?", user_id(kb, "guest")
+    )
+    assert result.status == "answered"
+    assert [c.text for c in result.claims] == [
+        "The travel policy allows business class on long flights."
+    ]
 
 
 def test_insufficient_evidence_abstains(kb):
@@ -516,3 +546,23 @@ def test_no_second_corrective_round(kb):
     result = agent(kb, llm).run("Unknowable?", user_id(kb, "guest"))
     names = [s.name for s in result.trace.steps]
     assert names.count("answer") == 2 and result.status == "abstained"
+
+
+@pytest.mark.parametrize(
+    "question, text, errors",
+    [
+        # "quarterly" implies dividing a yearly total by 4: 168.9 / 4 = 42.225.
+        ("What was the average quarterly Microsoft Cloud revenue?",
+         "Quarterly average: $168.9 / 4 = $42.2 billion.", []),
+        ("What was Microsoft Cloud revenue?",  # no quarter asked: 42.2 is not supported
+         "Quarterly average was $42.2 billion.", ["number_unsupported:$42.2"]),
+        ("What was monthly Microsoft Cloud revenue?", "About $14.1 billion a month.", []),
+        # "average" allows the mean of two cited numbers: (11.8 + 13.64) / 2 = 12.72.
+        ("What was the average diluted EPS over FY24 and FY25?", "The average was $12.72.", []),
+        ("What was diluted EPS?", "It was $12.72.", ["number_unsupported:$12.72"]),
+    ],
+)  # fmt: skip
+def test_arithmetic_the_question_implies_is_allowed(question, text, errors):
+    cites = ["E3"] if "EPS" in question else ["E2"]
+    check = check_claim(Claim(text=text, evidence=cites), EV, question)
+    assert check.errors == errors

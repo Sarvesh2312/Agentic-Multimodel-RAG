@@ -276,6 +276,15 @@ class Agent:
                 if unknown:
                     step.detail.setdefault("ignored_documents", []).extend(unknown)
                     task.documents = [d for d in task.documents if d in names]
+            if not plan.subtasks:
+                # The planner judges scope from document names alone, and was wrong about
+                # facts that sit in multi-year summaries or legal sections. Search anyway;
+                # the answer step abstains when the evidence does not answer the question.
+                step.detail["planner_said"] = plan.question_type
+                plan = Plan(
+                    question_type="lookup",
+                    subtasks=[SubTask(id="S1", goal=run.question, tool="text", query=run.question)],
+                )
             step.detail["plan"] = plan.model_dump()
         if plan.subtasks:
             with run.trace.step("search question") as step:

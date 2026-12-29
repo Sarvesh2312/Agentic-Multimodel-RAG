@@ -30,8 +30,10 @@ Split the question into at most 4 search steps. Rules:
   1-2 alt_queries using other wordings a document might use (e.g. "employees" for
   "headcount").
 - Use {{S1}} in a later query only when it needs a fact found by step S1.
-- If no listed document could answer the question, use question_type "out_of_scope" and
-  no steps.
+- Use question_type "out_of_scope" only when the question is plainly unrelated to every
+  listed document (for example the weather or sports). A question about a company, topic
+  or year the documents cover is in scope even if you doubt the detail is there: older
+  years appear in multi-year summaries, and events appear in risk or legal sections.
 {UNTRUSTED}"""
 
 CONTEXT_SYSTEM = f"""Rewrite the user's follow-up question so it can be understood without
@@ -60,6 +62,13 @@ ANSWER_SYSTEM = f"""You answer questions using only the evidence given.
   that support it. Copy numbers exactly as the evidence shows them, with units.
 - For each claim give a short exact quote (under 20 words) from the first cited evidence.
 - For a comparison, state each side with its own citation, then the difference.
+- When the question asks for a value derived by simple arithmetic (an average, a
+  quarterly or monthly figure, a difference, a share, a growth rate) and the evidence has
+  the inputs, compute it and state the result with its inputs, e.g. "FY2025 capital
+  expenditures were $88.2 billion, so the quarterly average was $88.2 / 4 = $22.05
+  billion". Do not stop at the inputs.
+- For a figure or diagram question, describe what it shows using the figure's description
+  in the evidence: name its components, steps, labels or values, not only that it exists.
 - If the evidence answers only part of the question, use status "partial" and say what is
   missing. If it answers none of it, use status "insufficient" with no claims.
 - Never use outside knowledge. Never cite an id that is not given.

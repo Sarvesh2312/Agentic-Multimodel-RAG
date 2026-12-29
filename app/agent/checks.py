@@ -77,6 +77,9 @@ def years_in(text: str) -> set[int]:
     return years
 
 
+PERIODS = {"quarter": 4, "month": 12, "half-year": 2, "semi-annual": 2, "week": 52}
+
+
 class NumberIndex:
     """Cited numbers, and on demand every one-step result of arithmetic on them.
 
@@ -85,9 +88,10 @@ class NumberIndex:
     combined into a match by chance.
     """
 
-    def __init__(self, direct: list[float], operands: list[float]):
+    def __init__(self, direct: list[float], operands: list[float], *, means: bool = False):
         self._direct = sorted(set(direct) | set(operands))
         self._operands = list(dict.fromkeys(operands))[:MAX_NUMBERS]
+        self._means = means  # the question asks for an average: allow (a + b) / 2 too
         self._derived: list[float] | None = None
 
     def supports(self, value: float, tolerance: float) -> bool:
@@ -97,6 +101,8 @@ class NumberIndex:
             derived = []
             for a, b in itertools.permutations(self._operands, 2):
                 derived += [a - b, a + b]
+                if self._means:
+                    derived.append((a + b) / 2)
                 if b:
                     derived += [a / b, (a - b) / b * 100]
             self._derived = sorted(derived)
@@ -141,7 +147,12 @@ def check_claim(claim: Claim, evidence: dict[str, Evidence], question: str) -> C
     lowered = normalize(text)
     body = [n for item in cited for n in numbers_in(item.text) if not _is_year(f"{n:g}")]
     body += [n for word, n in WORDS.items() if re.search(rf"\b{word}\b", lowered)]
-    index = NumberIndex(numbers_in(text), body)
+    # Divisors a question implies without writing them: "average quarterly" divides a
+    # yearly total by 4. Only these, and only when the question says so.
+    asked_words = normalize(question)
+    body += [n for word, n in PERIODS.items() if re.search(rf"\b{word}", asked_words)]
+    means = bool(re.search(r"\b(average|mean)\b", asked_words))
+    index = NumberIndex(numbers_in(text), body, means=means)
     asked = set(numbers_in(question))
 
     for match in NUMBER.finditer(claim.text):
