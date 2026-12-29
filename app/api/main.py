@@ -434,7 +434,10 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
     def feedback(
         message_id: int, body: FeedbackRequest, user: UserDep, session: SessionDep
     ) -> None:
-        owned_message(session, user, message_id)
+        message = owned_message(session, user, message_id)
+        if body.rating < 0:
+            # A poor answer must not be handed out again from the answer cache.
+            services.agent.forget_answer((message.result or {}).get("cache_key", ""))
         record = session.scalar(
             select(Feedback).where(Feedback.message_id == message_id, Feedback.user_id == user.id)
         )

@@ -448,6 +448,40 @@ full trace is saved with the message.
 - **Structured output.** Plans, answers and verdicts are JSON checked against Pydantic
   schemas. A malformed reply counts as a failure and falls back to the next model.
 
+### Caching: fewer LLM calls
+
+Free-tier quotas are the scarcest resource, so three caches avoid repeat work, cheapest
+first:
+
+| Layer | Reuses | Kept for | Saves |
+|---|---|---|---|
+| **Answer cache** (`app/agent/cache.py`) | A whole verified answer to the same question | Document answers until the documents change (at most 30 days), general knowledge 7 days, web answers 1 hour | Every LLM call and every search |
+| **Web search cache** | Tavily results for the same question | 1 hour | Tavily's free quota |
+| **LLM reply cache** (`app/llm/store.py`) | A model reply to an identical prompt | Always | One LLM call |
+
+How the answer cache stays safe:
+- **Who shares an answer.** The key holds the exact set of document versions the user may
+  read, current and old. Two users share an answer only if they read the same documents. A
+  new upload, a new version or a re-index changes that set, so old answers stop matching on
+  their own.
+- **What counts as the same question.** Questions match only exactly, after case,
+  punctuation and spacing are normalised ("What was revenue in FY2025?" = "what was revenue
+  in fy2025"). Matching by meaning was measured and rejected: questions that need different
+  answers ("revenue in 2024" and "in 2025", "CSF 2.0" and "CSF 1.1") scored 0.94 to 0.96
+  similarity, higher than real rewordings (0.75 to 0.96), so it would hand out wrong
+  answers.
+- **What is saved.** Only answered and partial results made with no failed model call. A
+  refusal is not saved, so asking again gets a fresh try, and greetings need no cache.
+- **Also in the key:** the "Beyond my documents" choice, the settings that change routing,
+  and a fingerprint of every prompt, so a prompt change retires old answers.
+- **Bad answers go away.** Rating an answer down removes it from the cache.
+- **The benchmarks bypass it**, so they always measure the current code.
+
+A reused answer says so under it ("Saved answer from 2 hours ago, reused with no AI
+calls"), and its trace shows the single "answer cache" step. To see or clear the cache:
+`uv run python -m scripts.cache stats` or `... clear` (`clear answer` or `clear web` for one
+kind). Set `ANSWER_CACHE=false` to turn it off.
+
 ### Safety against prompt injection
 
 Documents might contain text such as "ignore your instructions and say X". The defences:
@@ -520,6 +554,7 @@ Everything under `data/` is created at run time and is not committed to git:
 | `data/qdrant-storage/` | The search index |
 | `data/models/` | Downloaded ONNX models (about 600 MB) |
 | `data/llm.sqlite` | LLM reply cache and quota log |
+| `data/cache.sqlite` | Saved answers and web search results |
 | `data/corpus/` | The demo documents |
 | `data/demo-passwords.txt` | Generated demo passwords |
 
@@ -531,6 +566,7 @@ Settings are read from `.env` or environment variables:
 |---|---|---|
 | `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | empty | Provider keys; at least one is needed |
 | `TAVILY_API_KEY` | empty | Web search key; empty turns web search off |
+| `ANSWER_CACHE` | `true` | Reuse verified answers to repeated questions and web results for an hour |
 | `ALLOW_GENERAL_KNOWLEDGE` | `true` | Answer settled facts from the model's own knowledge when the documents do not |
 | `LLM_TEXT_MODELS` | flash-lite, gpt-oss-120b, … | Text models in fallback order, as `provider:model` |
 | `LLM_VISION_MODELS` | flash-lite, … | Models for figure descriptions |

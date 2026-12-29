@@ -354,7 +354,7 @@ def main() -> None:
         selected = [q for q in selected if q["id"] in wanted]
     modes = args.modes.split(",")
     done = {} if args.fresh else load_rows()
-    services = build()
+    services = build(cache=False)  # measure the current code, not saved answers
     settings = get_settings()
     judge_llm = CloudLLM(
         settings.model_copy(update={"llm_text_models": settings.llm_judge_models}),

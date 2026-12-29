@@ -14,6 +14,7 @@ code checks are deterministic. Every call goes through `Run.ask`, which enforces
 per-question limits and records the trace.
 """
 
+import json
 import re
 import time
 from collections.abc import Iterator
@@ -27,6 +28,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.agent import prompts
+from app.agent.cache import (
+    ANSWER_TTL_S,
+    CACHE_VERSION,
+    WEB_TTL_S,
+    ResultCache,
+    digest,
+    normalize_question,
+    prompts_fingerprint,
+)
 from app.agent.checks import ClaimCheck, check_claim, mixed_versions
 from app.agent.evidence import Evidence, from_hit, from_image, from_sql
 from app.agent.schemas import (
@@ -47,7 +57,7 @@ from app.llm.provider import LLMError, LLMProvider
 from app.retrieval.scope import Scope
 from app.retrieval.search import Searcher
 from app.retrieval.table_sql import SCHEMA_DOC, SQLRefused, TableSQL
-from app.retrieval.web_search import WebSearchError
+from app.retrieval.web_search import WebResult, WebSearchError
 
 STOPWORDS = frozenset(
     "the and for with from that this what which how did does was were are has have its "
@@ -147,6 +157,9 @@ class AgentResult:
     # Where the answer came from: documents | conversation (small talk) | general
     # (the model's own knowledge) | web (search results).
     source: str = "documents"
+    # Answer cache: the entry's key, and when the answer was first made if it was reused.
+    cache_key: str = ""
+    cached_at: float | None = None
 
     @property
     def cited(self) -> list[Evidence]:
@@ -167,6 +180,8 @@ class AgentResult:
             "evidence": [e.model_dump() for e in self.evidence],
             "plan": self.plan.model_dump() if self.plan else None,
             "trace": self.trace.to_dict(),
+            "cache_key": self.cache_key,
+            "cached_at": self.cached_at,
         }
 
 
@@ -187,6 +202,7 @@ class Run:
     outside: bool = False  # may answer from general knowledge and the web
     in_fallback: bool = False
     found: dict[str, list[str]] = field(default_factory=dict)  # step id -> evidence ids
+    cache_key: str = ""  # answer cache key, set once the question is standalone
 
     def ask(self, purpose: str, prompt: str, schema: type[BaseModel], system: str):
         limits = self.agent.limits
@@ -245,6 +261,7 @@ class Agent:
         *,
         web=None,  # a web search client (TavilySearch); None disables web search
         general_knowledge: bool = True,
+        cache: ResultCache | None = None,  # answer and web search cache; None turns it off
     ):
         self.db = db
         self.searcher = searcher
@@ -253,8 +270,11 @@ class Agent:
         self.limits = limits or Limits()
         self.web = web
         self.general_knowledge = general_knowledge
+        self.cache = cache
+        self._prompts = prompts_fingerprint()
         graph = StateGraph(State)
         graph.add_node("contextualize", self._contextualize)
+        graph.add_node("cache", self._cached_answer)
         graph.add_node("plan", self._plan)
         graph.add_node("research", self._research)
         graph.add_node("answer", self._answer)
@@ -263,7 +283,10 @@ class Agent:
         graph.add_node("chat", self._chat)
         graph.add_node("outside", self._outside)
         graph.add_edge(START, "contextualize")
-        graph.add_edge("contextualize", "plan")
+        graph.add_edge("contextualize", "cache")
+        graph.add_conditional_edges(
+            "cache", lambda state: END if "result" in state else "plan", ["plan", END]
+        )
         graph.add_conditional_edges("plan", self._next, ["research", "answer", "chat"])
         graph.add_conditional_edges("research", self._next, ["research", "answer"])
         graph.add_conditional_edges("answer", self._after_answer, ["retry", "verify"])
@@ -318,7 +341,69 @@ class Agent:
                 for value in update.values():
                     if value and "result" in value:
                         result = value["result"]
+            if result is not None and result.cached_at is None:
+                self._save_answer(run, result)
             yield {"type": "result", "result": result}
+
+    # Answer cache ------------------------------------------------------------------------
+
+    def _answer_key(self, run: Run) -> str:
+        """Same key only for the same question, asked with the same options, by users who can
+        read exactly the same document versions (current and old), under the same prompts."""
+        every = Scope.for_user(run.session, run.user, history=True)
+        current = Scope.for_user(run.session, run.user)
+        return digest(
+            CACHE_VERSION,
+            self._prompts,
+            normalize_question(run.question),
+            sorted(every.version_ids),
+            sorted(current.version_ids),
+            sorted(every.access) if every.access is not None else None,
+            run.outside,
+            self.general_knowledge,
+            self.web is not None,
+        )
+
+    def _cached_answer(self, state: State) -> dict:
+        run = state["run"]
+        if self.cache is None or small_talk_reply(run.question) is not None:
+            return {}
+        with run.trace.step("answer cache") as step:
+            run.cache_key = self._answer_key(run)
+            hit = self.cache.get("answer", run.cache_key)
+            step.detail["hit"] = hit is not None
+            if hit is None:
+                return {}
+            data, saved = hit
+            step.detail.update(saved=round(saved), source=data["source"], status=data["status"])
+        return {"result": result_from_cache(data, run, saved)}
+
+    def _save_answer(self, run: Run, result: AgentResult) -> None:
+        """Keep good answers only: refusals may be a model's mistake and deserve a fresh try,
+        and an answer made while a model call failed may be weaker than usual."""
+        ttl = ANSWER_TTL_S.get(result.source)
+        failed = any(s.error for s in run.trace.steps) or any(c.error for c in run.trace.llm_calls)
+        if self.cache is None or not run.cache_key or ttl is None or failed:
+            return
+        if result.status not in ("answered", "partial"):
+            return
+        result.cache_key = run.cache_key
+        data = json.loads(json.dumps(result.to_dict(), default=str))
+        self.cache.put("answer", run.cache_key, data, ttl)
+
+    def forget_answer(self, cache_key: str) -> bool:
+        """Drop one saved answer, for example after a user rated it down."""
+        return bool(self.cache and cache_key and self.cache.delete("answer", cache_key))
+
+    def _web_search(self, query: str, detail: dict):
+        key = normalize_question(query)
+        if self.cache is not None and (hit := self.cache.get("web", key)):
+            detail["cached"] = True
+            return [WebResult(**r) for r in hit[0]]
+        results = self.web.search(query)
+        if self.cache is not None and results:
+            self.cache.put("web", key, [asdict(r) for r in results], WEB_TTL_S)
+        return results
 
     # Nodes -------------------------------------------------------------------------------
 
@@ -547,7 +632,7 @@ class Agent:
         with run.trace.step("web search") as step:
             step.detail["query"] = run.question
             try:
-                results = self.web.search(run.question)
+                results = self._web_search(run.question, step.detail)
             except WebSearchError as exc:
                 step.detail["error"] = str(exc)
                 results = []
@@ -780,6 +865,27 @@ def select_evidence(run: Run, limit: int) -> list[Evidence]:
                 chosen[item.id] = item
     retried = set(run.found.get("R", []))
     return sorted(chosen.values(), key=lambda e: (e.id not in retried, int(e.id[1:])))
+
+
+def result_from_cache(data: dict, run: Run, saved: float) -> AgentResult:
+    """A saved answer, given to this run: its own words and its own trace, which shows the
+    hit. The saved trace is not reused, as it may hold another user's follow-up history."""
+    return AgentResult(
+        question=run.question,
+        asked=run.asked or run.question,
+        mode=data["mode"],
+        status=data["status"],
+        answer=data["answer"],
+        claims=[FinalClaim(**c) for c in data["claims"]],
+        evidence=[Evidence.model_validate(e) for e in data["evidence"]],
+        plan=Plan.model_validate(data["plan"]) if data.get("plan") else None,
+        missing=data.get("missing", ""),
+        warnings=list(data.get("warnings", [])),
+        trace=run.trace,
+        source=data["source"],
+        cache_key=run.cache_key,
+        cached_at=saved,
+    )
 
 
 MARKER = re.compile(r"\s*[\[(]\s*E\d+(?:\s*[,;]\s*E\d+)*\s*[\])]")

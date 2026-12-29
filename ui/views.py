@@ -1,6 +1,7 @@
 """Pages of the Streamlit front end. Each talks only to the API, as the logged-in user."""
 
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -118,6 +119,16 @@ def evidence_view(result: dict) -> None:
         st.caption(f":material/warning: {warning}")
 
 
+def age_text(saved: float, now: float | None = None) -> str:
+    """'just now', '5 minutes ago', '3 hours ago' or '2 days ago'."""
+    seconds = max(0, (now if now is not None else time.time()) - float(saved))
+    for unit, size in (("day", 86_400), ("hour", 3_600), ("minute", 60)):
+        if seconds >= size:
+            n = int(seconds // size)
+            return f"{n} {unit}{'s' if n > 1 else ''} ago"
+    return "just now"
+
+
 def answer_view(message: dict) -> None:
     result = message["result"]
     source = result.get("source", "documents")
@@ -134,6 +145,11 @@ def answer_view(message: dict) -> None:
     if result.get("missing") and result["status"] != "answered":
         st.caption(f"Not covered: {result['missing']}")
     evidence_view(result)
+    if result.get("cached_at"):
+        st.caption(
+            f"♻️ Saved answer from {age_text(result['cached_at'])}, reused with no AI calls. "
+            "Rate it down to have it worked out again next time."
+        )
     totals = result["trace"]["totals"]
     left, right = st.columns([3, 1])
     left.caption(

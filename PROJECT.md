@@ -51,6 +51,7 @@ system says so instead of guessing.
 | **Routing** | Greetings get a friendly reply. Document questions go to RAG. Settled facts come from the model's general knowledge, and current facts from a web search (Tavily) |
 | **Voice** | Speak a question. Whisper Large v3 transcribes it, guided by the names of your documents |
 | **Conversations** | Follow-up questions such as "and in 2024?" are rewritten using the previous turns |
+| **Caching** | A repeated question gets its saved, verified answer back with no LLM call and no search; web results are reused for an hour |
 | **Transparency** | Each answer comes with a step-by-step trace: plan, searches, LLM calls, tokens, latency and which checks passed |
 
 It runs on a **6 GB Windows laptop with no GPU**. Local ONNX models do the search, and
@@ -261,6 +262,25 @@ chance to repair it.
 **The plain-RAG baseline** (`app/agent/baseline.py`) runs one hybrid search and one answer
 call, with the same verification. It is there to measure what the agent adds.
 
+### Caching
+
+Three caches avoid repeat LLM calls, cheapest first:
+
+| Layer | Reuses | Kept for |
+|---|---|---|
+| Answer cache | The whole verified answer to the same question | Document answers until the documents change (at most 30 days); general knowledge 7 days; web answers 1 hour |
+| Web search cache | Tavily results for the same question | 1 hour |
+| LLM reply cache | A reply to an identical prompt | Always |
+
+The answer cache key holds the exact set of document versions the user may read, so users
+share an answer only when they read the same documents, and a new upload retires old
+answers on its own. Questions match exactly after normalising case, punctuation and
+spacing. Matching by meaning was measured and rejected: "revenue in 2024" and "in 2025"
+scored 0.94 similarity, higher than some real rewordings, so it would serve wrong answers.
+Refusals and answers made while a model call failed are not saved; a thumbs-down removes an
+answer; the benchmarks bypass the cache. The full rules are in
+[GUIDE.md](GUIDE.md#caching-fewer-llm-calls).
+
 ---
 
 ## 6. Routing: greetings, documents, general knowledge, web
@@ -369,6 +389,7 @@ Everything under `data/` is created at run time and is not committed:
 | `data/qdrant-storage/` | The search index |
 | `data/models/` | Downloaded ONNX models (about 600 MB) |
 | `data/llm.sqlite` | LLM reply cache and quota log |
+| `data/cache.sqlite` | Saved answers and web search results |
 | `data/corpus/` | The demo documents |
 
 ---
@@ -445,6 +466,7 @@ About 9,000 lines of application code and 2,800 lines of tests.
 | `prompts.py` | Prompt text; document content always wrapped as data |
 | `evidence.py` | Evidence items, each pointing back to its exact source |
 | `checks.py` | Deterministic claim checks: ids, numbers, years, units, arithmetic |
+| `cache.py` | Answer and web search caches, question normalising |
 | `trace.py` | One record per step, with latency, LLM calls, tokens and cost |
 | `baseline.py` | Plain RAG for comparison |
 | `service.py` | Builds the agent and baseline from the settings |
@@ -479,6 +501,7 @@ About 9,000 lines of application code and 2,800 lines of tests.
 | `scripts/ask.py` | Ask one question from the command line |
 | `scripts/eval_retrieval.py`, `eval_agent.py`, `eval_injection.py` | The benchmarks |
 | `scripts/bench_models.py`, `check_llm.py`, `check_qdrant.py` | Feasibility checks from Phase 0 |
+| `scripts/cache.py` | Show or clear the answer and web search caches |
 | `scripts/inspect_doc.py` | Readable dump of how a document was parsed |
 
 ---
@@ -616,6 +639,7 @@ Settings come from `.env` or environment variables (`app/config.py`):
 |---|---|---|
 | `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | empty | LLM provider keys; at least one is needed |
 | `TAVILY_API_KEY` | empty | Web search key; empty turns web search off |
+| `ANSWER_CACHE` | `true` | Reuse verified answers to repeated questions, and web results for an hour |
 | `ALLOW_GENERAL_KNOWLEDGE` | `true` | Answer settled facts from the model's own knowledge when the documents cannot |
 | `LLM_TEXT_MODELS` | Gemini 3.1 Flash-Lite, GPT-OSS-120B, … | Text models in fallback order, as `provider:model` |
 | `LLM_VISION_MODELS` | Gemini 3.1 Flash-Lite, … | Models for figure descriptions |

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 
 from app.agent.baseline import PlainRAG
+from app.agent.cache import ResultCache
 from app.agent.graph import Agent, Limits
 from app.config import Settings, get_settings
 from app.db.database import Database
@@ -41,8 +42,14 @@ def sqlite_path(database_url: str) -> str:
 
 
 def build(
-    settings: Settings | None = None, llm: LLMProvider | None = None, limits: Limits | None = None
+    settings: Settings | None = None,
+    llm: LLMProvider | None = None,
+    limits: Limits | None = None,
+    *,
+    cache: bool = True,
 ) -> Services:
+    """cache=False turns the answer and web search caches off, as the benchmarks need:
+    they must measure the current code, not answers saved by an earlier version."""
     settings = settings or get_settings()
     db = Database(settings.database_url)
     searcher = Searcher(
@@ -58,5 +65,8 @@ def build(
         limits,
         web=TavilySearch(key) if key else None,
         general_knowledge=settings.allow_general_knowledge,
+        cache=ResultCache(settings.data_dir / "cache.sqlite")
+        if cache and settings.answer_cache
+        else None,
     )
     return Services(db, agent, PlainRAG(db, searcher, llm), searcher, llm)

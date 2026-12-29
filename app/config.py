@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     # Answer from the model's own knowledge when the documents do not answer, clearly
     # marked as such. Users can still choose documents only, per question.
     allow_general_knowledge: bool = True
+    # Reuse verified answers to repeated questions, and web search results for an hour, so
+    # they cost no LLM calls (see app/agent/cache.py). The benchmarks always bypass it.
+    answer_cache: bool = True
 
     # Comma-separated "provider:model" entries, tried in order.
     # Flash-lite first: its token-per-minute limit fits long answer prompts; Groq's 8,000

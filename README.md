@@ -41,6 +41,11 @@ free-tier cloud LLMs handle reasoning.
   general knowledge and current ones from a web search (Tavily), with links. Such answers are
   clearly labelled, and questions about the user's own organization are never answered
   from outside the documents.
+- **Caching**: a repeated question gets its saved, verified answer back with no LLM call
+  and no search. Answers are shared only between users who can read exactly the same
+  documents, and expire when those documents change (web answers after an hour). Questions
+  must match exactly after normalising case and punctuation: matching by meaning was
+  measured and gave wrong answers ("revenue in 2024" looks like "in 2025").
 - **Voice questions**: press the microphone in the question box and speak. Whisper Large v3
   (on Groq's free tier) transcribes it, told the names of the documents you may read so
   terms like "NIST CSF 2.0" come out spelled right. Silent recordings are refused instead
