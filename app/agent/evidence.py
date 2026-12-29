@@ -12,7 +12,7 @@ MAX_ROWS_SHOWN = 40
 
 class Evidence(BaseModel):
     id: str
-    kind: Literal["text", "table", "image", "sql"]
+    kind: Literal["text", "table", "image", "sql", "web"]
     subtask: str
     document: str
     version: int
@@ -23,6 +23,7 @@ class Evidence(BaseModel):
     table_id: int | None = None
     image_id: int | None = None
     sql: str | None = None
+    url: str | None = None  # web results only
     score: float = 0.0
 
     def source_key(self) -> tuple:
@@ -31,9 +32,13 @@ class Evidence(BaseModel):
             return ("image", self.image_id)
         if self.chunk_id is not None:
             return ("chunk", self.chunk_id)
+        if self.url is not None:
+            return ("web", self.url)
         return ("sql", self.sql, self.text)
 
     def label(self) -> str:
+        if self.kind == "web":
+            return f"web: {self.document} ({self.url})"
         return f"{self.document} (v{self.version}, {self.doc_date or 'undated'}), {self.location}"
 
 

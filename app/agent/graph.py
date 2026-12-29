@@ -1,5 +1,13 @@
 """The agent: plan -> research (one step at a time) -> answer -> verify, as a LangGraph graph.
 
+Routing by what can answer the question:
+- greetings and small talk get a friendly reply, without searching;
+- everything else is answered from the user's documents, with verified citations;
+- only when the documents do not answer, and the user allows it (`outside=True`): the
+  model's general knowledge for settled facts, else a web search for current ones. Both
+  are marked in the result (`source`), so they are never mistaken for document answers.
+  Questions about the user's own organization never leave the documents.
+
 LLM calls: one plan, one SQL draft per table step (plus one repair), one query fill per
 multi-hop step, one answer and one verification. Retrieval, retries, permissions and the
 code checks are deterministic. Every call goes through `Run.ask`, which enforces the
@@ -10,6 +18,7 @@ import re
 import time
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -24,6 +33,7 @@ from app.agent.schemas import (
     PLACEHOLDER,
     Answer,
     FilledQuery,
+    GeneralAnswer,
     Plan,
     SQLDraft,
     StandaloneQuestion,
@@ -37,12 +47,53 @@ from app.llm.provider import LLMError, LLMProvider
 from app.retrieval.scope import Scope
 from app.retrieval.search import Searcher
 from app.retrieval.table_sql import SCHEMA_DOC, SQLRefused, TableSQL
+from app.retrieval.web_search import WebSearchError
 
 STOPWORDS = frozenset(
     "the and for with from that this what which how did does was were are has have its "
     "their our about into than between across over under per all any".split()
 )
 ABSTAIN_TEXT = "I could not find enough evidence in the documents you can access to answer this."
+NOWHERE_TEXT = (
+    "I could not find this in the documents you can access, and could not find a reliable "
+    "answer elsewhere."
+)
+
+
+def link_text(title: str) -> str:
+    """A web page title made safe as Markdown link text: it cannot close the link or format."""
+    text = re.sub(r"[\[\]<>*_`\\|#]", " ", title)
+    return " ".join(text.split())[:120] or "web page"
+
+
+MODELS_DOWN_TEXT = (
+    "I could not find this in the documents you can access, and the AI models that answer "
+    "beyond them are unavailable right now (often a used-up free-tier quota). Try again later."
+)
+GREETING_REPLY = (
+    "Hello! I answer questions from the documents you can access, with a source for every "
+    "statement. Ask me about any of them, for example a figure, a policy or a comparison."
+)
+THANKS_REPLY = "You're welcome! Ask me anything else about your documents."
+GOODBYE_REPLY = "Goodbye! Come back any time you have a question about your documents."
+GREETING = re.compile(
+    r"^(hi|hello|hey|hiya|howdy|greetings|good (morning|afternoon|evening|day)|"
+    r"hi there|hello there|hey there)\b[\s!.,?]*(there|team|all|everyone)?[\s!.,?]*$",
+    re.IGNORECASE,
+)
+THANKS = re.compile(r"^(thanks|thank you|thx|ty|cheers)\b.{0,30}$", re.IGNORECASE)
+GOODBYE = re.compile(r"^(bye|goodbye|see you|good night|cya)\b[\s!.,]*$", re.IGNORECASE)
+MAX_CHITCHAT_WORDS = 12  # longer "chitchat" from the planner is treated as a real question
+
+
+def small_talk_reply(text: str) -> str | None:
+    """A canned reply for a plain greeting, thanks or goodbye; no LLM call needed."""
+    text = text.strip()
+    for pattern, reply in ((GREETING, GREETING_REPLY), (THANKS, THANKS_REPLY),
+                           (GOODBYE, GOODBYE_REPLY)):  # fmt: skip
+        if pattern.match(text):
+            return reply
+    return None
 
 
 class BudgetExceeded(Exception):
@@ -66,6 +117,7 @@ class Limits:
     max_evidence: int = 18
     verify_with_llm: bool = True
     sufficient_coverage: float = 0.5
+    fallback_calls: int = 2  # extra calls for general knowledge or web, beyond max_llm_calls
 
 
 @dataclass
@@ -92,6 +144,9 @@ class AgentResult:
     warnings: list[str]
     trace: Trace
     asked: str = ""  # the user's words, before a follow-up was made standalone
+    # Where the answer came from: documents | conversation (small talk) | general
+    # (the model's own knowledge) | web (search results).
+    source: str = "documents"
 
     @property
     def cited(self) -> list[Evidence]:
@@ -103,6 +158,7 @@ class AgentResult:
             "question": self.question,
             "asked": self.asked or self.question,
             "mode": self.mode,
+            "source": self.source,
             "status": self.status,
             "answer": self.answer,
             "missing": self.missing,
@@ -128,12 +184,15 @@ class Run:
     history: list[tuple[str, str]] = field(default_factory=list)  # earlier (question, answer)
     asked: str = ""
     tried: set[str] = field(default_factory=set)  # queries already searched
+    outside: bool = False  # may answer from general knowledge and the web
+    in_fallback: bool = False
     found: dict[str, list[str]] = field(default_factory=dict)  # step id -> evidence ids
 
     def ask(self, purpose: str, prompt: str, schema: type[BaseModel], system: str):
         limits = self.agent.limits
-        if self.calls >= limits.max_llm_calls:
-            raise BudgetExceeded(f"limit of {limits.max_llm_calls} LLM calls reached")
+        allowed = limits.max_llm_calls + (limits.fallback_calls if self.in_fallback else 0)
+        if self.calls >= allowed:
+            raise BudgetExceeded(f"limit of {allowed} LLM calls reached")
         if time.time() - self.trace.started > limits.max_seconds:
             raise BudgetExceeded(f"time limit of {limits.max_seconds:.0f}s reached")
         self.calls += 1
@@ -183,12 +242,17 @@ class Agent:
         table_sql: TableSQL,
         llm: LLMProvider,
         limits: Limits | None = None,
+        *,
+        web=None,  # a web search client (TavilySearch); None disables web search
+        general_knowledge: bool = True,
     ):
         self.db = db
         self.searcher = searcher
         self.table_sql = table_sql
         self.llm = llm
         self.limits = limits or Limits()
+        self.web = web
+        self.general_knowledge = general_knowledge
         graph = StateGraph(State)
         graph.add_node("contextualize", self._contextualize)
         graph.add_node("plan", self._plan)
@@ -196,23 +260,37 @@ class Agent:
         graph.add_node("answer", self._answer)
         graph.add_node("retry", self._retry)
         graph.add_node("verify", self._verify)
+        graph.add_node("chat", self._chat)
+        graph.add_node("outside", self._outside)
         graph.add_edge(START, "contextualize")
         graph.add_edge("contextualize", "plan")
-        graph.add_conditional_edges("plan", self._next, ["research", "answer"])
+        graph.add_conditional_edges("plan", self._next, ["research", "answer", "chat"])
         graph.add_conditional_edges("research", self._next, ["research", "answer"])
         graph.add_conditional_edges("answer", self._after_answer, ["retry", "verify"])
         graph.add_edge("retry", "answer")
-        graph.add_edge("verify", END)
+        graph.add_conditional_edges("verify", self._after_verify, ["outside", END])
+        graph.add_edge("chat", END)
+        graph.add_edge("outside", END)
         self.graph = graph.compile()
 
     def run(
-        self, question: str, user_id: int, history: list[tuple[str, str]] | None = None
+        self,
+        question: str,
+        user_id: int,
+        history: list[tuple[str, str]] | None = None,
+        *,
+        outside: bool = False,
     ) -> AgentResult:
-        events = list(self.stream(question, user_id, history))
+        events = list(self.stream(question, user_id, history, outside=outside))
         return events[-1]["result"]
 
     def stream(
-        self, question: str, user_id: int, history: list[tuple[str, str]] | None = None
+        self,
+        question: str,
+        user_id: int,
+        history: list[tuple[str, str]] | None = None,
+        *,
+        outside: bool = False,
     ) -> Iterator[dict]:
         """Yield {"type": "step", "step": ...} as each trace step ends, then
         {"type": "result", "result": AgentResult}."""
@@ -221,7 +299,15 @@ class Agent:
             if user is None:
                 raise ValueError(f"no user with id {user_id}")
             question = question.strip()
-            run = Run(self, session, user, question, history=list(history or []), asked=question)
+            run = Run(
+                self,
+                session,
+                user,
+                question,
+                history=list(history or []),
+                asked=question,
+                outside=outside,
+            )
             sent = 0
             result = None
             state = {"run": run, "done": [], "retried": False}
@@ -259,6 +345,10 @@ class Agent:
 
     def _plan(self, state: State) -> dict:
         run = state["run"]
+        if reply := small_talk_reply(run.asked):
+            with run.trace.step("plan") as step:
+                step.detail["small_talk"] = "matched a greeting, thanks or goodbye; no LLM call"
+            return {"plan": Plan(question_type="chitchat", reply=reply)}
         documents = accessible_documents(run)
         with run.trace.step("plan") as step:
             prompt = f"{prompts.documents_block(documents)}\n\nQuestion: {run.question}"
@@ -276,7 +366,12 @@ class Agent:
                 if unknown:
                     step.detail.setdefault("ignored_documents", []).extend(unknown)
                     task.documents = [d for d in task.documents if d in names]
-            if not plan.subtasks:
+            if plan.question_type == "chitchat" and (
+                not plan.reply.strip() or len(run.question.split()) > MAX_CHITCHAT_WORDS
+            ):
+                plan = Plan(question_type="out_of_scope")  # a real question: search it
+                step.detail["chitchat_overridden"] = True
+            if not plan.subtasks and plan.question_type != "chitchat":
                 # The planner judges scope from document names alone, and was wrong about
                 # facts that sit in multi-year summaries or legal sections. Search anyway;
                 # the answer step abstains when the evidence does not answer the question.
@@ -297,6 +392,8 @@ class Agent:
         return {"plan": plan}
 
     def _next(self, state: State) -> str:
+        if state["plan"].question_type == "chitchat":
+            return "chat"
         pending = [t for t in state["plan"].subtasks if t.id not in state["done"]]
         return "research" if pending else "answer"
 
@@ -395,6 +492,113 @@ class Agent:
             step.detail["reason"] = f"answer was {answer.status}: {answer.missing}"
             step.detail["searches"] = searched
         return {"retried": True}
+
+    def _chat(self, state: State) -> dict:
+        run, plan = state["run"], state["plan"]
+        with run.trace.step("reply") as step:
+            step.detail["kind"] = "small talk"
+        return {"result": self._result(run, plan.reply.strip(), "answered", "conversation", plan)}
+
+    def _after_verify(self, state: State) -> str:
+        run, result = state["run"], state["result"]
+        if (
+            result.status == "abstained"
+            and run.outside
+            and (self.general_knowledge or self.web is not None)
+        ):
+            return "outside"
+        return END
+
+    def _outside(self, state: State) -> dict:
+        """The documents did not answer: try general knowledge, then the web."""
+        run, plan, previous = state["run"], state.get("plan"), state["result"]
+        run.in_fallback = True
+        today = date.today().isoformat()
+        general = None
+        with run.trace.step("general knowledge") as step:
+            if not self.general_knowledge:
+                step.detail["skipped"] = "turned off in settings"
+            else:
+                prompt = f"Today's date: {today}\n\nQuestion: {run.question}"
+                try:
+                    general = run.ask("general", prompt, GeneralAnswer, prompts.GENERAL_SYSTEM)
+                    step.detail.update(general.model_dump(exclude={"answer"}))
+                except (BudgetExceeded, *LLM_FAILURES) as exc:
+                    step.detail["skipped"] = str(exc)
+        if general and general.about_private_matters:
+            # Internal topics are not guessed and never sent to a web search.
+            return {"result": previous}
+        if (
+            general
+            and general.known
+            and general.answer.strip()
+            and not (general.needs_current_information and self.web is not None)
+        ):
+            result = self._result(run, general.answer.strip(), "answered", "general", plan)
+            if general.needs_current_information:
+                result.warnings.append(
+                    "This may be out of date: it depends on recent facts, and web search is "
+                    "not set up."
+                )
+            return {"result": result}
+        if self.web is None:
+            return {"result": previous}
+
+        with run.trace.step("web search") as step:
+            step.detail["query"] = run.question
+            try:
+                results = self.web.search(run.question)
+            except WebSearchError as exc:
+                step.detail["error"] = str(exc)
+                results = []
+            stored = run.add([
+                Evidence(id="", kind="web", subtask="W", document=r.title, version=0,
+                         doc_date=None, location=r.url, url=r.url, text=r.content,
+                         score=r.score)
+                for r in results
+            ])  # fmt: skip
+            step.detail["evidence"] = [f"{e.id} {e.url}" for e in stored]
+        if not stored:
+            return {"result": self._result(run, NOWHERE_TEXT, "abstained", "web", plan)}
+        with run.trace.step("answer (web)") as step:
+            prompt = (
+                f"{prompts.evidence_block(stored)}\n\nToday's date: {today}\n"
+                f"Question: {run.question}"
+            )
+            model_failed = False
+            try:
+                answer = run.ask("answer", prompt, Answer, prompts.ANSWER_SYSTEM)
+            except (BudgetExceeded, *LLM_FAILURES) as exc:
+                model_failed = True
+                answer = Answer(status="insufficient", missing=f"the model failed: {exc}")
+            step.detail["status"] = answer.status
+        with run.trace.step("verify (web)") as step:
+            # Code checks only: every claim must cite a result whose text holds its numbers.
+            result = verify_answer(run, answer, plan, use_llm=False, detail=step.detail)
+        result.source = "web"
+        if result.status == "abstained" and model_failed:
+            # The search worked; only the model that summarises it did not. Show the pages.
+            links = "\n".join(f"- [{link_text(e.document)}](<{e.url}>)" for e in stored[:5])
+            result.answer = f"{MODELS_DOWN_TEXT}\n\nThese web pages may have the answer:\n{links}"
+        elif result.status == "abstained":
+            result.answer = NOWHERE_TEXT
+        return {"result": result}
+
+    def _result(self, run: Run, text: str, status: str, source: str, plan) -> AgentResult:
+        return AgentResult(
+            question=run.question,
+            asked=run.asked or run.question,
+            mode="agent",
+            status=status,
+            answer=text,
+            claims=[],
+            evidence=run.evidence,
+            plan=plan,
+            missing="",
+            warnings=[],
+            trace=run.trace,
+            source=source,
+        )
 
     def _verify(self, state: State) -> dict:
         run, answer = state["run"], state["answer"]
@@ -578,6 +782,15 @@ def select_evidence(run: Run, limit: int) -> list[Evidence]:
     return sorted(chosen.values(), key=lambda e: (e.id not in retried, int(e.id[1:])))
 
 
+MARKER = re.compile(r"\s*[\[(]\s*E\d+(?:\s*[,;]\s*E\d+)*\s*[\])]")
+
+
+def strip_markers(text: str) -> str:
+    """Remove evidence-id markers such as "[E7]" or "(E7, E8)" written inside a claim."""
+    stripped = " ".join(MARKER.sub("", text).split())
+    return stripped or text
+
+
 def verify_answer(
     run: Run,
     answer: Answer,
@@ -589,6 +802,13 @@ def verify_answer(
     drop_failed: bool = True,
 ) -> AgentResult:
     evidence = {e.id: e for e in run.evidence}
+    # Citations live in claim.evidence and are shown once at the end of each claim; markers
+    # the model also wrote inside the sentence would repeat them.
+    answer = answer.model_copy(
+        update={
+            "claims": [c.model_copy(update={"text": strip_markers(c.text)}) for c in answer.claims]
+        }
+    )
     checks: list[ClaimCheck] = [check_claim(c, evidence, run.question) for c in answer.claims]
     detail["code_checks"] = [
         {"claim": i + 1, "errors": c.errors, "warnings": c.warnings} for i, c in enumerate(checks)

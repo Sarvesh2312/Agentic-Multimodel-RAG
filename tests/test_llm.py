@@ -1,3 +1,5 @@
+import time
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import httpx
@@ -6,7 +8,7 @@ import pytest
 from pydantic import BaseModel
 
 from app.config import Settings
-from app.llm.provider import CloudLLM, FakeLLM, Image, LLMError
+from app.llm.provider import CloudLLM, FakeLLM, Image, LLMError, quota_day
 from app.llm.store import LLMStore
 
 
@@ -91,6 +93,48 @@ def test_daily_quota_is_respected():
         store.log_call("groq:a", "ok", 1, 1, 0.1)
     assert llm.complete("q").target == "google:b"
     assert not groq.requests
+
+
+def log_at(store, target, ts, n):
+    with store._db:
+        store._db.executemany(
+            "INSERT INTO calls (ts, target, status, input_tokens, output_tokens, latency_s) "
+            "VALUES (?, ?, 'ok', 1, 1, 0.1)",
+            [(ts, target)] * n,
+        )
+
+
+def test_google_quota_day_starts_at_midnight_pacific():
+    # 29 Dec 2026, 10:00 UTC = 02:00 Pacific (PST, UTC-8)
+    now = datetime(2026, 12, 29, 10, 0, tzinfo=UTC).timestamp()
+    start, reset = quota_day("google", now)
+    assert start == datetime(2026, 12, 29, 8, 0, tzinfo=UTC).timestamp()
+    assert reset == datetime(2026, 12, 30, 8, 0, tzinfo=UTC).timestamp()
+    assert quota_day("groq", now) is None  # rolling 24 hours
+
+
+def test_google_calls_before_its_reset_no_longer_count():
+    google = StubClient("ok")
+    llm, store = make({"google": google}, text="google:b")
+    start, _ = quota_day("google", time.time())
+    log_at(store, "google:b", start - 60, 20)  # yesterday's full quota
+    assert llm.complete("q").target == "google:b"
+    log_at(store, "google:b", start + 1, 20)  # today's full quota
+    with pytest.raises(LLMError):
+        llm.complete("another question")
+
+
+def test_timeouts_do_not_use_up_the_daily_quota():
+    groq = StubClient("ok")
+    llm, store = make({"groq": groq}, text="groq:a")
+    # 100 calls an hour ago that timed out: the provider never answered them.
+    with store._db:
+        store._db.executemany(
+            "INSERT INTO calls (ts, target, status, input_tokens, output_tokens, latency_s) "
+            "VALUES (?, 'groq:a', 'error', 0, 0, 40.0)",
+            [(time.time() - 3600,)] * 100,
+        )
+    assert llm.complete("q").target == "groq:a"
 
 
 def test_openrouter_quota_is_shared_between_models():

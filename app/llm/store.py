@@ -46,12 +46,18 @@ class LLMStore:
                 (time.time(), target, status, input_tokens, output_tokens, latency_s),
             )
 
-    def usage_since(self, target_prefix: str, since: float) -> tuple[int, int, float | None]:
-        """Return (calls, tokens, oldest timestamp) for targets starting with the prefix."""
+    def usage_since(
+        self, target_prefix: str, since: float, *, answered_only: bool = False
+    ) -> tuple[int, int, float | None]:
+        """Return (calls, tokens, oldest timestamp) for targets starting with the prefix.
+
+        answered_only counts just the calls the provider processed (it returned tokens), as
+        daily quotas do; timeouts, server errors and rate-limit refusals are left out."""
+        answered = " AND (status = 'ok' OR input_tokens > 0)" if answered_only else ""
         with self._lock:
             return self._db.execute(
                 "SELECT COUNT(*), COALESCE(SUM(input_tokens + output_tokens), 0), MIN(ts) "
-                "FROM calls WHERE substr(target, 1, ?) = ? AND ts > ?",
+                f"FROM calls WHERE substr(target, 1, ?) = ? AND ts > ?{answered}",
                 (len(target_prefix), target_prefix, since),
             ).fetchone()
 

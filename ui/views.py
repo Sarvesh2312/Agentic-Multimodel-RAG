@@ -9,6 +9,14 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).parent))
 from client import ApiError, Client  # noqa: E402
 
+# Answers not taken from the user's documents are labelled as such.
+SOURCE_LABEL = {
+    "general": (
+        ":violet-badge[:material/psychology: General knowledge] Not from your documents and "
+        "not checked against a source."
+    ),
+    "web": ":blue-badge[:material/public: Web search] Not from your documents; see the links.",
+}
 STATUS_LABEL = {
     "answered": ":green-badge[:material/check_circle: Answered]",
     "partial": ":orange-badge[:material/rule: Partial answer]",
@@ -86,6 +94,10 @@ def evidence_view(result: dict) -> None:
     if items:
         with st.expander(f"Sources ({len(items)})", icon=":material/menu_book:"):
             for e in items:
+                if e["kind"] == "web":
+                    st.markdown(f"**{e['id']}** · [{e['document']}]({e['url']})")
+                    st.text(e["text"][:1200])
+                    continue
                 st.markdown(
                     f"**{e['id']}** · {e['document']} (version {e['version']}, "
                     f"{e['doc_date'] or 'undated'}) · {e['location']}"
@@ -108,7 +120,14 @@ def evidence_view(result: dict) -> None:
 
 def answer_view(message: dict) -> None:
     result = message["result"]
-    st.markdown(STATUS_LABEL.get(result["status"], result["status"]))
+    source = result.get("source", "documents")
+    if source == "conversation":  # small talk: just the reply
+        st.markdown(result["answer"])
+        return
+    if source in SOURCE_LABEL and result["status"] != "abstained":
+        st.markdown(SOURCE_LABEL[source])
+    else:
+        st.markdown(STATUS_LABEL.get(result["status"], result["status"]))
     if result.get("asked") and result["asked"] != result["question"]:
         st.caption(f"Understood as: {result['question']}")
     st.markdown(result["answer"])
@@ -147,6 +166,14 @@ def assistant_page() -> None:
             default="agent",
             help="agent: plan, search, verify. baseline: one search, one answer.",
         )
+        outside = st.toggle(
+            "Beyond my documents",
+            value=True,
+            key="outside",
+            help="When your documents do not answer: use the model's general knowledge for "
+            "settled facts, and a web search for current ones. Such answers are labelled. "
+            "Questions about your organization always stay within your documents.",
+        )
         review = st.toggle(
             "Check spoken questions first",
             key="review_voice",
@@ -178,7 +205,12 @@ def assistant_page() -> None:
         if heard_by:
             st.caption(f"Spoken, transcribed by {heard_by.split(':')[-1]}", width="content")
     with st.chat_message("assistant"):
-        body = {"question": question, "conversation_id": conversation_id, "mode": mode or "agent"}
+        body = {
+            "question": question,
+            "conversation_id": conversation_id,
+            "mode": mode or "agent",
+            "outside": outside,
+        }
         with st.status("Working...", expanded=True) as status:
             payload = None
             try:

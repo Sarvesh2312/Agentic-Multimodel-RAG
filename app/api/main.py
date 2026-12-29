@@ -358,7 +358,7 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
         conversation, history = open_conversation(session, user, body)
         runner = services.agent if body.mode == "agent" else services.baseline
         result = (
-            runner.run(body.question, user.id, history)
+            runner.run(body.question, user.id, history, outside=body.outside)
             if body.mode == "agent"
             else runner.run(body.question, user.id)
         )
@@ -377,7 +377,9 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
         def events() -> Iterator[str]:
             try:
                 if body.mode == "agent":
-                    stream = services.agent.stream(body.question, user_id, history)
+                    stream = services.agent.stream(
+                        body.question, user_id, history, outside=body.outside
+                    )
                 else:
                     result = services.baseline.run(body.question, user_id)
                     stream = iter([{"type": "result", "result": result}])

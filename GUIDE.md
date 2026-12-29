@@ -213,6 +213,33 @@ To add a web page, open **Add a web page** and paste its address, for example
 
 The **Source** column shows the address each web version came from.
 
+#### Greetings, general questions and web search
+
+The assistant decides what can answer each message:
+
+| Message | Answered by | Shown as |
+|---|---|---|
+| A greeting, thanks or goodbye ("hi", "thanks") | A friendly reply, with no search and usually no model call | Just the reply |
+| A question about you ("what can you do?") | A short reply from the planner | Just the reply |
+| A question your documents answer | The documents, with verified citations | **Answered** or **Partial answer** |
+| Not in your documents, but a settled fact ("What is the capital of France?") | The model's general knowledge | **General knowledge**: not from your documents and not checked against a source |
+| Not in your documents and about recent or changing facts (news, prices, latest versions) | A web search, answered from the results | **Web search**, with links under **Sources** |
+| About your own organization, but not in the documents you can read | Nothing: it refuses | **Not enough evidence** |
+
+- The documents are always searched first. General knowledge and the web are used only
+  when the documents have no answer.
+- Web answers go through the same code checks as document answers. Each statement must
+  cite a result, and a number not in that result is removed.
+- Questions about your own organization (its people, policies or data) are never guessed
+  and never sent to a web search, even if the documents you can read do not answer them.
+- Turn **Beyond my documents** off in the sidebar to get answers from your documents only.
+  The benchmarks always run in documents-only mode.
+- Web search needs a free Tavily key: sign up at <https://app.tavily.com>, then put
+  `TAVILY_API_KEY=...` in `.env` and restart. The free plan gives 1,000 searches a month.
+  Without a key, questions that need current facts are answered from general knowledge if
+  the model knows them, with a warning that the answer may be out of date.
+- Web search sends only your question to Tavily, never document text.
+
 #### Asking by voice
 
 Press the microphone in the question box, speak, and press it again to stop. The browser
@@ -503,6 +530,8 @@ Settings are read from `.env` or environment variables:
 | Variable | Default | Meaning |
 |---|---|---|
 | `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | empty | Provider keys; at least one is needed |
+| `TAVILY_API_KEY` | empty | Web search key; empty turns web search off |
+| `ALLOW_GENERAL_KNOWLEDGE` | `true` | Answer settled facts from the model's own knowledge when the documents do not |
 | `LLM_TEXT_MODELS` | flash-lite, gpt-oss-120b, … | Text models in fallback order, as `provider:model` |
 | `LLM_VISION_MODELS` | flash-lite, … | Models for figure descriptions |
 | `STT_MODELS` | Groq whisper-large-v3, whisper-large-v3-turbo, Gemini flash-lite | Speech-to-text models, tried in order |

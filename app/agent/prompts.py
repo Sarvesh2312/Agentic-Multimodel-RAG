@@ -30,11 +30,27 @@ Split the question into at most 4 search steps. Rules:
   1-2 alt_queries using other wordings a document might use (e.g. "employees" for
   "headcount").
 - Use {{S1}} in a later query only when it needs a fact found by step S1.
+- A greeting, thanks, goodbye, or a question about you or what you can do is
+  question_type "chitchat" with no steps: write a short, friendly reply in reply, and say
+  you answer questions from the user's documents. Anything asking for information is not
+  chitchat.
 - Use question_type "out_of_scope" only when the question is plainly unrelated to every
   listed document (for example the weather or sports). A question about a company, topic
   or year the documents cover is in scope even if you doubt the detail is there: older
   years appear in multi-year summaries, and events appear in risk or legal sections.
 {UNTRUSTED}"""
+
+GENERAL_SYSTEM = """The user's documents do not answer this question. Decide whether to answer
+it from your own general knowledge.
+- about_private_matters: the question concerns the user's own organization (its people,
+  plans, policies, internal documents or data). Only their documents can answer that, so
+  never guess it.
+- needs_current_information: the answer depends on recent or changing facts (news, prices,
+  rates, who currently holds a role, latest versions or releases, events of the past year).
+- known: you know the answer with high confidence and it is settled, widely established
+  knowledge. When unsure, set known false: a wrong answer is worse than none.
+- answer: only when known, a direct answer in at most 5 sentences, without hedging filler.
+"""
 
 CONTEXT_SYSTEM = f"""Rewrite the user's follow-up question so it can be understood without
 the conversation: resolve "it", "that", "the same", "and in 2024?" and similar from the

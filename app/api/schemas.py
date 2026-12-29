@@ -73,9 +73,11 @@ class UploadResponse(BaseModel):
 
 
 class QueryRequest(BaseModel):
-    question: str = Field(min_length=3, max_length=2000)
+    question: str = Field(min_length=1, max_length=2000)  # "hi" is a valid message
     conversation_id: int | None = None
     mode: Literal["agent", "baseline"] = "agent"
+    # When the documents do not answer: may the agent use general knowledge and the web?
+    outside: bool = False
 
 
 class QueryResponse(BaseModel):

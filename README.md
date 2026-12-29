@@ -35,6 +35,12 @@ free-tier cloud LLMs handle reasoning.
 - **API and UI**: FastAPI with login, roles, rate limits, uploads, streamed answers,
   conversations with follow-up questions, and feedback. A Streamlit UI shows the assistant,
   the knowledge base, each answer's step-by-step trace, and the evaluation results.
+- **Routing beyond the documents**: greetings get a friendly reply without a search.
+  Questions are answered from the documents first, with verified citations. Only when the
+  documents have no answer, and the user allows it, settled facts come from the model's
+  general knowledge and current ones from a web search (Tavily), with links. Such answers are
+  clearly labelled, and questions about the user's own organization are never answered
+  from outside the documents.
 - **Voice questions**: press the microphone in the question box and speak. Whisper Large v3
   (on Groq's free tier) transcribes it, told the names of the documents you may read so
   terms like "NIST CSF 2.0" come out spelled right. Silent recordings are refused instead
@@ -153,7 +159,8 @@ You need Python 3.11, [uv](https://docs.astral.sh/uv/) and at least one free API
 Google AI Studio, Groq or OpenRouter. Copy `.env.example` to `.env` and fill in the key.
 
 The full walkthrough, covering setup, each UI page, the API and how every stage works, is in
-[GUIDE.md](GUIDE.md).
+[GUIDE.md](GUIDE.md). A complete overview of the project, including its architecture,
+technology choices, every module and how it was built, is in [PROJECT.md](PROJECT.md).
 
 ### Quickest way
 

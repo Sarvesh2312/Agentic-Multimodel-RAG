@@ -11,6 +11,12 @@ class Settings(BaseSettings):
     google_api_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
     openrouter_api_key: SecretStr = SecretStr("")
+    # Web search for questions neither the documents nor general knowledge answer
+    # (https://tavily.com, free plan: 1,000 searches a month). Empty turns it off.
+    tavily_api_key: SecretStr = SecretStr("")
+    # Answer from the model's own knowledge when the documents do not answer, clearly
+    # marked as such. Users can still choose documents only, per question.
+    allow_general_knowledge: bool = True
 
     # Comma-separated "provider:model" entries, tried in order.
     # Flash-lite first: its token-per-minute limit fits long answer prompts; Groq's 8,000

@@ -7,7 +7,14 @@ from pydantic import BaseModel, Field, model_validator
 
 Tool = Literal["text", "table", "image"]
 QuestionType = Literal[
-    "lookup", "comparison", "calculation", "diagram", "version", "multi_hop", "out_of_scope"
+    "lookup",
+    "comparison",
+    "calculation",
+    "diagram",
+    "version",
+    "multi_hop",
+    "out_of_scope",
+    "chitchat",
 ]
 PLACEHOLDER = re.compile(r"\{(S\d+)\}")
 
@@ -35,6 +42,9 @@ class SubTask(BaseModel):
 class Plan(BaseModel):
     question_type: QuestionType
     subtasks: list[SubTask] = Field(default_factory=list, max_length=4)
+    reply: str = Field(
+        default="", description='For "chitchat" only: a short friendly reply to the user'
+    )
 
     @model_validator(mode="after")
     def _check_order(self) -> "Plan":
@@ -63,6 +73,21 @@ class Claim(BaseModel):
     text: str = Field(description="One sentence of the answer")
     evidence: list[str] = Field(description='Evidence ids that support it, e.g. ["E2"]')
     quote: str = Field(default="", description="Short exact quote from the first cited evidence")
+
+
+class GeneralAnswer(BaseModel):
+    """An answer from the model's own knowledge, when the documents have none."""
+
+    about_private_matters: bool = Field(
+        description="True if the question is about the user's own organization, its people, "
+        "internal documents, policies or data, which only the documents can answer"
+    )
+    needs_current_information: bool = Field(
+        description="True if the answer depends on recent or changing facts: news, prices, "
+        "current office holders, latest versions, or anything after your training"
+    )
+    known: bool = Field(description="True only if you know the answer with high confidence")
+    answer: str = Field(default="", description="The answer, when known; a few sentences")
 
 
 class Answer(BaseModel):

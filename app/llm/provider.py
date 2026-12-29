@@ -9,7 +9,9 @@ import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from typing import Any, Protocol, TypeVar
+from zoneinfo import ZoneInfo
 
 import openai
 from pydantic import BaseModel, ValidationError
@@ -68,6 +70,21 @@ PROVIDER_LIMITS = {
 MODEL_LIMITS = {
     "google:gemini-3.1-flash-lite": Limits(rpm=15, rpd=500, tpm=250_000),
 }
+
+# Where the daily quota resets at midnight in a fixed time zone. Others count a rolling
+# 24 hours, the safe assumption when the reset time is not published.
+QUOTA_RESET_ZONES = {"google": "America/Los_Angeles"}  # Gemini API: midnight Pacific time
+
+
+def quota_day(provider: str, now: float) -> tuple[float, float] | None:
+    """(start of the provider's current quota day, next reset), or None for a rolling day."""
+    zone = QUOTA_RESET_ZONES.get(provider)
+    if zone is None:
+        return None
+    local = datetime.fromtimestamp(now, ZoneInfo(zone))
+    start = local.replace(hour=0, minute=0, second=0, microsecond=0)
+    reset = start + timedelta(days=1)  # wall-clock arithmetic: midnight, even across DST
+    return start.timestamp(), reset.timestamp()
 
 
 class LLMProvider(Protocol):
@@ -202,9 +219,19 @@ class CloudLLM:
         prefix = f"{provider}:" if limits.shared else target
         now = time.time()
         ready = self._cooldown.get(target, 0.0)
-        day_calls, _, day_oldest = self._store.usage_since(prefix, now - DAY_S)
-        if day_calls >= limits.rpd:
-            ready = max(ready, day_oldest + DAY_S)
+        window = quota_day(provider, now)
+        if window:
+            # The provider resets its daily quota at a fixed time: count only today's calls.
+            start, reset = window
+            day_calls, _, _ = self._store.usage_since(prefix, start, answered_only=True)
+            if day_calls >= limits.rpd:
+                ready = max(ready, reset)
+        else:
+            day_calls, _, day_oldest = self._store.usage_since(
+                prefix, now - DAY_S, answered_only=True
+            )
+            if day_calls >= limits.rpd:
+                ready = max(ready, day_oldest + DAY_S)
         calls, tokens, oldest = self._store.usage_since(prefix, now - 60)
         if calls >= limits.rpm or (limits.tpm and calls and tokens + estimate > limits.tpm):
             ready = max(ready, oldest + 60)

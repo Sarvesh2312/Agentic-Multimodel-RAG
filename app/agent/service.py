@@ -15,6 +15,7 @@ from app.retrieval import qdrant_server
 from app.retrieval.encoders import LocalEncoders
 from app.retrieval.search import Searcher
 from app.retrieval.table_sql import TableSQL
+from app.retrieval.web_search import TavilySearch
 
 
 @dataclass
@@ -48,5 +49,14 @@ def build(
         qdrant_server.connect(settings), LocalEncoders(settings.model_dir, settings.model_threads)
     )
     llm = llm or CloudLLM(settings, LLMStore(settings.data_dir / "llm.sqlite"))
-    agent = Agent(db, searcher, TableSQL(sqlite_path(settings.database_url)), llm, limits)
+    key = settings.tavily_api_key.get_secret_value()
+    agent = Agent(
+        db,
+        searcher,
+        TableSQL(sqlite_path(settings.database_url)),
+        llm,
+        limits,
+        web=TavilySearch(key) if key else None,
+        general_knowledge=settings.allow_general_knowledge,
+    )
     return Services(db, agent, PlainRAG(db, searcher, llm), searcher, llm)
