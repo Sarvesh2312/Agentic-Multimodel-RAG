@@ -5,16 +5,20 @@ Everything here is search and code; the only LLM call fills a multi-hop placehol
 ("{S1}") with what an earlier step found.
 """
 
+from concurrent.futures import Future, ThreadPoolExecutor
+
 from app.agent import prompts
 from app.agent.evidence import from_hit
 from app.agent.run import LLM_FAILURES, Limits, Run
 from app.agent.schemas import PLACEHOLDER, Answer, FilledQuery, Plan, SubTask
 from app.agent.tools import ResearchTool
-from app.retrieval.search import Searcher
+from app.db.database import Database
+from app.retrieval.search import Hit, Searcher
 
 MULTI_HOP_EVIDENCE = 6  # items of an earlier step shown when filling a placeholder
 WHOLE_QUESTION = "Q"  # evidence ids found by the safety-net search
 CORRECTIVE = "R"  # evidence ids found by the corrective round
+_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="search")
 
 
 def evidence_labels(items) -> list[str]:
@@ -22,17 +26,40 @@ def evidence_labels(items) -> list[str]:
 
 
 class Researcher:
-    def __init__(self, searcher: Searcher, limits: Limits, tools: dict[str, ResearchTool]):
+    def __init__(
+        self,
+        searcher: Searcher,
+        limits: Limits,
+        tools: dict[str, ResearchTool],
+        db: Database | None = None,  # lets a search run in parallel, in its own session
+    ):
         self.searcher = searcher
         self.limits = limits
         self.tools = tools
+        self.db = db
 
-    def search_whole_question(self, run: Run) -> None:
+    def start_whole_question_search(self, run: Run) -> "Future[list[Hit]] | None":
+        """Start the safety-net search now, so it runs while the planner LLM is working."""
+        if self.db is None:
+            return None
+        question, scope, k = run.question, run.scope(), self.limits.question_k
+
+        def search() -> list[Hit]:
+            with self.db.session() as session:
+                return self.searcher.search(session, question, scope, k=k)
+
+        return _POOL.submit(search)
+
+    def search_whole_question(self, run: Run, started: "Future[list[Hit]] | None" = None) -> None:
         """A plain hybrid search on the question, alongside the plan's own steps."""
         with run.trace.step("search question") as step:
-            hits = self.searcher.search(
-                run.session, run.question, run.scope(), k=self.limits.question_k
-            )
+            if started is not None:
+                hits = started.result()
+                step.detail["ran_during_planning"] = True
+            else:
+                hits = self.searcher.search(
+                    run.session, run.question, run.scope(), k=self.limits.question_k
+                )
             run.tried.add(run.question)
             stored = run.add([from_hit(h, WHOLE_QUESTION) for h in hits])
             step.detail["evidence"] = evidence_labels(stored)

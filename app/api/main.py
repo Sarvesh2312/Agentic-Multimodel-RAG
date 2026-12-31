@@ -30,6 +30,8 @@ def create_app(services: ApiServices, *, run_worker: bool = False) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        # Load the search models in the background, so the first question does not wait.
+        threading.Thread(target=warm_up, args=(services,), name="warm-up", daemon=True).start()
         thread = None
         if run_worker and services.worker is not None:
             thread = threading.Thread(
@@ -57,6 +59,13 @@ async def search_unavailable(_request, exc: ApiException) -> JSONResponse:
         status_code=503,
         headers={"Retry-After": "30"},
     )
+
+
+def warm_up(services: ApiServices) -> None:
+    try:
+        services.searcher.encoders.warm_up()
+    except Exception:  # a failure here only means the first question loads the models
+        log.exception("model warm-up failed")
 
 
 def run_worker_loop(worker: Worker, stop: threading.Event, poll_s: float = WORKER_POLL_S) -> None:

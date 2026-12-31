@@ -6,7 +6,7 @@ import io
 import math
 import re
 import threading
-from collections import Counter
+from collections import Counter, OrderedDict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -37,6 +37,12 @@ class Encoders(Protocol):
     def images(self, images: list[bytes]) -> list[list[float]]: ...
     def clip_query(self, query: str) -> list[float]: ...
     def release(self, *names: str) -> None: ...
+    def warm_up(self) -> None: ...
+
+
+# Models every question uses: loaded when the API starts, not on the first question.
+QUERY_MODELS = ("dense", "sparse", "clip_text")
+QUERY_CACHE_SIZE = 512  # recent query vectors kept; one question searches a query often
 
 
 class LocalEncoders:
@@ -48,6 +54,28 @@ class LocalEncoders:
         self._models: dict[str, object] = {}
         # The API and its worker thread share one instance; load each model only once.
         self._lock = threading.Lock()
+        self._queries: OrderedDict[tuple[str, str], object] = OrderedDict()
+        self._queries_lock = threading.Lock()
+
+    def warm_up(self) -> None:
+        """Load the query models now (the text model takes about 10 s on this laptop)."""
+        for name in QUERY_MODELS:
+            self._get(name)
+
+    def _cached_query(self, model: str, query: str, encode):
+        """A query's vector, reused: the same query is searched by several tools and
+        retries within one question."""
+        key = (model, query)
+        with self._queries_lock:
+            if key in self._queries:
+                self._queries.move_to_end(key)
+                return self._queries[key]
+        vector = encode()
+        with self._queries_lock:
+            self._queries[key] = vector
+            if len(self._queries) > QUERY_CACHE_SIZE:
+                self._queries.popitem(last=False)
+        return vector
 
     def _get(self, name: str):
         with self._lock:
@@ -78,7 +106,11 @@ class LocalEncoders:
         return [v.tolist() for v in self._get("dense").embed(texts, batch_size=16)]
 
     def dense_query(self, query: str) -> list[float]:
-        return next(iter(self._get("dense").embed([BGE_QUERY_PREFIX + query]))).tolist()
+        return self._cached_query(
+            "dense",
+            query,
+            lambda: next(iter(self._get("dense").embed([BGE_QUERY_PREFIX + query]))).tolist(),
+        )
 
     def sparse(self, texts: list[str]) -> list[Sparse]:
         return [
@@ -103,7 +135,9 @@ class LocalEncoders:
         return [v.tolist() for v in self._get("clip_vision").embed(pictures, batch_size=4)]
 
     def clip_query(self, query: str) -> list[float]:
-        return next(iter(self._get("clip_text").embed([query]))).tolist()
+        return self._cached_query(
+            "clip", query, lambda: next(iter(self._get("clip_text").embed([query]))).tolist()
+        )
 
 
 WORD = re.compile(r"[a-z0-9]+")
@@ -154,4 +188,7 @@ class FakeEncoders:
         return self._bow(query, CLIP_DIM)
 
     def release(self, *names):
+        pass
+
+    def warm_up(self):
         pass

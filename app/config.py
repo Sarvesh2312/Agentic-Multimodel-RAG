@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     )
     stt_language: str = "en"  # ISO 639-1; empty lets Whisper detect it
     llm_timeout_s: float = 90
+    # Hedged requests: a call with no reply after this many seconds is also sent to the next
+    # model, and the first good reply wins. 8 s is about the 90th percentile of the first
+    # model's reply time, so roughly 1 call in 10 costs a second call. 0 turns it off.
+    llm_hedge_after_s: float = 8
     # Longest time one call may wait for a rate limit to clear before failing.
     llm_max_wait_s: float = 65
 

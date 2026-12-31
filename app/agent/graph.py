@@ -77,7 +77,7 @@ class Agent:
         self.limits = limits or Limits()
         self.planner = Planner()
         self.researcher = Researcher(
-            searcher, self.limits, build_tools(searcher, self.limits, table_sql)
+            searcher, self.limits, build_tools(searcher, self.limits, table_sql), db
         )
         self.verifier = Verifier(use_llm=self.limits.verify_with_llm)
         self.general_knowledge = general_knowledge
@@ -195,9 +195,13 @@ class Agent:
 
     def _plan(self, state: State) -> dict:
         run = state["run"]
+        # The safety-net search does not need the plan: run it while the planner works.
+        searching = None
+        if small_talk_reply(run.asked) is None:
+            searching = self.researcher.start_whole_question_search(run)
         plan = self.planner.plan(run)
         if plan.subtasks:
-            self.researcher.search_whole_question(run)
+            self.researcher.search_whole_question(run, searching)
         return {"plan": plan}
 
     def _research(self, state: State) -> dict:

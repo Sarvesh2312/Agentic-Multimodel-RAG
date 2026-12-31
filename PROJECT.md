@@ -131,7 +131,7 @@ Question -> small talk? -> rewrite follow-up -> plan -> search per step (text | 
 | HTTP | httpx | Web page fetching, Tavily and the UI client |
 | LLM access | openai SDK (OpenAI-compatible endpoints) | One client for Google, Groq and OpenRouter |
 | Lint and format | ruff | One fast tool for both |
-| Tests | pytest | 237 tests, with no API keys or network |
+| Tests | pytest | 242 tests, with no API keys or network |
 | Packaging | Docker + docker compose, GitHub Actions | Three containers; CI runs lint, tests and a Docker build |
 
 ### Models
@@ -280,6 +280,34 @@ scored 0.94 similarity, higher than some real rewordings, so it would serve wron
 Refusals and answers made while a model call failed are not saved; a thumbs-down removes an
 answer; the benchmarks bypass the cache. The full rules are in
 [GUIDE.md](GUIDE.md#caching-fewer-llm-calls).
+
+### Latency
+
+Measured on 132 benchmark answers: LLM calls take 77% of the time (plan 23%, answer 31%,
+verify 23%) and retrieval 7%. The median call is fast (Gemini 1.7 s, Groq 1.1 s), but a few
+are very slow: Gemini's 95th percentile is 12 s and its 99th is 42 s, and failed calls hung
+for up to 90 s. The slow minority, not the typical call, sets the average.
+
+| Lever | Done here | Effect |
+|---|---|---|
+| **Hedged requests** | A call with no reply after 8 s (about the 90th percentile) is also sent to the next model; the first good reply wins | Removes the 12–90 s tail; about 1 call in 10 costs a second call |
+| **Exact answer cache** | Repeated questions | 0 LLM calls, under a second |
+| **Skip unneeded LLM steps** | Follow-up rewrite only with history; greetings with no call; one corrective round at most | 1–2 calls saved where they apply |
+| **Parallel work** | Dense and BM25 run in one Qdrant query; the safety-net search runs while the planner LLM works | Retrieval off the critical path |
+| **Warm models** | The search models load when the API starts | The first question no longer waits about 10 s for the text model to load |
+| **Query vector cache** | A query searched by several tools or retries is encoded once | A few tens of ms per question |
+| **Pooled connections** | One HTTP client per provider, one Qdrant client | No connection set-up per call |
+| **Static prompt prefix** | System prompt and schema first, the question and evidence last | Lets providers that cache prompt prefixes reuse them |
+
+Not done, and why:
+- **Streaming answer tokens:** claims are verified before they are shown, so streaming would
+  show sentences that verification may then remove. The UI streams each step instead.
+- **Semantic cache:** measured and rejected (see Caching): it would serve wrong answers.
+- **Smaller models for planning and verifying:** the free tiers offer no faster model with
+  enough quota; changing models would need a new benchmark run to prove accuracy holds.
+- **Fewer, shorter evidence items:** shorter prompts would be faster, but every cut must be
+  checked on the benchmark first, as recall drives accuracy.
+- **GPU reranker, vLLM, speculative decoding:** no GPU and no self-hosted models here.
 
 ---
 
@@ -619,7 +647,7 @@ stops when free quotas run out, and resumes where it stopped.
 
 ## 14. Tests and CI
 
-- **237 tests** (`uv run pytest`). They use a scripted fake LLM, fake encoders and an
+- **242 tests** (`uv run pytest`). They use a scripted fake LLM, fake encoders and an
   in-memory Qdrant, so they need no API keys and no network.
 - They cover the parsers, chunking and figure context, permissions and leaks, every agent
   path (comparison, calculation, multi-hop, abstain, injection, routing), the claim checks,
@@ -674,6 +702,7 @@ Settings come from `.env` or environment variables (`app/config.py`):
 | `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | empty | LLM provider keys; at least one is needed |
 | `TAVILY_API_KEY` | empty | Web search key; empty turns web search off |
 | `ANSWER_CACHE` | `true` | Reuse verified answers to repeated questions, and web results for an hour |
+| `LLM_HEDGE_AFTER_S` | `8` | Seconds before a slow LLM call is also sent to the next model; 0 turns hedging off |
 | `ALLOW_GENERAL_KNOWLEDGE` | `true` | Answer settled facts from the model's own knowledge when the documents cannot |
 | `LLM_TEXT_MODELS` | Gemini 3.1 Flash-Lite, GPT-OSS-120B, … | Text models in fallback order, as `provider:model` |
 | `LLM_VISION_MODELS` | Gemini 3.1 Flash-Lite, … | Models for figure descriptions |

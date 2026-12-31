@@ -45,7 +45,7 @@ Question → greeting? → rewrite follow-up → cache hit? → PLAN → RESEARC
 | UI | Streamlit |
 | Storage | Qdrant (vectors), SQLite with SQLAlchemy (metadata, tables, users) |
 | Local models | fastembed (ONNX on CPU, no PyTorch) |
-| DevOps | Docker Compose, GitHub Actions CI, ruff, pytest (237 tests) |
+| DevOps | Docker Compose, GitHub Actions CI, ruff, pytest (242 tests) |
 
 ## Models used
 | Job | Model |

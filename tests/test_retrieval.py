@@ -192,3 +192,22 @@ def test_image_search_finds_captioned_figures_in_scope(kb):
             kb.searcher.search_images(session, "coolant pump diagram", kb.scope(session, "fiona"))
             == []
         )
+
+
+def test_query_vectors_are_reused_and_bounded(tmp_path, monkeypatch):
+    from app.retrieval import encoders as encoders_module
+
+    monkeypatch.setattr(encoders_module, "QUERY_CACHE_SIZE", 2)
+    local = encoders_module.LocalEncoders(tmp_path)  # no model is loaded by this test
+    calls = []
+
+    def encode(text):
+        return lambda: calls.append(text) or [float(len(text))]
+
+    assert local._cached_query("dense", "revenue", encode("revenue")) == [7.0]
+    assert local._cached_query("dense", "revenue", encode("revenue")) == [7.0]
+    assert calls == ["revenue"]  # the second search reused the vector
+    local._cached_query("clip", "revenue", encode("clip revenue"))  # another model: its own
+    local._cached_query("dense", "headcount", encode("headcount"))  # evicts the oldest
+    local._cached_query("dense", "revenue", encode("revenue"))
+    assert calls == ["revenue", "clip revenue", "headcount", "revenue"]

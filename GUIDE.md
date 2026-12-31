@@ -567,6 +567,7 @@ Settings are read from `.env` or environment variables:
 | `GOOGLE_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | empty | Provider keys; at least one is needed |
 | `TAVILY_API_KEY` | empty | Web search key; empty turns web search off |
 | `ANSWER_CACHE` | `true` | Reuse verified answers to repeated questions and web results for an hour |
+| `LLM_HEDGE_AFTER_S` | `8` | A call with no reply after this many seconds is also sent to the next model, and the first good reply wins; 0 turns it off |
 | `ALLOW_GENERAL_KNOWLEDGE` | `true` | Answer settled facts from the model's own knowledge when the documents do not |
 | `LLM_TEXT_MODELS` | flash-lite, gpt-oss-120b, … | Text models in fallback order, as `provider:model` |
 | `LLM_VISION_MODELS` | flash-lite, … | Models for figure descriptions |

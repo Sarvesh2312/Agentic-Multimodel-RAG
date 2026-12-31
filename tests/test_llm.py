@@ -191,3 +191,49 @@ def test_fake_llm():
     assert fake.structured("a", Plan).task == "x"
     assert fake.complete("b").text == "text"
     assert fake.prompts == ["a", "b"]
+
+
+# Hedged requests -----------------------------------------------------------------------------
+
+
+class SlowClient(StubClient):
+    """Answers only after `delay` seconds, like a model that hangs."""
+
+    def __init__(self, delay: float, *replies):
+        super().__init__(*replies)
+        self.delay = delay
+
+    def _create(self, **kwargs):
+        time.sleep(self.delay)
+        return super()._create(**kwargs)
+
+
+def test_a_slow_model_is_hedged_with_the_next_one():
+    slow, fast = SlowClient(2.0, "late"), StubClient("quick")
+    llm, store = make({"groq": slow, "google": fast}, llm_hedge_after_s=0.1)
+    start = time.perf_counter()
+    result = llm.complete("q")
+    assert result.text == "quick" and result.target == "google:b"
+    assert time.perf_counter() - start < 1.5  # did not wait for the slow model
+    assert llm.complete("q").cached  # the winning reply is cached
+
+
+def test_a_quick_reply_sends_no_hedge():
+    first, second = SlowClient(0.05, "ok"), StubClient("never")
+    llm, _ = make({"groq": first, "google": second}, llm_hedge_after_s=1.0)
+    assert llm.complete("q").target == "groq:a"
+    assert second.requests == []
+
+
+def test_hedging_can_be_turned_off():
+    slow, fast = SlowClient(0.3, "late"), StubClient("quick")
+    llm, _ = make({"groq": slow, "google": fast}, llm_hedge_after_s=0)
+    assert llm.complete("q").text == "late"
+    assert fast.requests == []
+
+
+def test_a_failed_hedge_still_waits_for_the_first_model():
+    slow = SlowClient(0.4, "late")
+    broken = StubClient(http_error(openai.InternalServerError, 500))
+    llm, _ = make({"groq": slow, "google": broken}, llm_hedge_after_s=0.1)
+    assert llm.complete("q").text == "late"

@@ -8,6 +8,7 @@ import math
 import re
 import time
 from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Protocol, TypeVar
@@ -25,6 +26,10 @@ T = TypeVar("T", bound=BaseModel)
 Reply = Any  # str | BaseModel | Exception | Callable[[str, type | None], ...]
 DAY_S = 86_400
 IMAGE_TOKENS = 1_500  # rough allowance per image when estimating request size
+# Hedged requests: when a call is slow, the same request goes to the next model too and the
+# first good reply wins. At most this many calls run at once for one request.
+MAX_IN_FLIGHT = 2
+_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="llm")
 
 
 class LLMError(RuntimeError):
@@ -166,38 +171,76 @@ class CloudLLM:
         messages = _messages(prompt, system, images)
         estimate = (len(prompt) + len(system)) // 3 + IMAGE_TOKENS * len(images) + 1_000
         deadline = time.time() + self._settings.llm_max_wait_s
+        hedge_after = self._settings.llm_hedge_after_s
         errors: list[str] = []
         failed: set[str] = set()
+        in_flight: dict[Future, str] = {}
+        last_start = 0.0
 
         while True:
+            # Start a call when none is running, or hedge a slow one with the next model.
+            hedge_due = hedge_after > 0 and time.time() - last_start >= hedge_after
+            next_start = math.inf
             soonest = math.inf
-            for target in targets:
-                if target in failed:
+            if not in_flight or (hedge_due and len(in_flight) < MAX_IN_FLIGHT):
+                busy = failed | set(in_flight.values())
+                target, soonest = self._next_ready(targets, busy, estimate)
+                if target is not None:
+                    future = _POOL.submit(self._attempt, target, messages, schema)
+                    in_flight[future] = target
+                    last_start = time.time()
                     continue
-                ready_at = self._ready_at(target, estimate)
-                if ready_at > time.time():
-                    soonest = min(soonest, ready_at)
-                    continue
-                try:
-                    result = self._call(target, messages, schema is not None)
-                    if schema:
-                        schema.model_validate_json(_extract_json(result.text))
-                except openai.RateLimitError as exc:
-                    self._cooldown[target] = time.time() + _retry_after(exc)
-                    soonest = min(soonest, self._cooldown[target])
-                    errors.append(f"{target}: rate limited")
-                except (openai.OpenAIError, ValidationError, ValueError) as exc:
-                    failed.add(target)
-                    errors.append(f"{target}: {_describe(exc)}")
-                    log.warning("LLM call failed, trying the next model: %s", errors[-1])
-                else:
-                    self._store.put_cached(key, target, result.text)
-                    return result
+                next_start = soonest  # no model is free to hedge with until then
+            elif hedge_after > 0 and len(in_flight) < MAX_IN_FLIGHT:
+                next_start = last_start + hedge_after
+
+            if in_flight:
+                timeout = None if next_start == math.inf else max(0.05, next_start - time.time())
+                done, _ = wait(in_flight, timeout=timeout, return_when=FIRST_COMPLETED)
+                for future in done:
+                    target = in_flight.pop(future)
+                    try:
+                        result = future.result()
+                    except openai.RateLimitError as exc:
+                        self._cooldown[target] = time.time() + _retry_after(exc)
+                        errors.append(f"{target}: rate limited")
+                    except (openai.OpenAIError, ValidationError, ValueError) as exc:
+                        failed.add(target)
+                        errors.append(f"{target}: {_describe(exc)}")
+                        log.warning("LLM call failed, trying the next model: %s", errors[-1])
+                    else:
+                        # A slower call still running is left to finish; it is logged.
+                        self._store.put_cached(key, target, result.text)
+                        return result
+                continue
 
             if soonest > deadline:
                 detail = "; ".join(errors) or "all quotas are used up for now"
                 raise LLMError(f"No model could answer. {detail}")
             self._sleep(max(0.5, soonest - time.time()))
+
+    def _next_ready(
+        self, targets: list[str], busy: set[str], estimate: int
+    ) -> tuple[str | None, float]:
+        """The first model that may be called now, else (None, when the soonest one may)."""
+        soonest = math.inf
+        for target in targets:
+            if target in busy:
+                continue
+            ready_at = self._ready_at(target, estimate)
+            if ready_at <= time.time():
+                return target, time.time()
+            soonest = min(soonest, ready_at)
+        return None, soonest
+
+    def _attempt(
+        self, target: str, messages: list[dict], schema: type[BaseModel] | None
+    ) -> LLMResult:
+        """One call, its reply checked against the schema; runs in a worker thread."""
+        result = self._call(target, messages, schema is not None)
+        if schema:
+            schema.model_validate_json(_extract_json(result.text))
+        return result
 
     def _targets(self, vision: bool) -> list[str]:
         names = self._settings.llm_vision_models if vision else self._settings.llm_text_models
