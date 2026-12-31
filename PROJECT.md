@@ -131,7 +131,7 @@ Question -> small talk? -> rewrite follow-up -> plan -> search per step (text | 
 | HTTP | httpx | Web page fetching, Tavily and the UI client |
 | LLM access | openai SDK (OpenAI-compatible endpoints) | One client for Google, Groq and OpenRouter |
 | Lint and format | ruff | One fast tool for both |
-| Tests | pytest | 209 tests, with no API keys or network |
+| Tests | pytest | 237 tests, with no API keys or network |
 | Packaging | Docker + docker compose, GitHub Actions | Three containers; CI runs lint, tests and a Docker build |
 
 ### Models
@@ -396,7 +396,7 @@ Everything under `data/` is created at run time and is not committed:
 
 ## 10. API and user interface
 
-### API (`app/api/main.py`)
+### API (`app/api/`)
 
 One process runs the API and the ingestion worker. Interactive docs are at
 http://127.0.0.1:8000/docs.
@@ -433,11 +433,29 @@ API gives that user.
 
 About 9,000 lines of application code and 2,800 lines of tests.
 
+### Structure and design patterns
+
+Each module has one job, and each layer talks only to the one below it:
+UI → API → agent → retrieval and LLM → storage.
+
+| Pattern | Where | Why |
+|---|---|---|
+| **State machine** | `agent/graph.py` (LangGraph) | Each step is a node; routing between them is plain, testable code |
+| **Strategy** | `agent/tools.py`: `TextSearch`, `TableCalculation`, `ImageSearch` | A plan step names its tool; a new content type is a new class, not a new `if` |
+| **Chain of responsibility** | `agent/fallback.py` | Documents, then general knowledge, then the web; each link may answer or pass it on |
+| **Registry / factory** | `ingestion/parsers.py` | File extension → parser; a new format is one function and one line |
+| **Proxy** | `agent/cache.py`: `WebSearchCache` | Same interface as the web client, with results reused for an hour |
+| **Facade** | `agent/cache.py`: `AnswerCache` | One small interface (key, lookup, save, forget) over the store and its safety rules |
+| **Dependency injection** | `api/dependencies.py`, `Agent(...)` constructor | Tests swap in a fake LLM, in-memory Qdrant and fake encoders without patching |
+| **Protocol (interface)** | `llm/provider.py`: `LLMProvider`; `storage/blobs.py`: `BlobStore` | Cloud models or a fake; a local folder or S3 |
+| **Presenter** | `api/presenters.py` | Database rows become response bodies in one place |
+
 ### `app/ingestion/` — files to searchable content
 | Module | Job |
 |---|---|
 | `blocks.py` | Format-independent parser output, in reading order |
 | `pdf.py` | PDF parsing with PyMuPDF: headings, paragraphs, tables, raster and vector figures |
+| `parsers.py` | Picks the parser for a file by its extension (registry) |
 | `office.py` | Word and Excel parsing |
 | `slides.py` | PowerPoint parsing with python-pptx, including chart data and notes |
 | `web.py` | HTML parsing: main content as headings, paragraphs, tables and images |
@@ -461,12 +479,21 @@ About 9,000 lines of application code and 2,800 lines of tests.
 ### `app/agent/` — reasoning
 | Module | Job |
 |---|---|
-| `graph.py` | The LangGraph agent and its routing |
+| `graph.py` | The LangGraph state machine: wires the steps below and routes between them |
+| `run.py` | One question's state: user, evidence, trace, and the LLM budget every call goes through |
+| `planner.py` | Rewrites follow-ups, plans up to 4 search steps, corrects the planner's mistakes |
+| `tools.py` | Research tools, one per content type: text search, table SQL, image search |
+| `researcher.py` | Runs each plan step with its tool, the safety-net search and the corrective round |
+| `answering.py` | Picks the evidence for the answer and asks for cited claims |
+| `verifier.py` | Code checks, then the LLM judge; decides answered, partial or abstained |
+| `fallback.py` | Beyond the documents: general knowledge, then web search |
+| `small_talk.py` | Greetings, thanks and goodbyes, answered with no LLM call |
+| `result.py` | The result returned to the API: answer, claims, evidence, trace |
 | `schemas.py` | Structured outputs the LLM must return (plan, answer, verdict, general answer) |
 | `prompts.py` | Prompt text; document content always wrapped as data |
 | `evidence.py` | Evidence items, each pointing back to its exact source |
 | `checks.py` | Deterministic claim checks: ids, numbers, years, units, arithmetic |
-| `cache.py` | Answer and web search caches, question normalising |
+| `cache.py` | The cache store, question normalising, and the answer and web search caches |
 | `trace.py` | One record per step, with latency, LLM calls, tokens and cost |
 | `baseline.py` | Plain RAG for comparison |
 | `service.py` | Builds the agent and baseline from the settings |
@@ -481,7 +508,12 @@ About 9,000 lines of application code and 2,800 lines of tests.
 ### `app/api/`, `app/db/`, `app/storage/`, others
 | Module | Job |
 |---|---|
-| `api/main.py` | HTTP endpoints |
+| `api/main.py` | Assembles the app: routers, error handler, worker thread |
+| `api/routes/` | Endpoints by area: `accounts`, `documents`, `questions`, `conversations` |
+| `api/dependencies.py` | Per-request dependencies: services, database session, logged-in user, rate limits |
+| `api/services.py` | The shared services and their production wiring |
+| `api/presenters.py` | Database rows to response bodies |
+| `api/conversations.py`, `api/uploads.py` | Conversation ownership and history; upload permissions and storing |
 | `api/auth.py` | scrypt passwords and hashed bearer tokens |
 | `api/ratelimit.py` | Sliding-window rate limits per user and action |
 | `api/schemas.py` | Request and response bodies |
@@ -493,7 +525,9 @@ About 9,000 lines of application code and 2,800 lines of tests.
 ### `ui/`, `scripts/`, entry points
 | File | Job |
 |---|---|
-| `ui/app.py`, `ui/views.py`, `ui/client.py` | Streamlit app, its pages, and the API client |
+| `ui/app.py` | Streamlit entry point and navigation |
+| `ui/views/` | One module per page: `login`, `assistant`, `knowledge`, `trace`, `evaluation` |
+| `ui/components.py`, `ui/session.py`, `ui/client.py` | Shared answer view; API client in the session with error handling; the HTTP client |
 | `run.py` | One entry point: start, status, ask, test, eval, stop |
 | `run.bat` / `kill.bat`, `run.sh` / `kill.sh` | Start and stop everything in the background |
 | `scripts/ingest_corpus.py` | Download and index the demo corpus |
@@ -585,7 +619,7 @@ stops when free quotas run out, and resumes where it stopped.
 
 ## 14. Tests and CI
 
-- **209 tests** (`uv run pytest`). They use a scripted fake LLM, fake encoders and an
+- **237 tests** (`uv run pytest`). They use a scripted fake LLM, fake encoders and an
   in-memory Qdrant, so they need no API keys and no network.
 - They cover the parsers, chunking and figure context, permissions and leaks, every agent
   path (comparison, calculation, multi-hop, abstain, injection, routing), the claim checks,

@@ -232,10 +232,11 @@ as it finishes and continues where it stopped.
 app/ingestion   parsers (PyMuPDF, python-docx, openpyxl, python-pptx, lxml for HTML), safe web fetch,
                 chunking, tables, captions
 app/retrieval   encoders, Qdrant index, hybrid search, permission scope, table SQL
-app/agent       LangGraph agent, evidence, claim checks, prompts, trace, plain-RAG baseline
+app/agent       LangGraph agent: planner, research tools, answering, verifier, fallback,
+                caches, trace, plain-RAG baseline
 app/llm         cloud provider with fallback, quota tracking and reply cache
-app/api         FastAPI app, auth, rate limits
-ui/             Streamlit pages
+app/api         FastAPI app: routers by area, dependencies, presenters, auth, rate limits
+ui/             Streamlit app: one module per page, shared components, API client
 scripts/        corpus ingest, users, benchmarks
 eval/           questions and results
 ```

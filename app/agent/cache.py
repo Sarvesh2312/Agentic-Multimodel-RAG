@@ -23,10 +23,17 @@ import sqlite3
 import threading
 import time
 import unicodedata
+from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.agent import prompts
+from app.retrieval.scope import Scope
+from app.retrieval.web_search import WebResult
+
+if TYPE_CHECKING:
+    from app.agent.result import AgentResult
+    from app.agent.run import Run
 
 # Bump when a code change alters answers, so answers saved by older code are not reused.
 CACHE_VERSION = 1
@@ -136,3 +143,73 @@ class ResultCache:
 
     def close(self) -> None:
         self._db.close()
+
+
+# Facades used by the agent -----------------------------------------------------------------
+
+ANSWER = "answer"
+WEB = "web"
+
+
+class AnswerCache:
+    """Saved verified answers, shared only between users who read the same documents."""
+
+    def __init__(self, store: ResultCache, *, options: tuple = ()):
+        self.store = store
+        self.options = options  # agent settings that change answers, part of every key
+        self.prompts = prompts_fingerprint()
+
+    def key(self, run: "Run") -> str:
+        """Same key only for the same question, asked with the same options, by users who can
+        read exactly the same document versions (current and old), under the same prompts."""
+        every = Scope.for_user(run.session, run.user, history=True)
+        current = Scope.for_user(run.session, run.user)
+        return digest(
+            CACHE_VERSION,
+            self.prompts,
+            normalize_question(run.question),
+            sorted(every.version_ids),
+            sorted(current.version_ids),
+            sorted(every.access) if every.access is not None else None,
+            run.outside,
+            *self.options,
+        )
+
+    def lookup(self, key: str) -> tuple[dict, float] | None:
+        """(saved result, when it was saved), or None."""
+        return self.store.get(ANSWER, key)
+
+    def save(self, run: "Run", result: "AgentResult") -> bool:
+        """Keep good answers only: refusals may be a model's mistake and deserve a fresh try,
+        and an answer made while a model call failed may be weaker than usual."""
+        ttl = ANSWER_TTL_S.get(result.source)
+        failed = any(s.error for s in run.trace.steps) or any(c.error for c in run.trace.llm_calls)
+        if not run.cache_key or ttl is None or failed:
+            return False
+        if result.status not in ("answered", "partial"):
+            return False
+        result.cache_key = run.cache_key
+        data = json.loads(json.dumps(result.to_dict(), default=str))
+        self.store.put(ANSWER, run.cache_key, data, ttl)
+        return True
+
+    def forget(self, key: str) -> bool:
+        return bool(key) and self.store.delete(ANSWER, key)
+
+
+class WebSearchCache:
+    """A web search client whose results are reused for an hour (Proxy pattern)."""
+
+    def __init__(self, client, store: ResultCache | None):
+        self.client = client  # e.g. TavilySearch
+        self.store = store  # None: every search goes to the web
+
+    def search(self, query: str, detail: dict) -> list["WebResult"]:
+        key = normalize_question(query)
+        if self.store is not None and (hit := self.store.get(WEB, key)):
+            detail["cached"] = True
+            return [WebResult(**r) for r in hit[0]]
+        results = self.client.search(query)
+        if self.store is not None and results:
+            self.store.put(WEB, key, [asdict(r) for r in results], WEB_TTL_S)
+        return results

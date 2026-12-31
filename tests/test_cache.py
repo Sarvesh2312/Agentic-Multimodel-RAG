@@ -224,7 +224,7 @@ def test_web_answers_are_saved_for_an_hour_and_searches_reused(kb, cache):
 
 def test_rating_an_answer_down_removes_it_from_the_cache(kb, cache):
     api = Api(kb)
-    api.services.agent.cache = cache
+    api.services.agent.use_cache(cache)
     headers = api.login("fiona")
     body = {"question": "What was total revenue in fiscal year 2025?"}
     first = api.client.post("/query", json=body, headers=headers).json()

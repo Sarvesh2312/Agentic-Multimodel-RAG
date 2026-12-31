@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from app.db.database import Database
 from app.db.models import User
-from app.ingestion.service import _department_id, add_file
+from app.ingestion.service import add_file, department_id_for
 from app.llm.provider import FakeLLM
 from app.retrieval.encoders import FakeEncoders
 from app.retrieval.scope import Scope
@@ -73,7 +73,9 @@ class KB:
             ]:
                 session.add(
                     User(
-                        name=name, department_id=_department_id(session, department), is_admin=admin
+                        name=name,
+                        department_id=department_id_for(session, department),
+                        is_admin=admin,
                     )
                 )
             session.commit()

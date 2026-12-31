@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Chunk, DocumentVersion, ImageRecord, Job, TableCell, TableRecord
 from app.ingestion.chunking import assemble
-from app.ingestion.office import parse_file
+from app.ingestion.parsers import parse_file
 from app.llm.provider import Image, LLMError, LLMProvider
 from app.storage.blobs import BlobStore
 

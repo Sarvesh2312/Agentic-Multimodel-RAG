@@ -127,13 +127,15 @@ def fetch_missing() -> None:
 
 
 def _seed_users(session) -> None:
-    from app.ingestion.service import _department_id
+    from app.ingestion.service import department_id_for
 
     for name, department, is_admin in USERS:
         if session.scalar(select(User).where(User.name == name)) is None:
             session.add(
                 User(
-                    name=name, department_id=_department_id(session, department), is_admin=is_admin
+                    name=name,
+                    department_id=department_id_for(session, department),
+                    is_admin=is_admin,
                 )
             )
     session.commit()

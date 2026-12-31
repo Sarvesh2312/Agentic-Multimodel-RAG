@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Department, Document, DocumentVersion, Job, WebSource
-from app.ingestion.office import PARSERS
+from app.ingestion.parsers import PARSERS
 from app.ingestion.web import content_digest
 from app.storage.blobs import BlobStore
 
@@ -44,7 +44,7 @@ def add_file(
 
     document = session.scalar(select(Document).where(Document.name == name))
     if document is None:
-        document = Document(name=name, department_id=_department_id(session, department))
+        document = Document(name=name, department_id=department_id_for(session, department))
         session.add(document)
         session.flush()
     else:
@@ -73,7 +73,7 @@ def add_file(
     return AddResult(version, True)
 
 
-def _department_id(session: Session, name: str | None) -> int | None:
+def department_id_for(session: Session, name: str | None) -> int | None:
     if not name:
         return None
     department = session.scalar(select(Department).where(Department.name == name))

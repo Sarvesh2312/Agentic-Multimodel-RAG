@@ -10,7 +10,7 @@ from sqlalchemy import select
 from app.db.models import Chunk, ImageRecord, WebSource
 from app.ingestion.blocks import BadDocument, Heading, ImageBlock, Paragraph, TableBlock
 from app.ingestion.fetch import Fetcher, FetchError, filename_for
-from app.ingestion.office import parse_file
+from app.ingestion.parsers import parse_file
 from app.ingestion.web import content_digest, decode, page_info, parse_html
 from tests.test_api import Api
 

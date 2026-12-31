@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from app.db.models import Chunk, DocumentVersion, ImageRecord, TableCell
 from app.ingestion.blocks import BadDocument, Heading, ImageBlock, Paragraph, TableBlock
-from app.ingestion.office import parse_file
+from app.ingestion.parsers import parse_file
 from app.ingestion.service import add_file
 from app.ingestion.slides import parse_pptx
 from tests.conftest import png

@@ -23,7 +23,7 @@ from app.agent.graph import Agent
 from app.config import get_settings
 from app.db.database import Database
 from app.db.models import User
-from app.ingestion.service import _department_id, add_file
+from app.ingestion.service import add_file, department_id_for
 from app.llm.provider import CloudLLM
 from app.llm.store import LLMStore
 from app.retrieval.encoders import FakeEncoders
@@ -167,7 +167,7 @@ def build(tmp: Path) -> tuple[Agent, int]:
                 document_name=name,
                 department=department,
             )
-        session.add(User(name="guest", department_id=_department_id(session, None)))
+        session.add(User(name="guest", department_id=department_id_for(session, None)))
         session.commit()
         user_id = session.query(User.id).filter(User.name == "guest").scalar()
     worker.run_until_idle(kinds=("parse", "index"))

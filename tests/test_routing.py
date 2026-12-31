@@ -5,16 +5,11 @@ import json
 import httpx
 import pytest
 
-from app.agent.graph import (
-    GREETING_REPLY,
-    MODELS_DOWN_TEXT,
-    NOWHERE_TEXT,
-    Agent,
-    Limits,
-    small_talk_reply,
-    strip_markers,
-)
+from app.agent.fallback import MODELS_DOWN_TEXT, NOWHERE_TEXT
+from app.agent.graph import Agent, Limits
 from app.agent.schemas import Answer, Claim, GeneralAnswer, Plan
+from app.agent.small_talk import GREETING_REPLY, small_talk_reply
+from app.agent.verifier import strip_markers
 from app.llm.provider import LLMError
 from app.retrieval.table_sql import TableSQL
 from app.retrieval.web_search import TavilySearch, WebResult, WebSearchError

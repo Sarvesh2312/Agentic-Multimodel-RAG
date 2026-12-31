@@ -2,7 +2,8 @@ import pymupdf
 
 from app.ingestion.blocks import Heading, ImageBlock, Paragraph, TableBlock
 from app.ingestion.chunking import assemble
-from app.ingestion.office import parse_docx, parse_file, parse_xlsx
+from app.ingestion.office import parse_docx, parse_xlsx
+from app.ingestion.parsers import parse_file
 from app.ingestion.pdf import parse_pdf
 
 

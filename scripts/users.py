@@ -19,7 +19,7 @@ from app.api import auth
 from app.config import get_settings
 from app.db.database import Database
 from app.db.models import Credential, Department, User
-from app.ingestion.service import _department_id
+from app.ingestion.service import department_id_for
 
 
 def main() -> None:
@@ -56,7 +56,7 @@ def main() -> None:
             session.add(
                 User(
                     name=args.name,
-                    department_id=_department_id(session, args.department),
+                    department_id=department_id_for(session, args.department),
                     is_admin=args.admin,
                 )
             )
