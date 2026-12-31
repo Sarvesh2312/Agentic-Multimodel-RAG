@@ -54,8 +54,8 @@ system says so instead of guessing.
 | **Caching** | A repeated question gets its saved, verified answer back with no LLM call and no search; web results are reused for an hour |
 | **Transparency** | Each answer comes with a step-by-step trace: plan, searches, LLM calls, tokens, latency and which checks passed |
 
-It runs on a **6 GB Windows laptop with no GPU**. Local ONNX models do the search, and
-free-tier cloud LLMs do the reasoning.
+It runs on a **6 GB Windows laptop; a GPU is optional**. Local ONNX models do the search
+(indexing uses the GPU when there is one), and free-tier cloud LLMs do the reasoning.
 
 ---
 
@@ -131,7 +131,7 @@ Question -> small talk? -> rewrite follow-up -> plan -> search per step (text | 
 | HTTP | httpx | Web page fetching, Tavily and the UI client |
 | LLM access | openai SDK (OpenAI-compatible endpoints) | One client for Google, Groq and OpenRouter |
 | Lint and format | ruff | One fast tool for both |
-| Tests | pytest | 242 tests, with no API keys or network |
+| Tests | pytest | 247 tests, with no API keys or network |
 | Packaging | Docker + docker compose, GitHub Actions | Three containers; CI runs lint, tests and a Docker build |
 
 ### Models
@@ -288,6 +288,19 @@ verify 23%) and retrieval 7%. The median call is fast (Gemini 1.7 s, Groq 1.1 s)
 are very slow: Gemini's 95th percentile is 12 s and its 99th is 42 s, and failed calls hung
 for up to 90 s. The slow minority, not the typical call, sets the average.
 
+**Measured speed-up** on the 40 held-out questions, every call sent to a model (the reply
+cache bypassed with `--no-reply-cache`), before and after these changes:
+
+| Pipeline | Median | 90th percentile | Slowest | Mean |
+|---|---|---|---|---|
+| Agent, before | 11.4 s | 93.9 s | 237.6 s | 36.9 s |
+| **Agent, after** | **8.2 s** | **21.8 s** | **39.0 s** | **10.8 s** |
+| Plain RAG, before | 3.8 s | 54.7 s | 60.8 s | 13.5 s |
+| **Plain RAG, after** | **2.3 s** | **16.7 s** | **30.3 s** | **5.8 s** |
+
+The mean fell by more than 3 times and the slowest answer by 6 times: the long tail was the
+problem, and hedging removes most of it.
+
 | Lever | Done here | Effect |
 |---|---|---|
 | **Hedged requests** | A call with no reply after 8 s (about the 90th percentile) is also sent to the next model; the first good reply wins | Removes the 12–90 s tail; about 1 call in 10 costs a second call |
@@ -296,6 +309,7 @@ for up to 90 s. The slow minority, not the typical call, sets the average.
 | **Parallel work** | Dense and BM25 run in one Qdrant query; the safety-net search runs while the planner LLM works | Retrieval off the critical path |
 | **Warm models** | The search models load when the API starts | The first question no longer waits about 10 s for the text model to load |
 | **Query vector cache** | A query searched by several tools or retries is encoded once | A few tens of ms per question |
+| **GPU for indexing** | Document chunks and images are embedded on the GPU (DirectML on Windows, CUDA on Linux) when there is one | On a GTX 1650: 16 chunks 3.0 s → 1.0 s, 8 images 2.8 s → 0.7 s. Queries stay on the CPU (40 ms), where they are faster than on the GPU (109 ms) |
 | **Pooled connections** | One HTTP client per provider, one Qdrant client | No connection set-up per call |
 | **Static prompt prefix** | System prompt and schema first, the question and evidence last | Lets providers that cache prompt prefixes reuse them |
 
@@ -307,7 +321,9 @@ Not done, and why:
   enough quota; changing models would need a new benchmark run to prove accuracy holds.
 - **Fewer, shorter evidence items:** shorter prompts would be faster, but every cut must be
   checked on the benchmark first, as recall drives accuracy.
-- **GPU reranker, vLLM, speculative decoding:** no GPU and no self-hosted models here.
+- **GPU for queries:** measured slower than the CPU for one short query, because the GPU
+  prepares itself for each new input length.
+- **vLLM, speculative decoding:** the LLMs are cloud free tiers, not self-hosted.
 
 ---
 
@@ -621,11 +637,13 @@ unanswerable questions, version history, comparisons, calculations and permissio
 
 | Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | Leaks | LLM calls | p50 latency |
 |---|---|---|---|---|---|---|---|
-| **Agent** | **37/40 (92.5%)** | 100% | 98.0% | 7/7 | 0 | 3.0 | 10.9 s |
-| Plain RAG | 34/40 (85.0%) | 100% | 100% | 7/7 | 0 | 1.0 | 4.0 s |
+| **Agent** | **34/40 (85.0%)** | 100% | 94.4% | 7/7 | 0 | 3.2 | 8.5 s |
+| Plain RAG | 32/40 (80.0%) | 100% | 92.7% | 5/7 | 0 | 1.0 | 2.4 s |
 
-The agent wins on version history, figures and comparisons. It costs about 3 LLM calls per
-question and about 2.5 times the latency.
+Run on 1 January 2027 with every call sent to a model. The agent wins on version history,
+refusing unanswerable questions and figures; plain RAG on text lookups and calculations.
+Free-tier models vary from run to run: an earlier run scored the agent 37/40. The agent
+costs about 3 LLM calls per question and about 3.5 times the median latency.
 
 ### Retrieval (121 questions with labelled sources)
 
@@ -647,7 +665,7 @@ stops when free quotas run out, and resumes where it stopped.
 
 ## 14. Tests and CI
 
-- **242 tests** (`uv run pytest`). They use a scripted fake LLM, fake encoders and an
+- **247 tests** (`uv run pytest`). They use a scripted fake LLM, fake encoders and an
   in-memory Qdrant, so they need no API keys and no network.
 - They cover the parsers, chunking and figure context, permissions and leaks, every agent
   path (comparison, calculation, multi-hop, abstain, injection, routing), the claim checks,
@@ -688,6 +706,7 @@ Benchmarks:
 ```
 uv run python -m scripts.eval_retrieval                # eval/results/retrieval.md
 uv run python -m scripts.eval_agent --split heldout    # eval/results/e2e.md
+uv run python -m scripts.eval_agent --split heldout --fresh --no-reply-cache   # real latency
 uv run python -m scripts.eval_injection                # eval/results/injection.md
 ```
 
@@ -703,6 +722,7 @@ Settings come from `.env` or environment variables (`app/config.py`):
 | `TAVILY_API_KEY` | empty | Web search key; empty turns web search off |
 | `ANSWER_CACHE` | `true` | Reuse verified answers to repeated questions, and web results for an hour |
 | `LLM_HEDGE_AFTER_S` | `8` | Seconds before a slow LLM call is also sent to the next model; 0 turns hedging off |
+| `MODEL_DEVICE` | `auto` | Where indexing runs: `auto` (a GPU if there is one), `gpu` or `cpu`; queries always use the CPU |
 | `ALLOW_GENERAL_KNOWLEDGE` | `true` | Answer settled facts from the model's own knowledge when the documents cannot |
 | `LLM_TEXT_MODELS` | Gemini 3.1 Flash-Lite, GPT-OSS-120B, … | Text models in fallback order, as `provider:model` |
 | `LLM_VISION_MODELS` | Gemini 3.1 Flash-Lite, … | Models for figure descriptions |

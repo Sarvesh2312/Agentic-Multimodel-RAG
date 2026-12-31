@@ -64,6 +64,10 @@ class Settings(BaseSettings):
     model_dir: Path = Path("data/models")
     # ONNX threads per model; low because this laptop has little RAM and 4 cores.
     model_threads: int = 2
+    # Where indexing runs (document chunks and images): "auto" uses a GPU when ONNX Runtime
+    # has one (DirectML on Windows, CUDA on Linux), "gpu" warns if there is none, "cpu"
+    # never uses one. Single queries always run on the CPU, which is faster for them.
+    model_device: str = "auto"
 
 
 @lru_cache

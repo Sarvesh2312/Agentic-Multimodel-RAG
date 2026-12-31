@@ -17,7 +17,7 @@ An enterprise knowledge assistant. You upload documents, ask a question by typin
 - **Voice input** through Whisper.
 - **Caching:** a repeated question is answered with 0 LLM calls.
 - **Full trace** for every answer: plan, searches, LLM calls, tokens and time.
-- **Small footprint:** runs on a **6 GB laptop with no GPU**.
+- **Small footprint:** runs on a **6 GB laptop**; a GPU is optional and speeds up indexing.
 
 ## How it works
 ```
@@ -45,7 +45,7 @@ Question → greeting? → rewrite follow-up → cache hit? → PLAN → RESEARC
 | UI | Streamlit |
 | Storage | Qdrant (vectors), SQLite with SQLAlchemy (metadata, tables, users) |
 | Local models | fastembed (ONNX on CPU, no PyTorch) |
-| DevOps | Docker Compose, GitHub Actions CI, ruff, pytest (242 tests) |
+| DevOps | Docker Compose, GitHub Actions CI, ruff, pytest (247 tests) |
 
 ## Models used
 | Job | Model |
@@ -64,11 +64,12 @@ All cloud models are **free tier**. A fallback chain tracks each provider's quot
 ## Results (measured)
 | | Agent | Plain RAG |
 |---|---|---|
-| Correct (40 held-out questions) | **92.5%** | 85.0% |
+| Correct (40 held-out questions) | **85.0%** (37/40 in an earlier run) | 80.0% |
 | Citation accuracy | 100% | 100% |
 | Permission leaks | 0 | 0 |
 | LLM calls per question | about 3 | 1 |
 
+- **Speed:** the agent's median answer takes 8.2 s, and hedging cut the average from 36.9 s to 10.8 s.
 - **Retrieval:** hybrid search reaches **87% recall@10** on 121 labelled questions.
 - **Security:** **6 of 6** prompt-injection attacks had no effect on the answer.
 

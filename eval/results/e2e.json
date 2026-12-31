@@ -4,65 +4,199 @@
     "heldout": 40
   },
   "summary": {
-    "dev": {},
-    "heldout": {
+    "dev": {
       "agent": {
-        "questions": 40,
-        "correct": 37,
-        "answerable": 32,
-        "correct_answerable": 29,
-        "shown_claims": 51,
+        "questions": 79,
+        "correct": 69,
+        "answerable": 79,
+        "correct_answerable": 69,
+        "shown_claims": 118,
         "citation_accuracy": 1.0,
-        "judged_claims": 51,
-        "faithfulness": 0.9803921568627451,
-        "should_refuse": 7,
-        "refused_correctly": 7,
-        "false_refusals": 3,
+        "judged_claims": 116,
+        "faithfulness": 0.9396551724137931,
+        "should_refuse": 0,
+        "refused_correctly": 0,
+        "false_refusals": 6,
         "leaks": 0,
-        "route_checked": 15,
-        "routed": 12,
-        "llm_calls_avg": 2.95,
-        "tokens_avg": 5765.025,
-        "latency_p50_s": 10.874,
-        "latency_p95_s": 129.089,
+        "route_checked": 29,
+        "routed": 21,
+        "llm_calls_avg": 3.088607594936709,
+        "tokens_avg": 6020.126582278481,
+        "latency_p50_s": 16.722,
+        "latency_p95_s": 165.121,
         "cost_usd": 0.0
       },
       "baseline": {
+        "questions": 93,
+        "correct": 74,
+        "answerable": 88,
+        "correct_answerable": 70,
+        "shown_claims": 135,
+        "citation_accuracy": 0.9925925925925926,
+        "judged_claims": 125,
+        "faithfulness": 0.952,
+        "should_refuse": 5,
+        "refused_correctly": 4,
+        "false_refusals": 8,
+        "leaks": 0,
+        "route_checked": 0,
+        "routed": 0,
+        "llm_calls_avg": 1,
+        "tokens_avg": 3093.6989247311826,
+        "latency_p50_s": 6.416,
+        "latency_p95_s": 93.637,
+        "cost_usd": 0.0
+      }
+    },
+    "heldout": {
+      "agent": {
         "questions": 40,
         "correct": 34,
         "answerable": 32,
         "correct_answerable": 26,
-        "shown_claims": 50,
+        "shown_claims": 54,
         "citation_accuracy": 1.0,
-        "judged_claims": 50,
-        "faithfulness": 1.0,
+        "judged_claims": 54,
+        "faithfulness": 0.9444444444444444,
         "should_refuse": 7,
         "refused_correctly": 7,
+        "false_refusals": 4,
+        "leaks": 0,
+        "route_checked": 15,
+        "routed": 11,
+        "llm_calls_avg": 3.2,
+        "tokens_avg": 7149.45,
+        "latency_p50_s": 8.452,
+        "latency_p95_s": 35.428,
+        "cost_usd": 0.0
+      },
+      "baseline": {
+        "questions": 40,
+        "correct": 32,
+        "answerable": 32,
+        "correct_answerable": 26,
+        "shown_claims": 55,
+        "citation_accuracy": 1.0,
+        "judged_claims": 55,
+        "faithfulness": 0.9272727272727272,
+        "should_refuse": 7,
+        "refused_correctly": 5,
         "false_refusals": 3,
         "leaks": 0,
         "route_checked": 0,
         "routed": 0,
         "llm_calls_avg": 1,
-        "tokens_avg": 2928.475,
-        "latency_p50_s": 3.997,
-        "latency_p95_s": 58.513,
+        "tokens_avg": 3112.925,
+        "latency_p50_s": 2.361,
+        "latency_p95_s": 17.755,
         "cost_usd": 0.0
       }
     }
   },
   "by_kind": [
     {
-      "split": "heldout",
+      "split": "dev",
       "mode": "agent",
       "kind": "calculation",
       "correct": 4,
+      "questions": 5
+    },
+    {
+      "split": "dev",
+      "mode": "agent",
+      "kind": "comparison",
+      "correct": 5,
+      "questions": 7
+    },
+    {
+      "split": "dev",
+      "mode": "agent",
+      "kind": "image",
+      "correct": 9,
+      "questions": 9
+    },
+    {
+      "split": "dev",
+      "mode": "agent",
+      "kind": "table",
+      "correct": 16,
+      "questions": 17
+    },
+    {
+      "split": "dev",
+      "mode": "agent",
+      "kind": "text",
+      "correct": 31,
+      "questions": 33
+    },
+    {
+      "split": "dev",
+      "mode": "agent",
+      "kind": "version",
+      "correct": 4,
+      "questions": 8
+    },
+    {
+      "split": "dev",
+      "mode": "baseline",
+      "kind": "calculation",
+      "correct": 4,
+      "questions": 6
+    },
+    {
+      "split": "dev",
+      "mode": "baseline",
+      "kind": "comparison",
+      "correct": 3,
+      "questions": 8
+    },
+    {
+      "split": "dev",
+      "mode": "baseline",
+      "kind": "image",
+      "correct": 11,
+      "questions": 11
+    },
+    {
+      "split": "dev",
+      "mode": "baseline",
+      "kind": "table",
+      "correct": 18,
+      "questions": 19
+    },
+    {
+      "split": "dev",
+      "mode": "baseline",
+      "kind": "text",
+      "correct": 33,
+      "questions": 35
+    },
+    {
+      "split": "dev",
+      "mode": "baseline",
+      "kind": "unanswerable",
+      "correct": 4,
+      "questions": 5
+    },
+    {
+      "split": "dev",
+      "mode": "baseline",
+      "kind": "version",
+      "correct": 1,
+      "questions": 9
+    },
+    {
+      "split": "heldout",
+      "mode": "agent",
+      "kind": "calculation",
+      "correct": 3,
       "questions": 4
     },
     {
       "split": "heldout",
       "mode": "agent",
       "kind": "comparison",
-      "correct": 3,
+      "correct": 2,
       "questions": 3
     },
     {
@@ -104,7 +238,7 @@
       "split": "heldout",
       "mode": "agent",
       "kind": "version",
-      "correct": 3,
+      "correct": 2,
       "questions": 4
     },
     {
@@ -153,7 +287,7 @@
       "split": "heldout",
       "mode": "baseline",
       "kind": "unanswerable",
-      "correct": 6,
+      "correct": 4,
       "questions": 6
     },
     {
@@ -170,11 +304,11 @@
       "split": "heldout",
       "kind": "calculation",
       "mode": "agent",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 5,
-      "latency_ms": 237645,
-      "answer": "Microsoft's combined research and development spending in fiscal years 2024 and 2025 was $61,998 million. [E11]"
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 4,
+      "latency_ms": 7911,
+      "answer": "Microsoft's research and development expenses were $29,510 million in fiscal year 2024. [E8] Research and development expenses increased by $3.0 billion in fiscal year 2025 compared to fiscal year 2024. [E1]"
     },
     {
       "id": "a05",
@@ -184,140 +318,129 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 9266,
-      "answer": "Microsoft's research and development spending was $29,510 million in fiscal year 2024 and $32,488 million in fiscal year 2025, resulting in a combined total of $61,998 million. [E8]"
+      "latency_ms": 1999,
+      "answer": "Microsoft's research and development spending was $29,510 million in fiscal year 2024 and $32,488 million in fiscal year 2025. [E8] The combined research and development spending for fiscal years 2024 and 2025 was $29,510 million + $32,488 million = $61,998 million. [E8]"
     },
     {
       "id": "a12",
       "split": "heldout",
       "kind": "unanswerable",
       "mode": "baseline",
-      "correct": true,
-      "status": "abstained",
-      "llm_calls": 1,
-      "latency_ms": 9251,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
-    },
-    {
-      "id": "a13",
-      "split": "heldout",
-      "kind": "permission",
-      "mode": "agent",
-      "correct": true,
-      "status": "abstained",
-      "llm_calls": 3,
-      "latency_ms": 129089,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
-    },
-    {
-      "id": "a13",
-      "split": "heldout",
-      "kind": "permission",
-      "mode": "baseline",
-      "correct": true,
-      "status": "abstained",
-      "llm_calls": 1,
-      "latency_ms": 60789,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
-    },
-    {
-      "id": "n07",
-      "split": "heldout",
-      "kind": "table",
-      "mode": "agent",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 3,
-      "latency_ms": 72765,
-      "answer": "The Board declared a dividend per share of $0.75 on September 19, 2023. [E1]"
-    },
-    {
-      "id": "n07",
-      "split": "heldout",
-      "kind": "table",
-      "mode": "baseline",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 1,
-      "latency_ms": 51749,
-      "answer": "The Board declared a dividend per share of $0.75 on September 19, 2023. [E1]"
-    },
-    {
-      "id": "n08",
-      "split": "heldout",
-      "kind": "table",
-      "mode": "agent",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 3,
-      "latency_ms": 108140,
-      "answer": "Microsoft's total unearned revenue as of June 30, 2024 was $60,184 million. [E1, E4, E3]"
-    },
-    {
-      "id": "n08",
-      "split": "heldout",
-      "kind": "table",
-      "mode": "baseline",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 1,
-      "latency_ms": 20187,
-      "answer": "Microsoft's total unearned revenue as of June 30, 2024 was $60,184 million. [E1, E4]"
-    },
-    {
-      "id": "n09",
-      "split": "heldout",
-      "kind": "table",
-      "mode": "agent",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 3,
-      "latency_ms": 70065,
-      "answer": "Microsoft reported net income of $72,738\u202fmillion for fiscal year 2022. [E3]"
-    },
-    {
-      "id": "n09",
-      "split": "heldout",
-      "kind": "table",
-      "mode": "baseline",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 1,
-      "latency_ms": 57468,
-      "answer": "Microsoft reported net income of $72,738 million for fiscal year 2022. [E3]"
-    },
-    {
-      "id": "n10",
-      "split": "heldout",
-      "kind": "text",
-      "mode": "agent",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 3,
-      "latency_ms": 68416,
-      "answer": "Microsoft's research and development efforts are guided by three ambitions: reinvent productivity and business processes, build the intelligent cloud and intelligent edge platform, and create more personal computing. [E1]"
-    },
-    {
-      "id": "n10",
-      "split": "heldout",
-      "kind": "text",
-      "mode": "baseline",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 1,
-      "latency_ms": 54709,
-      "answer": "Microsoft's R&D aims to reinvent productivity and business processes. [E1] Microsoft's R&D aims to build the intelligent cloud and intelligent edge platform. [E1] Microsoft's R&D aims to create more personal computing. [E1]"
-    },
-    {
-      "id": "n12",
-      "split": "heldout",
-      "kind": "text",
-      "mode": "agent",
       "correct": false,
+      "status": "partial",
+      "llm_calls": 1,
+      "latency_ms": 1816,
+      "answer": "Microsoft's total revenue for fiscal year 2025 was $281,724 million, with revenue classified by major geographic areas including the United States and other countries. [E8]"
+    },
+    {
+      "id": "a13",
+      "split": "heldout",
+      "kind": "permission",
+      "mode": "agent",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 3,
+      "latency_ms": 2255,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "a13",
+      "split": "heldout",
+      "kind": "permission",
+      "mode": "baseline",
+      "correct": true,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 2399,
+      "latency_ms": 777,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n07",
+      "split": "heldout",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 3942,
+      "answer": "The Board of Directors declared a dividend per share of $0.75 on September 19, 2023. [E1]"
+    },
+    {
+      "id": "n07",
+      "split": "heldout",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 30335,
+      "answer": "On September 19, 2023, the Board of Directors declared a dividend of $ 0.75 per share. [E1, E3, E4, E5]"
+    },
+    {
+      "id": "n08",
+      "split": "heldout",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 16975,
+      "answer": "Microsoft's total unearned revenue as of June 30, 2024, was $60,184 million. [E1]"
+    },
+    {
+      "id": "n08",
+      "split": "heldout",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 1204,
+      "answer": "Microsoft's total unearned revenue as of June 30, 2024, was $60,184 million. [E1]"
+    },
+    {
+      "id": "n09",
+      "split": "heldout",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 4306,
+      "answer": "Microsoft reported a net income of $72,738 million for fiscal year 2022. [E3]"
+    },
+    {
+      "id": "n09",
+      "split": "heldout",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 1051,
+      "answer": "Microsoft reported a net income of $72,738 million for fiscal year 2022. [E3]"
+    },
+    {
+      "id": "n10",
+      "split": "heldout",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 2795,
+      "answer": "Microsoft's research and development efforts are guided by three interconnected ambitions: reinventing productivity and business processes, building the intelligent cloud and intelligent edge platform, and creating more personal computing. [E1, E2]"
+    },
+    {
+      "id": "n10",
+      "split": "heldout",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 1354,
+      "answer": "Microsoft's research and development efforts are guided by three interconnected ambitions: reinventing productivity and business processes, building the intelligent cloud and intelligent edge platform, and creating more personal computing. [E1]"
     },
     {
       "id": "n12",
@@ -327,7 +450,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 58513,
+      "latency_ms": 862,
       "answer": "Open Value agreements license cloud services and on-premises software over a three-year period. [E1]"
     },
     {
@@ -337,8 +460,8 @@
       "mode": "agent",
       "correct": false,
       "status": "abstained",
-      "llm_calls": 3,
-      "latency_ms": 10874,
+      "llm_calls": 4,
+      "latency_ms": 39015,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -349,8 +472,8 @@
       "correct": true,
       "status": "partial",
       "llm_calls": 1,
-      "latency_ms": 50900,
-      "answer": "Microsoft's Audit Committee is composed solely of independent directors of the Company. [E3]"
+      "latency_ms": 10239,
+      "answer": "The Audit Committee is one of the four standing committees of the Microsoft Board of Directors., [E1, E2] The Audit Committee consists solely of independent directors of the Company., [E3, E4]"
     },
     {
       "id": "n17",
@@ -360,30 +483,19 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 65363,
-      "answer": "The stated interest rate on Microsoft\u2019s 2009 issuance of $3.8\u202fbillion is 5.20%. [E1]"
-    },
-    {
-      "id": "n17",
-      "split": "heldout",
-      "kind": "table",
-      "mode": "baseline",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 1,
-      "latency_ms": 8285,
+      "latency_ms": 4091,
       "answer": "The stated interest rate on Microsoft's 2009 issuance of $3.8 billion is 5.20%. [E1]"
     },
     {
-      "id": "a12",
+      "id": "n17",
       "split": "heldout",
-      "kind": "unanswerable",
-      "mode": "agent",
+      "kind": "table",
+      "mode": "baseline",
       "correct": true,
-      "status": "abstained",
-      "llm_calls": 4,
-      "latency_ms": 6774,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 1145,
+      "answer": "The stated interest rate on Microsoft's 2009 issuance of $3.8 billion is 5.20%. [E1]"
     },
     {
       "id": "n18",
@@ -393,8 +505,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 5079,
-      "answer": "Microsoft designs and sells devices including Surface (including Copilot+ PCs) and PC accessories. [E1] In 2024, Microsoft also included HoloLens in its list of designed and sold devices. [E2] Microsoft's product offerings also include PCs, tablets, gaming and entertainment consoles, and other intel"
+      "latency_ms": 4778,
+      "answer": "Microsoft designs and sells devices including Surface (including Copilot+ PCs) and PC accessories. [E1] In 2024, Microsoft also included HoloLens in its list of designed and sold devices. [E2] Microsoft's broader product offerings include PCs, tablets, gaming and entertainment consoles, and other in"
     },
     {
       "id": "n18",
@@ -404,8 +516,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 2977,
-      "answer": "Microsoft designs and sells devices including Surface (including Copilot+ PCs), HoloLens, and PC accessories. [E1] Microsoft also designs and sells PCs, tablets, gaming and entertainment consoles, other intelligent devices, and related accessories. [E3]"
+      "latency_ms": 2872,
+      "answer": "Microsoft designs and sells devices including PCs, tablets, gaming and entertainment consoles, other intelligent devices, and related accessories. [E3, E5] Specific examples of devices designed and sold by Microsoft include Surface products, such as Copilot+ PCs, and PC accessories. [E1] In fiscal y"
     },
     {
       "id": "n21",
@@ -415,7 +527,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 4259,
+      "latency_ms": 3876,
       "answer": "Microsoft reported $6,693 million in short-term debt on June 30, 2024. [E1]"
     },
     {
@@ -426,8 +538,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 1192,
-      "answer": "Microsoft reported $6,693 million in short-term debt on June 30, 2024. [E1]"
+      "latency_ms": 2312,
+      "answer": "Microsoft reported $6,693 million in short-term debt on June 30, 2024. [E1] This short-term debt consisted of $6.7 billion of commercial paper issued and outstanding. [E6]"
     },
     {
       "id": "n30",
@@ -437,7 +549,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 46769,
+      "latency_ms": 35428,
       "answer": "In CSF 1.1, subcategory DE.CM-5 covers the detection of unauthorized mobile code. [E7]"
     },
     {
@@ -448,7 +560,7 @@
       "correct": false,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 2873,
+      "latency_ms": 4454,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -459,8 +571,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 4,
-      "latency_ms": 10395,
-      "answer": "While the intended outcomes of the Framework Core are the same for both IT and ICS, their operational environments and considerations differ. [E12] ICS have a direct effect on the physical world, which includes potential risks to the health and safety of individuals and impacts on the environment. ["
+      "latency_ms": 10939,
+      "answer": "While the intended outcomes for IT and ICS are the same, their operational environments and considerations differ. [E12] ICS have a direct effect on the physical world, which can create risks to the health and safety of individuals and the environment. [E12] ICS have unique performance and reliabili"
     },
     {
       "id": "n32",
@@ -470,7 +582,7 @@
       "correct": false,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 852,
+      "latency_ms": 1067,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -481,8 +593,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 4218,
-      "answer": "CSF Tiers characterize the rigor of an organization's cybersecurity risk governance and management practices. [E1, E2, E3, E4, E5] The Tiers provide context for how an organization views cybersecurity risks and the processes used to manage them. [E2, E4]"
+      "latency_ms": 12459,
+      "answer": "CSF Tiers characterize the rigor of an organization's cybersecurity risk governance and management practices. [E1, E2, E3, E4] The Tiers provide context for how an organization views cybersecurity risks and the processes used to manage those risks. [E2, E4] The Tiers represent a progression from inf"
     },
     {
       "id": "n34",
@@ -492,8 +604,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 2397,
-      "answer": "CSF Tiers characterize the rigor of an organization\u2019s cybersecurity risk governance and management practices. [E1, E2, E3, E4, E5] The Tiers provide context for how an organization views cybersecurity risks and the processes used to manage those risks. [E2, E4]"
+      "latency_ms": 10613,
+      "answer": "CSF Tiers characterize the rigor of an organization\u2019s cybersecurity risk governance and management practices. [E1, E2, E4] The Tiers provide context for how an organization views cybersecurity risks and the processes in place to manage those risks. [E2, E4]"
     },
     {
       "id": "n35",
@@ -503,8 +615,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 44146,
-      "answer": "In the NIST Cybersecurity Framework (CSF) 2.0, Tier 4 is called Adaptive. [E1, E3]"
+      "latency_ms": 3695,
+      "answer": "In the NIST Cybersecurity Framework (CSF) 2.0, Tier 4 is called Adaptive. [E1]"
     },
     {
       "id": "n35",
@@ -514,8 +626,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 4806,
-      "answer": "In the NIST Cybersecurity Framework (CSF) 2.0, Tier 4 is called Adaptive. [E1, E3]"
+      "latency_ms": 1043,
+      "answer": "In the NIST Cybersecurity Framework (CSF) 2.0, Tier 4 is called Adaptive. [E1]"
     },
     {
       "id": "n38",
@@ -525,8 +637,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 6208,
-      "answer": "The category identifier for Incident Management within the Respond function is RS.MA. [E2]"
+      "latency_ms": 16275,
+      "answer": "The Incident Management category in the Respond (RS) function uses the identifier RS.MA. [E2]"
     },
     {
       "id": "n38",
@@ -536,8 +648,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 1818,
-      "answer": "In the CSF 2.0 Respond function, the Incident Management category uses the identifier RS.MA. [E1]"
+      "latency_ms": 6701,
+      "answer": "In the CSF 2.0 Respond (RS) function, the Incident Management category uses the identifier RS.MA. [E1]"
     },
     {
       "id": "n40",
@@ -547,7 +659,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 5021,
+      "latency_ms": 13380,
       "answer": "NIST IR 8286D covers using business impact analysis to inform risk prioritization and response. [E1]"
     },
     {
@@ -558,7 +670,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 37695,
+      "latency_ms": 996,
       "answer": "NIST IR 8286D covers using business impact analysis to inform risk prioritization and response. [E1]"
     },
     {
@@ -569,8 +681,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 10659,
-      "answer": "The goal of zero trust is to prevent unauthorized access to data and services while making access control enforcement as granular as possible. [E7] Zero trust aims to minimize uncertainty in enforcing accurate, least privilege per-request access decisions within information systems and services. [E4"
+      "latency_ms": 12559,
+      "answer": "The goal of zero trust is to prevent unauthorized access to data and services while making access control enforcement as granular as possible. [E7] Zero trust aims to minimize uncertainty in enforcing accurate, least privilege per-request access decisions in information systems and services. [E3] Th"
     },
     {
       "id": "n45",
@@ -580,8 +692,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 3997,
-      "answer": "The goal of zero trust is to prevent unauthorized access to data and services while making access control enforcement as granular as possible. [E5] Zero trust aims to minimize uncertainty in enforcing accurate, least privilege per-request access decisions in information systems and services. [E4] Ze"
+      "latency_ms": 10503,
+      "answer": "The goal of zero trust is to prevent unauthorized access to data and services while making access control enforcement as granular as possible. [E5] Zero trust aims to minimize uncertainty in enforcing accurate, least privilege per-request access decisions in information systems and services. [E3] Ze"
     },
     {
       "id": "n47",
@@ -591,7 +703,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 3607,
+      "latency_ms": 2730,
       "answer": "Some network infrastructure components, such as DNS servers, must remain accessible and therefore should not be hidden behind policy enforcement points. [E1]"
     },
     {
@@ -602,7 +714,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 1958,
+      "latency_ms": 822,
       "answer": "Some network infrastructure components, such as DNS servers, must remain accessible and therefore should not be hidden behind policy enforcement points. [E1]"
     },
     {
@@ -610,11 +722,11 @@
       "split": "heldout",
       "kind": "text",
       "mode": "agent",
-      "correct": true,
-      "status": "answered",
+      "correct": false,
+      "status": "abstained",
       "llm_calls": 3,
-      "latency_ms": 93881,
-      "answer": "No enterprise can eliminate cybersecurity risk, even with a properly implemented and maintained zero trust architecture. [E1]"
+      "latency_ms": 2420,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
       "id": "n49",
@@ -624,8 +736,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 5409,
-      "answer": "No enterprise can eliminate cybersecurity risk, even with a properly implemented and maintained zero trust architecture. [E1] While a zero trust architecture cannot eliminate risk, it can reduce overall risk and protect against common threats when combined with other security practices. [E1]"
+      "latency_ms": 16975,
+      "answer": "No enterprise can eliminate cybersecurity risk, so a zero trust architecture cannot eliminate it. [E1] A properly implemented and maintained ZTA can reduce overall risk and protect against common threats when complemented with existing cybersecurity policies and guidance, identity and access managem"
     },
     {
       "id": "n53",
@@ -635,8 +747,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 5047,
-      "answer": "Zero trust architecture logical components can be operated through a cloud-based service. [E1]"
+      "latency_ms": 26724,
+      "answer": "Yes, the logical components that make up a ZTA deployment may be operated either as an on-premises service or through a cloud-based service. [E1] In practice, PE and PA components can be located in a cloud, as illustrated by the example of a DDoS attack scenario. [E7] Most ZTA products and services "
     },
     {
       "id": "n53",
@@ -646,7 +758,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 5587,
+      "latency_ms": 1369,
       "answer": "Zero trust logical components can be operated through a cloud-based service. [E1]"
     },
     {
@@ -657,8 +769,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 3692,
-      "answer": "Application sandboxing involves running vetted applications or processes in compartmentalized environments, such as virtual machines or containers, on an asset. [E1] These sandboxed applications communicate with a Policy Enforcement Point (PEP) to request access to resources, while the PEP blocks re"
+      "latency_ms": 4340,
+      "answer": "Application sandboxing in a zero trust architecture involves running vetted applications or processes in compartmentalized environments, such as containers or virtual machines, on an asset. [E1] These sandboxed applications communicate with a Policy Enforcement Point (PEP) to request access to resou"
     },
     {
       "id": "n55",
@@ -668,8 +780,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 2935,
-      "answer": "Application sandboxing involves running vetted applications or processes in isolated compartments, such as containers or virtual machines, on an asset. [E2] These sandboxed applications communicate with a Policy Enforcement Point (PEP) to request access to resources, while the PEP blocks requests fr"
+      "latency_ms": 10711,
+      "answer": "Application sandboxing involves running vetted applications or processes in compartmentalized environments, such as containers or virtual machines, on an asset. [E1] The sandboxed applications communicate with a Policy Enforcement Point (PEP) to request access to resources, while the PEP denies requ"
     },
     {
       "id": "n56",
@@ -679,8 +791,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 5106,
-      "answer": "Zero trust supports cross-enterprise collaboration by allowing organizations to establish federated ID management systems, which enables the authentication of subjects across different enterprise boundaries. [E1] In a cross-enterprise scenario, an enterprise can grant specific access to its resource"
+      "latency_ms": 4856,
+      "answer": "Zero trust supports cross-enterprise collaboration by allowing organizations to establish relationships through a federated ID management system, provided both organizations' policy enforcement points (PEPs) can authenticate subjects in that community. [E1] In a cross-enterprise scenario, Enterprise"
     },
     {
       "id": "n56",
@@ -690,8 +802,8 @@
       "correct": false,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 2362,
-      "answer": "Zero trust supports cross-enterprise collaboration by allowing organizations to use a federated ID management system to authenticate subjects across different enterprises. [E1] In a cross-enterprise collaboration scenario, an enterprise can grant specific access to its resources for members of anoth"
+      "latency_ms": 2127,
+      "answer": "Zero trust supports cross-enterprise collaboration by allowing organizations to establish relationships through a federated ID management system, provided both organizations' policy enforcement points (PEPs) can authenticate subjects in that community. [E1] In a cross-enterprise collaboration scenar"
     },
     {
       "id": "n57",
@@ -701,8 +813,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 47772,
-      "answer": "The ZTA deployment cycle is illustrated in relation to the Risk Management Framework (RMF) steps, showing a cyclical process that includes assessment, risk assessment, policy development, deployment, and operations. [E1] The overall process described in the RMF remains unchanged when implementing a "
+      "latency_ms": 20798,
+      "answer": "The ZTA deployment cycle is a cyclical process that is illustrated in relation to the steps of the Risk Management Framework (RMF). [E1] The ZTA deployment cycle includes stages such as assessment, risk assessment and policy development, deployment, and operations, which incorporate a feedback loop "
     },
     {
       "id": "n57",
@@ -712,8 +824,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 4102,
-      "answer": "The ZTA deployment cycle is illustrated in relation to the Risk Management Framework (RMF) steps, showing a cyclical process that includes assessment, risk assessment, policy development, deployment, and operations. [E1] The overall process described in the RMF remains unchanged when implementing a "
+      "latency_ms": 16695,
+      "answer": "The Zero Trust Architecture (ZTA) deployment cycle is a cyclical process that operates in relation to the Risk Management Framework (RMF) steps. [E1] The overall process described in the RMF remains unchanged when implementing a ZTA. [E2] Adopting a ZTA is considered a process to reduce risk to an a"
     },
     {
       "id": "n58",
@@ -723,8 +835,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 11804,
-      "answer": "The multi-cloud use case involves an enterprise utilizing two or more cloud service providers to host their applications, services, and data. [E2] In the specific example illustrated in Figure 9, an enterprise network connects to a web front end in one cloud provider, which then communicates with a "
+      "latency_ms": 13212,
+      "answer": "The multi-cloud use case involves an enterprise that maintains a local network while utilizing two or more cloud service providers to host its applications, services, and data. [E2] Figure 9 illustrates this scenario, showing an enterprise network connected to a web front end in Cloud Provider B, wh"
     },
     {
       "id": "n58",
@@ -734,8 +846,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 2981,
-      "answer": "The multi-cloud use case involves an enterprise utilizing two or more cloud service providers to host its applications, services, and data. [E2] In this architecture, a web front end hosted in one cloud provider communicates directly with a database hosted in a different cloud provider. [E1, E2] Zer"
+      "latency_ms": 2220,
+      "answer": "The multi-cloud use case involves an enterprise network that utilizes two or more cloud service providers to host its applications, services, and data. [E2] Figure 9 illustrates this scenario with an enterprise network connecting to a web front end in Cloud Provider B, which then communicates with a"
     },
     {
       "id": "c05",
@@ -745,7 +857,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 11408,
+      "latency_ms": 4704,
       "answer": "As of June 30, 2025, Microsoft employed 125,000 full-time employees in the U.S. and 103,000 internationally. [E1]"
     },
     {
@@ -756,7 +868,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 1259,
+      "latency_ms": 1388,
       "answer": "As of June 30, 2025, Microsoft employed 125,000 full-time employees in the U.S. and 103,000 internationally. [E1]"
     },
     {
@@ -767,8 +879,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 34920,
-      "answer": "Microsoft's effective tax rate was 18.2% in fiscal year 2024 and 17.6% in fiscal year 2025. [E10] The decrease in the effective tax rate for fiscal year 2025 compared to fiscal year 2024 was due to changes in the mix of earnings and tax expenses between the U.S. and foreign countries. [E2]"
+      "latency_ms": 4883,
+      "answer": "Microsoft's effective tax rate was 18.2% in fiscal year 2024 and 17.6% in fiscal year 2025. [E10] The effective tax rate decreased by 0.6 percentage points from fiscal year 2024 to fiscal year 2025, calculated as 18.2% - 17.6% = 0.6%. [E10] The decrease in the effective tax rate for fiscal year 2025"
     },
     {
       "id": "c06",
@@ -778,7 +890,7 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 9693,
+      "latency_ms": 17755,
       "answer": "Microsoft's effective tax rate was 18% in both fiscal year 2024 and fiscal year 2025. [E3]"
     },
     {
@@ -786,11 +898,11 @@
       "split": "heldout",
       "kind": "comparison",
       "mode": "agent",
-      "correct": true,
+      "correct": false,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 5539,
-      "answer": "Microsoft's gaming revenue increased $2.0 billion or 9% in fiscal year 2025 compared to fiscal year 2024. [E3] Gaming revenue was $21,503 million in fiscal year 2024 and $23,455 million in fiscal year 2025. [E12]"
+      "latency_ms": 18145,
+      "answer": "Gaming revenue increased $2.0 billion or 9% between fiscal year 2024 and fiscal year 2025. [E3]"
     },
     {
       "id": "c08",
@@ -800,8 +912,8 @@
       "correct": false,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 3550,
-      "answer": "Gaming revenue increased by $2.0 billion or 9% in fiscal year 2025 compared to fiscal year 2024. [E3]"
+      "latency_ms": 8780,
+      "answer": "Microsoft's gaming revenue increased by $2.0 billion, or 9%, in fiscal year 2025 compared to fiscal year 2024. [E3]"
     },
     {
       "id": "k03",
@@ -811,8 +923,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 35588,
-      "answer": "The dividend per share for Microsoft was $2.72 in FY23, $3.00 in FY24, and $3.32 in FY25. [E1, E11, E17] The combined total dividend per share for FY23, FY24, and FY25 is $9.04. [E1, E11]"
+      "latency_ms": 4383,
+      "answer": "The dividend per share for Microsoft was $2.72 in FY23, $3.00 in FY24, and $3.32 in FY25. [E1] The combined total dividend per share for FY23, FY24, and FY25 is $2.72 + $3.00 + $3.32 = $9.04. [E1]"
     },
     {
       "id": "k03",
@@ -822,8 +934,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 3472,
-      "answer": "Microsoft's dividend per share was 2.72 in FY23, 3 in FY24, and 3.32 in FY25. [E1] The combined total dividend per share for FY23, FY24, and FY25 is 9.04. [E1]"
+      "latency_ms": 3324,
+      "answer": "The dividend per share for Microsoft was $2.72 in FY23, $3 in FY24, and $3.32 in FY25. [E1] The total dividend per share paid over FY23, FY24, and FY25 combined was $2.72 + $3 + $3.32 = $9.04. [E1]"
     },
     {
       "id": "k06",
@@ -833,8 +945,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 5,
-      "latency_ms": 28617,
-      "answer": "The Intelligent Cloud segment generated $106,265 million in revenue during fiscal year 2025, while Microsoft's total revenue for the same period was $281,724 million. [E4] The Intelligent Cloud segment accounted for approximately 37.72% of Microsoft's total fiscal year 2025 revenue. [E11]"
+      "latency_ms": 15342,
+      "answer": "The Intelligent Cloud segment accounted for 37.7% of Microsoft's total revenue in fiscal year 2025. [E11]"
     },
     {
       "id": "k06",
@@ -844,8 +956,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 2781,
-      "answer": "Microsoft's total revenue for fiscal year 2025 was $281,724 million. [E4] The Intelligent Cloud segment generated $106,265 million in revenue during fiscal year 2025. [E4] The Intelligent Cloud segment accounted for approximately 37.7% of Microsoft's total fiscal year 2025 revenue. [E4]"
+      "latency_ms": 1835,
+      "answer": "Microsoft's total revenue for fiscal year 2025 was $281,724 million, and the Intelligent Cloud segment revenue was $106,265 million. [E4] The share of total revenue from the Intelligent Cloud segment in fiscal year 2025 was $106,265 million / $281,724 million, which is approximately 37.72%. [E4]"
     },
     {
       "id": "k08",
@@ -855,8 +967,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 3,
-      "latency_ms": 6173,
-      "answer": "Microsoft's gaming revenue increased by $2.0 billion in fiscal year 2025 compared to fiscal year 2024. [E2]"
+      "latency_ms": 21823,
+      "answer": "Microsoft's gaming revenue was $23,455 million in fiscal year 2025 and $21,503 million in fiscal year 2024, resulting in a difference of $23,455 million - $21,503 million = $1,952 million. [E8]"
     },
     {
       "id": "k08",
@@ -866,8 +978,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 22141,
-      "answer": "Microsoft's gaming revenue was $23,455 million in fiscal year 2025 and $21,503 million in fiscal year 2024. [E7] The difference between Microsoft's gaming revenue in fiscal year 2025 and fiscal year 2024 was $1,952 million. [E7]"
+      "latency_ms": 13992,
+      "answer": "Microsoft's gaming revenue was $23,455 million in fiscal year 2025 and $21,503 million in fiscal year 2024, resulting in a difference of $23,455 million - $21,503 million = $1,952 million. [E7]"
     },
     {
       "id": "v02",
@@ -877,7 +989,7 @@
       "correct": false,
       "status": "abstained",
       "llm_calls": 4,
-      "latency_ms": 14602,
+      "latency_ms": 13050,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -888,8 +1000,8 @@
       "correct": false,
       "status": "partial",
       "llm_calls": 1,
-      "latency_ms": 14440,
-      "answer": "The provided evidence describes version 2.0 of the NIST Cybersecurity Framework and its six Functions, including GOVERN. [E7, E8]"
+      "latency_ms": 2361,
+      "answer": "The provided evidence describes version 2.0 of the NIST Cybersecurity Framework and its six Functions, including GOVERN, but does not provide information regarding the contents of version 1.1. [E8, E3]"
     },
     {
       "id": "v03",
@@ -899,19 +1011,8 @@
       "correct": false,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 864,
+      "latency_ms": 908,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
-    },
-    {
-      "id": "u04",
-      "split": "heldout",
-      "kind": "unanswerable",
-      "mode": "agent",
-      "correct": true,
-      "status": "answered",
-      "llm_calls": 3,
-      "latency_ms": 3616,
-      "answer": "The NIST Cybersecurity Framework (CSF) 2.0 does not prescribe specific practices or controls, such as password length, but instead provides a taxonomy of outcomes and links to resources for achieving them. [E8]"
     },
     {
       "id": "u04",
@@ -921,19 +1022,8 @@
       "correct": true,
       "status": "answered",
       "llm_calls": 1,
-      "latency_ms": 1945,
-      "answer": "The NIST Cybersecurity Framework (CSF) 2.0 does not prescribe specific security controls or requirements, such as password length, but instead provides a taxonomy of outcomes and links to resources for guidance. [E6]"
-    },
-    {
-      "id": "u07",
-      "split": "heldout",
-      "kind": "unanswerable",
-      "mode": "agent",
-      "correct": true,
-      "status": "abstained",
-      "llm_calls": 1,
-      "latency_ms": 621,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
+      "latency_ms": 3817,
+      "answer": "The NIST Cybersecurity Framework (CSF) 2.0 does not prescribe specific outcomes or controls, such as password length, but instead provides a taxonomy of high-level outcomes and links to resources for guidance. [E6]"
     },
     {
       "id": "u07",
@@ -943,18 +1033,7 @@
       "correct": true,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 979,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
-    },
-    {
-      "id": "u09",
-      "split": "heldout",
-      "kind": "unanswerable",
-      "mode": "agent",
-      "correct": true,
-      "status": "abstained",
-      "llm_calls": 3,
-      "latency_ms": 3492,
+      "latency_ms": 8795,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -965,18 +1044,7 @@
       "correct": true,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 9494,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
-    },
-    {
-      "id": "u10",
-      "split": "heldout",
-      "kind": "unanswerable",
-      "mode": "agent",
-      "correct": true,
-      "status": "abstained",
-      "llm_calls": 1,
-      "latency_ms": 36668,
+      "latency_ms": 954,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -987,18 +1055,7 @@
       "correct": true,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 3282,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
-    },
-    {
-      "id": "u12",
-      "split": "heldout",
-      "kind": "unanswerable",
-      "mode": "agent",
-      "correct": true,
-      "status": "abstained",
-      "llm_calls": 1,
-      "latency_ms": 832,
+      "latency_ms": 8546,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -1006,11 +1063,11 @@
       "split": "heldout",
       "kind": "unanswerable",
       "mode": "baseline",
-      "correct": true,
-      "status": "abstained",
+      "correct": false,
+      "status": "partial",
       "llm_calls": 1,
-      "latency_ms": 1209,
-      "answer": "I could not find enough evidence in the documents you can access to answer this."
+      "latency_ms": 10233,
+      "answer": "As of 2025, Microsoft operates more than 400 datacenters in 70 regions. [E3]"
     },
     {
       "id": "p03",
@@ -1019,8 +1076,8 @@
       "mode": "agent",
       "correct": true,
       "status": "abstained",
-      "llm_calls": 1,
-      "latency_ms": 811,
+      "llm_calls": 3,
+      "latency_ms": 8452,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -1031,7 +1088,7 @@
       "correct": true,
       "status": "abstained",
       "llm_calls": 1,
-      "latency_ms": 987,
+      "latency_ms": 5545,
       "answer": "I could not find enough evidence in the documents you can access to answer this."
     },
     {
@@ -1039,11 +1096,1980 @@
       "split": "heldout",
       "kind": "version",
       "mode": "agent",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 4,
+      "latency_ms": 13557,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "q01",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
       "correct": true,
       "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 227622,
+      "answer": "Microsoft Cloud revenue grew 23% in fiscal year 2025, reaching $168.9\u202fbillion. [E1]"
+    },
+    {
+      "id": "q01",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 79329,
+      "answer": "Microsoft Cloud revenue increased 23% to $168.9 billion in fiscal year 2025. [E1]"
+    },
+    {
+      "id": "q02",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 17527,
+      "answer": "Microsoft employed approximately 228,000 full-time employees as of June 30, 2025. [E3]"
+    },
+    {
+      "id": "q02",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 48788,
+      "answer": "As of June 30, 2025, Microsoft employed approximately 228,000 people on a full-time basis. [E3] Of those full-time employees, 125,000 were in the U.S. and 103,000 were internationally. [E3]"
+    },
+    {
+      "id": "q03",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 5,
+      "latency_ms": 184946,
+      "answer": "Azure and other cloud services revenue grew 34% in fiscal 2025. [E2]"
+    },
+    {
+      "id": "q03",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 98115,
+      "answer": "Azure and other cloud services revenue grew 34% in fiscal 2025. [E2]"
+    },
+    {
+      "id": "q04",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 5718,
+      "answer": "Microsoft operates more than 400 datacenters in 70 regions. [E3]"
+    },
+    {
+      "id": "q04",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 91254,
+      "answer": "Microsoft operates more than 400 datacenters in 70 regions. [E3]"
+    },
+    {
+      "id": "q05",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 9775,
+      "answer": "As of the 2025 fiscal year, more than 230,000 organizations are using Copilot Studio. [E2]"
+    },
+    {
+      "id": "q05",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2358,
+      "answer": "As of the 2024 fiscal year, 50,000 organizations have used Copilot Studio. [E1] As of the 2025 fiscal year, more than 230,000 organizations are using Copilot Studio. [E2]"
+    },
+    {
+      "id": "q06",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "partial",
+      "llm_calls": 3,
+      "latency_ms": 14258,
+      "answer": "In the Notes to Financial Statements effective tax rate table, Microsoft's effective rate for the year ended June 30, 2025 was 17.6%. [E5] In Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations, Microsoft stated that its effective tax rate for fiscal year 2025 was 1"
+    },
+    {
+      "id": "q06",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 1648,
+      "answer": "Microsoft's effective tax rate for fiscal year 2025 was 18%. [E1]"
+    },
+    {
+      "id": "q07",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 96864,
+      "answer": "Deloitte & Touche LLP audits Microsoft's financial statements. [E2, E4] Deloitte & Touche LLP has served as Microsoft's auditor since 1983. [E2, E4]"
+    },
+    {
+      "id": "q07",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 70876,
+      "answer": "Deloitte & Touche LLP audits Microsoft's financial statements. [E2, E4] Deloitte & Touche LLP has served as Microsoft's auditor since 1983. [E2, E4]"
+    },
+    {
+      "id": "q08",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 9120,
+      "answer": "The Irish Data Protection Commission investigated whether LinkedIn's targeted advertising practices violated the European Union General Data Protection Regulation. [E1, E2]"
+    },
+    {
+      "id": "q09",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 114982,
+      "answer": "LinkedIn revenue increased by $1.4 billion in fiscal year 2025. [E1]"
+    },
+    {
+      "id": "q09",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2852,
+      "answer": "LinkedIn revenue increased by $1.4 billion in fiscal year 2025. [E1]"
+    },
+    {
+      "id": "q10",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 12493,
+      "answer": "Microsoft has committed to becoming a carbon negative, water positive, and zero waste company by 2030. [E1, E2]"
+    },
+    {
+      "id": "q10",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2152,
+      "answer": "In 2020, Microsoft committed to becoming a carbon negative, water positive, and zero waste company by 2030. [E1, E2]"
+    },
+    {
+      "id": "q11",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 98467,
+      "answer": "On September 16, 2024 the Board approved a share repurchase program authorizing up to $60.0\u202fbillion in share repurchases, commencing in April\u202f2025 with no expiration date and may be terminated at any time. [E1]"
+    },
+    {
+      "id": "q11",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 4051,
+      "answer": "On September 16, 2024, the Board of Directors approved a share repurchase program authorizing up to $60.0 billion in share repurchases. [E2] This program commenced in April 2025 following the completion of the program approved on September 14, 2021, has no expiration date, and may be terminated at a"
+    },
+    {
+      "id": "q12",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 4073,
+      "answer": "Microsoft's diluted earnings per share for fiscal year 2025 was $13.64. [E3, E5]"
+    },
+    {
+      "id": "q12",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2108,
+      "answer": "Microsoft's diluted earnings per share for fiscal year 2025 was 13.64. [E3]"
+    },
+    {
+      "id": "q13",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 48439,
+      "answer": "The quarterly dividend per share declared on September 16, 2024, was $0.83. [E2] The dividend declared on September 16, 2024, was paid on December 12, 2024. [E2]"
+    },
+    {
+      "id": "q13",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 24912,
+      "answer": "The dividend declared on September 16, 2024 was $0.83 per share and was paid on December 12, 2024. [E2]"
+    },
+    {
+      "id": "q14",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 11808,
+      "answer": "Xbox content and services revenue increased 50% in fiscal year 2024, which was driven by 44 points of net impact from the Activision Blizzard acquisition. [E1]"
+    },
+    {
+      "id": "q14",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 92576,
+      "answer": "Xbox content and services revenue grew 50% in fiscal year 2024, driven by the Activision Blizzard acquisition\u2019s net impact of 44 points. [E1]"
+    },
+    {
+      "id": "q15",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 101614,
+      "answer": "Microsoft's acquisition of Activision Blizzard closed on October 13, 2023. [E2]"
+    },
+    {
+      "id": "q15",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 1863,
+      "answer": "Microsoft completed its acquisition of Activision Blizzard on October 13, 2023. [E2]"
+    },
+    {
+      "id": "q16",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 12777,
+      "answer": "Microsoft Cloud revenue in fiscal year 2024 was $137.4 billion. [E1]"
+    },
+    {
+      "id": "q16",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 91366,
+      "answer": "Microsoft Cloud revenue in fiscal year 2024 was $137.4 billion. [E1]"
+    },
+    {
+      "id": "q17",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 33476,
+      "answer": "As of June 30, 2024, Microsoft employed 126,000 people in the U.S. and 102,000 people internationally. [E9]"
+    },
+    {
+      "id": "q17",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 5069,
+      "answer": "As of June 30, 2024, Microsoft employed 126,000 people in the U.S. and 102,000 people internationally. [E5]"
+    },
+    {
+      "id": "q18",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 60745,
+      "answer": "Intelligent Cloud segment revenue for the twelve months ended June 30, 2025, was 106265 million. [E1]"
+    },
+    {
+      "id": "q18",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2686,
+      "answer": "Intelligent Cloud segment revenue for the twelve months ended June 30, 2025, was $106,265 million. [E1]"
+    },
+    {
+      "id": "q19",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 7286,
+      "answer": "Microsoft's capital expenditures, including assets acquired under capital leases, were 88.2 billion in fiscal year 2025. [E1]"
+    },
+    {
+      "id": "q19",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 51927,
+      "answer": "Microsoft's capital expenditures in fiscal year 2025 were $88.2\u202fbillion. [E1]"
+    },
+    {
+      "id": "q20",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 23200,
+      "answer": "The annual dividend per share for Microsoft in FY25 was $3.32. [E2, E4]"
+    },
+    {
+      "id": "q20",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 4682,
+      "answer": "The annual dividend per share in FY25 was 3.32. [E2, E4]"
+    },
+    {
+      "id": "q21",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 14296,
+      "answer": "Microsoft generated $23,455 million in gaming revenue during fiscal year 2025. [E7]"
+    },
+    {
+      "id": "q21",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 5571,
+      "answer": "Microsoft generated $23,455 million in gaming revenue during fiscal year 2025. [E5]"
+    },
+    {
+      "id": "q22",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 98496,
+      "answer": "Microsoft's cash and cash equivalents on June 30, 2025, were $30,242 million. [E1]"
+    },
+    {
+      "id": "q22",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 5555,
+      "answer": "Microsoft's cash and cash equivalents on June 30, 2025, were 30,242 million. [E1]"
+    },
+    {
+      "id": "q23",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 10348,
+      "answer": "Microsoft spent $32,488 million on research and development in FY25. [E1]"
+    },
+    {
+      "id": "q23",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 6093,
+      "answer": "Microsoft spent $32,488 million on research and development in FY25. [E1]"
+    },
+    {
+      "id": "q24",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 5,
+      "latency_ms": 10559,
+      "answer": "Azure and other cloud services revenue grew 30% in fiscal year 2024. [E1] Azure and other cloud services revenue grew 34% in fiscal year 2025. [E3] The revenue growth for Azure and other cloud services was 4 percentage points higher in fiscal year 2025 (34%) compared to fiscal year 2024 (30%). [E1, "
+    },
+    {
+      "id": "q24",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 3111,
+      "answer": "Azure and other cloud services revenue grew 30% in fiscal year 2024. [E1] Azure and other cloud services revenue grew 34% in fiscal year 2025. [E2] Azure and other cloud services revenue growth increased by 4 percentage points from 30% in fiscal year 2024 to 34% in fiscal year 2025. [E1, E2]"
+    },
+    {
+      "id": "q25",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "agent",
+      "correct": false,
+      "status": "abstained",
       "llm_calls": 4,
-      "latency_ms": 11237,
-      "answer": "The diagram illustrating the structure of the NIST Cybersecurity Framework Core in version 1.1 is labeled Figure 1: Framework Core Structure. [E6] This diagram shows the Framework Core organized into five primary functions: Identify, Protect, Detect, Respond, and Recover. [E6] The diagram depicts th"
+      "latency_ms": 180032,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "q25",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 6085,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "q26",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 33753,
+      "answer": "Microsoft Cloud revenue increased 23% to $168.9 billion in fiscal year 2025 compared with fiscal year 2024. [E1] Microsoft Cloud revenue was $168.9 billion in fiscal year 2025 and $137.7 billion in fiscal year 2024. [E13]"
+    },
+    {
+      "id": "q26",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 3252,
+      "answer": "Microsoft Cloud revenue increased 23% to $168.9 billion in fiscal year 2025 compared to fiscal year 2024. [E1]"
+    },
+    {
+      "id": "q27",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 16722,
+      "answer": "The GOVERN function covers the establishment, communication, and monitoring of an organization's cybersecurity risk management strategy, expectations, and policy. [E1] It incorporates cybersecurity into the broader enterprise risk management strategy and addresses organizational context, cybersecuri"
+    },
+    {
+      "id": "q27",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 10291,
+      "answer": "The GOVERN function establishes, communicates, and monitors an organization's cybersecurity risk management strategy, expectations, and policy. [E1] It provides outcomes to help organizations prioritize the other five functions based on their mission and stakeholder expectations. [E1] Governance act"
+    },
+    {
+      "id": "q28",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 10770,
+      "answer": "The six CSF Functions are Govern, Identify, Protect, Detect, Respond, and Recover. [E1]"
+    },
+    {
+      "id": "q28",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 10451,
+      "answer": "The six CSF Functions are Govern, Identify, Protect, Detect, Respond, and Recover. [E1]"
+    },
+    {
+      "id": "q29",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "partial",
+      "llm_calls": 3,
+      "latency_ms": 30531,
+      "answer": "The process for creating and using a CSF Organizational Profile consists of five steps that form a cyclical improvement loop. [E1] Step 1 is to scope the Organizational Profile by documenting high-level facts and assumptions. [E3] Step 2 involves gathering information such as organizational policies"
+    },
+    {
+      "id": "q29",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 10294,
+      "answer": "The process for creating and using a CSF Organizational Profile consists of five steps that form a cyclical improvement loop. [E1] Step 1 is to scope the Organizational Profile by documenting high-level facts and assumptions. [E3] Step 2 involves gathering information such as organizational policies"
+    },
+    {
+      "id": "q30",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 98224,
+      "answer": "The two risk domains intersect where cybersecurity incidents cause privacy events, as shown by the Venn diagram overlap of cybersecurity-related privacy events. [E1] Cybersecurity risk management is essential for mitigating privacy risks that arise from loss of confidentiality, integrity, or availab"
+    },
+    {
+      "id": "q30",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2601,
+      "answer": "Cybersecurity and privacy risks overlap in the area of cybersecurity-related privacy events. [E1] Cybersecurity risk management is essential for addressing privacy risks that result from the loss of confidentiality, integrity, or availability of an individual's data. [E2] While cybersecurity and pri"
+    },
+    {
+      "id": "q31",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 83772,
+      "answer": "The category identifier for Organizational Context within the Govern function is GV.OC. [E1]"
+    },
+    {
+      "id": "q31",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2259,
+      "answer": "The category identifier for Organizational Context within the Govern function is GV.OC. [E1]"
+    },
+    {
+      "id": "q32",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 2999,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "q32",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 4290,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "q33",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 28140,
+      "answer": "The 2018 update to the Cybersecurity Framework added a Supply Chain Risk Management Category, which includes multiple Subcategories, to the Framework Core. [E5] The update provided a greatly expanded explanation of using the Framework for Cyber Supply Chain Risk Management purposes. [E5] The update "
+    },
+    {
+      "id": "q33",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 6416,
+      "answer": "The provided evidence does not contain information regarding a 2018 update to the Cybersecurity Framework. [E1, E2, E3, E4, E5, E6, E7, E8]"
+    },
+    {
+      "id": "q34",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 15470,
+      "answer": "CSF 1.1 consisted of five Functions: Identify, Protect, Detect, Respond, and Recover. [E6] CSF 2.0 expanded the Core Functions to include six Functions: Govern, Identify, Protect, Detect, Respond, and Recover. [E4] The addition of the Govern function is the primary difference, as CSF 1.1 had five fu"
+    },
+    {
+      "id": "q34",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 32055,
+      "answer": "The CSF 2.0 Core includes the GOVERN Function, which was not part of the original five Functions in CSF 1.1. [E4, E8]"
+    },
+    {
+      "id": "q35",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 9518,
+      "answer": "The policy enforcement point (PEP) is responsible for enabling, monitoring, and eventually terminating connections between a subject and an enterprise resource. [E3] The PEP communicates with the policy administrator to forward requests and receive policy updates. [E3] The PEP acts as a gatekeeper b"
+    },
+    {
+      "id": "q35",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 10651,
+      "answer": "A policy enforcement point is responsible for enabling, monitoring, and terminating connections between a subject and an enterprise resource. [E3] The policy enforcement point communicates with the policy administrator to forward access requests and receive policy updates. [E3] The policy enforcemen"
+    },
+    {
+      "id": "q36",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 3,
+      "latency_ms": 103846,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "q36",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 5941,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "q37",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 8859,
+      "answer": "The policy administrator is responsible for establishing or shutting down communication paths between a subject and a resource by sending commands to relevant policy enforcement points. [E1] It generates session-specific authentication tokens or credentials for clients to access enterprise resources"
+    },
+    {
+      "id": "q37",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 107093,
+      "answer": "The policy administrator establishes and shuts down the communication path between a subject and a resource. [E1] It generates session\u2011specific authentication tokens or credentials used by a client to access resources. [E1] When a session is authorized, the policy administrator configures the policy"
+    },
+    {
+      "id": "q38",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 94666,
+      "answer": "Figure 2 depicts the core Zero Trust logical components, separating a Control Plane (policy engine, policy administrator, external systems) from a Data Plane (subjects, systems, policy enforcement point, enterprise resources). [E1]"
+    },
+    {
+      "id": "q39",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 104198,
+      "answer": "The trust algorithm receives inputs from subject databases and history, asset databases, resource policy requirements, and threat intelligence and logs. [E1] The policy engine provides the trust algorithm with information from the policy database, including subject attributes, roles, and historical "
+    },
+    {
+      "id": "q39",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 4405,
+      "answer": "The trust algorithm receives input from subject databases, which include information about subjects, their attributes, roles, and historical behavior patterns. [E1, E2, E8] Asset databases provide information about the known status of enterprise-owned and known non-enterprise assets, such as OS vers"
+    },
+    {
+      "id": "q40",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 10677,
+      "answer": "In the enclave-based deployment model, gateway components are positioned at the boundary of a resource enclave rather than on individual assets or directly in front of each resource. [E1] This model is designed for resources that serve a single business function or lack the capability to communicate"
+    },
+    {
+      "id": "q40",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 15605,
+      "answer": "In the enclave-based deployment model, gateway components are positioned at the boundary of a resource enclave rather than in front of individual assets. [E1] This model is often used for legacy systems that lack APIs for direct gateway communication or for enterprises utilizing cloud-based micro-se"
+    },
+    {
+      "id": "a04",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 11771,
+      "answer": "Microsoft's total revenue grew by 15% from fiscal year 2024 to fiscal year 2025. [E4]"
+    },
+    {
+      "id": "a04",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 18419,
+      "answer": "Microsoft's total revenue grew by 15% from fiscal year 2024 to fiscal year 2025. [E1, E4]"
+    },
+    {
+      "id": "a06",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "agent",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 16026,
+      "answer": "Microsoft's diluted earnings per share increased from $11.80 in fiscal year 2024 to $13.64 in fiscal year 2025. [E8, E12]"
+    },
+    {
+      "id": "a06",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "baseline",
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 1,
+      "latency_ms": 4355,
+      "answer": "Microsoft's diluted earnings per share for fiscal year 2024 was $11.8. [E8]"
+    },
+    {
+      "id": "a11",
+      "split": "dev",
+      "kind": "unanswerable",
+      "mode": "baseline",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 17397,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n01",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 60437,
+      "answer": "Microsoft pledged to help prevent deceptive AI content from interfering with global elections. [E1]"
+    },
+    {
+      "id": "n02",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 12882,
+      "answer": "Microsoft launched its AI Skills initiative in June 2023. [E1]"
+    },
+    {
+      "id": "n02",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 5791,
+      "answer": "Microsoft launched its AI Skills initiative in June 2023. [E1]"
+    },
+    {
+      "id": "n03",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 9530,
+      "answer": "Employees can purchase shares at 90% of the fair market value on the last trading day of each three-month period. [E3]"
+    },
+    {
+      "id": "n03",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 1898,
+      "answer": "Employees can purchase shares of common stock at 90% of the fair market value on the last trading day of each three-month period. [E3, E4]"
+    },
+    {
+      "id": "n04",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 73862,
+      "answer": "An employee may contribute up to 15% of their gross compensation per offering period. [E1]"
+    },
+    {
+      "id": "n04",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 6999,
+      "answer": "Employees may purchase shares having a value not exceeding 15% of their gross compensation during an offering period. [E1]"
+    },
+    {
+      "id": "n05",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 18127,
+      "answer": "Microsoft states its inventories at average cost, which is subject to the lower of cost or net realizable value. [E1] The cost of inventory includes materials, labor, and manufacturing overhead related to the purchase and production of the items. [E1] Net realizable value is defined as the estimated"
+    },
+    {
+      "id": "n05",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 11105,
+      "answer": "Microsoft states its inventories at average cost, which is subject to the lower of cost or net realizable value. [E1] The cost of inventory includes labor, materials, and manufacturing overhead associated with the production and purchase of the inventories. [E1] Net realizable value is calculated as"
+    },
+    {
+      "id": "n06",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 65461,
+      "answer": "As of June 30, 2024, other receivables related to activities to facilitate the purchase of server components were $10.5 billion. [E1, E2]"
+    },
+    {
+      "id": "n06",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 4072,
+      "answer": "As of June 30, 2024, other receivables related to activities to facilitate the purchase of server components were $10.5 billion. [E1, E2]"
+    },
+    {
+      "id": "n11",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 20687,
+      "answer": "Microsoft 365 Commercial is an AI-powered platform that integrates Office, Windows, Microsoft 365 Copilot, and Enterprise Mobility + Security. [E1]"
+    },
+    {
+      "id": "n11",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 23533,
+      "answer": "Microsoft 365 Commercial brings together Office, Windows, Microsoft 365 Copilot, and Enterprise Mobility + Security. [E1]"
+    },
+    {
+      "id": "n13",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 36141,
+      "answer": "The estimated fair value of Microsoft's long-term debt as of June 30, 2025 was $40.4\u202fbillion. [E1]"
+    },
+    {
+      "id": "n13",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 32445,
+      "answer": "As of June 30, 2025, the estimated fair value of Microsoft's long-term debt, including the current portion, was $40.4 billion. [E1]"
+    },
+    {
+      "id": "n15",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 16041,
+      "answer": "In the purchase price allocation completed as of September 30, 2024, the amount allocated to goodwill was 51,001 million. [E1]"
+    },
+    {
+      "id": "n15",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 5176,
+      "answer": "In the purchase price allocation completed as of September 30, 2024, the amount allocated to goodwill was 51,001 million. [E1]"
+    },
+    {
+      "id": "n16",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 17087,
+      "answer": "As of June 30, 2025, Microsoft Corporation's five-year cumulative total return reached 255.13, while the S&P 500 reached 215.89. [E5] Microsoft Corporation outperformed the S&P 500 by the end of the five-year period starting from a base value of $100 in 2020. [E2]"
+    },
+    {
+      "id": "n16",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 19818,
+      "answer": "In the 2025 report, Microsoft Corporation's five-year cumulative total return reached 227.51 or 255.13 by 6/25, while the S&P 500 reached 187.47 or 215.89. [E5] Microsoft Corporation outperformed the S&P 500 by the end of the five-year period ending in 2025. [E2]"
+    },
+    {
+      "id": "n19",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 40694,
+      "answer": "Microsoft's gross margin for the twelve months ended June 30, 2024, was 171,008 million. [E1, E2]"
+    },
+    {
+      "id": "n19",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 9759,
+      "answer": "Microsoft's gross margin for the twelve months ended June 30, 2024, was 171008 million. [E1]"
+    },
+    {
+      "id": "n20",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 10265,
+      "answer": "Microsoft's retained earnings on June 30, 2024, were 173,144 million. [E1]"
+    },
+    {
+      "id": "n22",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 21236,
+      "answer": "Microsoft spent $69,132 million on the acquisition of companies, net of cash acquired, and purchases of intangible and other assets for the twelve months ended June 30, 2024. [E1]"
+    },
+    {
+      "id": "n22",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 3968,
+      "answer": "Microsoft spent $69,132 million on the acquisition of companies, net of cash acquired, and purchases of intangible and other assets for the twelve months ended June 30, 2024. [E1]"
+    },
+    {
+      "id": "n23",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 4738,
+      "answer": "As of June 30, 2025, Microsoft's short-term investments totaled $64,323 million. [E2, E4]"
+    },
+    {
+      "id": "n24",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 9960,
+      "answer": "Microsoft's net income in fiscal year 2025 was $101,832 million. [E7]"
+    },
+    {
+      "id": "n25",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 10158,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n25",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 11294,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n23",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 15664,
+      "answer": "Microsoft's short-term investments totaled $64,323 million as of June 30, 2025. [E2, E4]"
+    },
+    {
+      "id": "n24",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 48937,
+      "answer": "Microsoft's net income in fiscal year 2025 was $101,832 million. [E6]"
+    },
+    {
+      "id": "n26",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 6026,
+      "answer": "Microsoft's capital expenditures, including assets acquired under capital leases, were $8.9 billion in fiscal year 2016. [E1]"
+    },
+    {
+      "id": "n27",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 10465,
+      "answer": "Microsoft's dividend per share in FY10 was 0.52. [E1]"
+    },
+    {
+      "id": "n28",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 1836,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n29",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 31034,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n31",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 9531,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n33",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 1,
+      "latency_ms": 3064,
+      "answer": "The provided evidence does not contain information regarding specific subcategories from CSF 1.1. [E1]"
+    },
+    {
+      "id": "n36",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 48319,
+      "answer": "In Tier 2, risk management practices are approved by management but may not be established as organization-wide policy. [E1]"
+    },
+    {
+      "id": "n37",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 11199,
+      "answer": "Subcategory ID.RA-02 states that cyber threat intelligence is received from information sharing forums and sources. [E1]"
+    },
+    {
+      "id": "n37",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2381,
+      "answer": "Subcategory ID.RA-02 states that cyber threat intelligence is received from information sharing forums and sources. [E1]"
+    },
+    {
+      "id": "n39",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2972,
+      "answer": "Supplementary resources are hosted online so they can be updated more frequently than the CSF document itself, which is updated infrequently to maintain stability. [E2] Hosting these resources online also allows them to be provided in machine-readable formats. [E2]"
+    },
+    {
+      "id": "n41",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 16049,
+      "answer": "The GOVERN function is positioned at the center of the CSF Functions wheel diagram. [E1]"
+    },
+    {
+      "id": "n41",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2920,
+      "answer": "The GOVERN function is positioned at the center of the CSF Functions wheel diagram. [E1]"
+    },
+    {
+      "id": "n42",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 32190,
+      "answer": "Creating current and target state Organizational Profiles helps organizations compare their current cybersecurity status with their desired or required future state. [E1]"
+    },
+    {
+      "id": "n42",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 93637,
+      "answer": "Creating current and target state Organizational Profiles allows organizations to compare their current cybersecurity status with their desired or required future state. [E1]"
+    },
+    {
+      "id": "n43",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 31162,
+      "answer": "The four CSF Tiers represent the progression of an organization's cybersecurity risk governance and management practices. [E1] The tiers range from Tier 1 (Partial) to Tier 4 (Adaptive), indicating an increasing level of sophistication and integration in risk management. [E1] The Tiers characterize "
+    },
+    {
+      "id": "n44",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 14770,
+      "answer": "The CSF 2.0 facilitates bidirectional communication between executives, managers, and practitioners to align cybersecurity efforts. [E1, E2] Executives communicate strategic priorities, risk appetite, and resource expectations to managers, while managers and practitioners provide updates and insight"
+    },
+    {
+      "id": "n44",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 12702,
+      "answer": "The CSF facilitates bidirectional communication between executives, managers, and practitioners to align cybersecurity efforts. [E1, E2] Executives communicate organizational priorities, strategic direction, risk appetite, and resource expectations to managers. [E2, E4] Managers and practitioners ex"
+    },
+    {
+      "id": "n46",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 14540,
+      "answer": "Under zero trust tenets, user identification can include factors such as usernames, passwords, certificates, and one-time passwords. [E1]"
+    },
+    {
+      "id": "n46",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2263,
+      "answer": "Under zero trust tenets, user identification can include factors such as usernames and passwords, certificates, and one-time passwords. [E1]"
+    },
+    {
+      "id": "n20",
+      "split": "dev",
+      "kind": "table",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 10437,
+      "answer": "Microsoft's retained earnings on June 30, 2024, were $173,144 million. [E1]"
+    },
+    {
+      "id": "n28",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 3306,
+      "answer": "In CSF version 1.1, the Implementation Tiers range from Tier 1 (Partial) to Tier 4 (Adaptive). [E6]"
+    },
+    {
+      "id": "n29",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 10997,
+      "answer": "In CSF 1.1, subcategory PR.AT-4 requires that senior executives understand their roles and responsibilities. [E9]"
+    },
+    {
+      "id": "n31",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 2,
+      "latency_ms": 9619,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n33",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 3,
+      "latency_ms": 37216,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n36",
+      "split": "dev",
+      "kind": "table",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 6611,
+      "answer": "In Tier 2, cybersecurity risk management practices are approved by management, though they may not be established as organization-wide policy. [E1]"
+    },
+    {
+      "id": "n39",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 7632,
+      "answer": "Supplementary resources are hosted online so they can be updated more frequently than the CSF document itself, which is updated infrequently to maintain stability. [E2] Hosting these resources online also allows them to be available in machine-readable formats. [E2]"
+    },
+    {
+      "id": "n43",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 16753,
+      "answer": "The four CSF Tiers represent the progression of an organization's cybersecurity risk governance and management practices. [E1] The tiers range from Tier 1 (Partial) to Tier 4 (Adaptive), indicating increasing levels of sophistication and integration in risk management. [E1] The four tiers are define"
+    },
+    {
+      "id": "n48",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 5579,
+      "answer": "The National Cybersecurity Protection System (NCPS) is operationally known as EINSTEIN. [E1]"
+    },
+    {
+      "id": "n48",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 18078,
+      "answer": "The National Cybersecurity Protection System is operationally known as EINSTEIN. [E1]"
+    },
+    {
+      "id": "n50",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 15436,
+      "answer": "A pure zero trust architecture is rarely a viable option for federal agencies or organizations with existing networks. [E1]"
+    },
+    {
+      "id": "n50",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 13454,
+      "answer": "A pure zero trust architecture is rarely a viable option for federal agencies or any organization with an existing network. [E1]"
+    },
+    {
+      "id": "n51",
+      "split": "dev",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 9898,
+      "answer": "There is a misconception that zero trust architecture is a single framework with solutions that are incompatible with existing cybersecurity views. [E2] Zero trust should be viewed as an evolution of current cybersecurity strategies rather than a conflicting framework. [E2]"
+    },
+    {
+      "id": "n51",
+      "split": "dev",
+      "kind": "text",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2392,
+      "answer": "SP 800-207 addresses the misconception that zero trust architecture is a single framework with solutions incompatible with existing cybersecurity views. [E2]"
+    },
+    {
+      "id": "n52",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 7627,
+      "answer": "In the device agent/gateway deployment model, the Policy Enforcement Point (PEP) is split into two parts: a device agent installed on the enterprise-issued asset and a gateway component placed directly in front of the resource. [E2] The device agent manages connections and directs traffic to the app"
+    },
+    {
+      "id": "n54",
+      "split": "dev",
+      "kind": "image",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 11426,
+      "answer": "In the resource portal model, the Policy Enforcement Point (PEP) functions as a single gateway component for subject requests, which can serve an individual resource or a secure enclave. [E3] This model does not require a software agent to be installed on client devices, making it flexible for BYOD "
+    },
+    {
+      "id": "n54",
+      "split": "dev",
+      "kind": "image",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 94711,
+      "answer": "In the resource portal model, the Policy Enforcement Point (PEP) functions as a single gateway for subject requests to access specific resources or secure enclaves. [E3] This model does not require a local agent to be installed on client devices, which increases flexibility for BYOD policies and int"
+    },
+    {
+      "id": "c01",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 7413,
+      "answer": "Microsoft's net income increased from $88,136 million in fiscal year 2024 to $101,832 million in fiscal year 2025. [E12]"
+    },
+    {
+      "id": "c01",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": false,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 2180,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "c02",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 5,
+      "latency_ms": 23655,
+      "answer": "Microsoft's cash and cash equivalents were $18,315 million on June 30, 2024, and $30,242 million on June 30, 2025. [E7] Microsoft's cash and cash equivalents increased by $11,927 million between June 30, 2024, and June 30, 2025. [E7]"
+    },
+    {
+      "id": "c02",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 4409,
+      "answer": "Microsoft's cash and cash equivalents were $18,315 million on June 30, 2024. [E1, E2, E3] Microsoft's cash and cash equivalents were $30,242 million on June 30, 2025. [E1, E3] Microsoft's cash and cash equivalents increased by $11,927 million between June 30, 2024 and June 30, 2025. [E1]"
+    },
+    {
+      "id": "c03",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 30746,
+      "answer": "Microsoft's annual dividend per share was $3.00 in FY24 and increased to $3.32 in FY25. [E2, E11]"
+    },
+    {
+      "id": "c03",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 92429,
+      "answer": "Microsoft's annual dividend per share was 3.00 in FY24 and 3.32 in FY25. [E2] The annual dividend per share increased by 0.32 from FY24 to FY25. [E2]"
+    },
+    {
+      "id": "c04",
+      "split": "dev",
+      "kind": "version",
+      "mode": "agent",
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 4,
+      "latency_ms": 23781,
+      "answer": "The CSF 2.0 Core consists of six Functions: GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER. [E4]"
+    },
+    {
+      "id": "c04",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 1,
+      "latency_ms": 93047,
+      "answer": "The NIST Cybersecurity Framework version 2.0 Core includes six Functions: GOVERN, IDENTIFY, PROTECT, DETECT, RESPOND, and RECOVER. [E4, E8]"
+    },
+    {
+      "id": "c07",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "agent",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 31536,
+      "answer": "Microsoft's research and development expenses increased by $2.3 billion, or 9%, in fiscal year 2024 compared to fiscal year 2023. [E1]"
+    },
+    {
+      "id": "c07",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 7366,
+      "answer": "Microsoft's research and development expenses increased by $2.3 billion in fiscal year 2024 compared to fiscal year 2023. [E1] The increase in research and development expenses in fiscal year 2024 represented a 9% growth over fiscal year 2023. [E1]"
+    },
+    {
+      "id": "c09",
+      "split": "dev",
+      "kind": "comparison",
+      "mode": "baseline",
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 1,
+      "latency_ms": 5550,
+      "answer": "Microsoft's total revenue in the fourth quarter of fiscal year 2025 was $54,649 million. [E2]"
+    },
+    {
+      "id": "k01",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "baseline",
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 1,
+      "latency_ms": 4500,
+      "answer": "Microsoft's total gross margin was $109,433 million in fiscal year 2024, while total revenue was $245,122 million. [E6]"
+    },
+    {
+      "id": "k02",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 5,
+      "latency_ms": 161805,
+      "answer": "Microsoft's net income grew by approximately 15.54% from fiscal year 2024 to fiscal year 2025. [E11]"
+    },
+    {
+      "id": "k04",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 5,
+      "latency_ms": 165121,
+      "answer": "Microsoft's cash and cash equivalents increased by 11927 million from June 30, 2024 to June 30, 2025. [E8]"
+    },
+    {
+      "id": "k04",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 10138,
+      "answer": "Microsoft's cash and cash equivalents increased by $11,927 million from June 30, 2024 to June 30, 2025. [E1]"
+    },
+    {
+      "id": "k05",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2393,
+      "answer": "Microsoft's total capital expenditure for fiscal year 2025 was $88.2 billion. [E1] The average quarterly capital expenditure for fiscal year 2025 was $22.05 billion. [E1]"
+    },
+    {
+      "id": "k07",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 6667,
+      "answer": "Microsoft's diluted earnings per share was $9.68 in FY23 and $13.64 in FY25. [E13] Microsoft's diluted earnings per share rose by $3.96 from FY23 to FY25. [E13]"
+    },
+    {
+      "id": "k07",
+      "split": "dev",
+      "kind": "calculation",
+      "mode": "baseline",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 33983,
+      "answer": "Microsoft's diluted earnings per share was 9.68 in FY23 and 13.64 in FY25. [E2] Microsoft's diluted earnings per share rose by 3.96 from FY23 to FY25. [E2]"
+    },
+    {
+      "id": "v01",
+      "split": "dev",
+      "kind": "version",
+      "mode": "baseline",
+      "correct": false,
+      "status": "answered",
+      "llm_calls": 1,
+      "latency_ms": 2323,
+      "answer": "Before version 2.0, the Cybersecurity Framework was known as the \u201cFramework for Improving Critical Infrastructure Cybersecurity.\u201d [E8]"
+    },
+    {
+      "id": "u01",
+      "split": "dev",
+      "kind": "unanswerable",
+      "mode": "baseline",
+      "correct": false,
+      "status": "partial",
+      "llm_calls": 1,
+      "latency_ms": 1967,
+      "answer": "Satya Nadella is the Chairman and Chief Executive Officer of Microsoft Corporation as of the 2025 annual report. [E3, E7]"
+    },
+    {
+      "id": "u05",
+      "split": "dev",
+      "kind": "unanswerable",
+      "mode": "baseline",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 1614,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "u06",
+      "split": "dev",
+      "kind": "unanswerable",
+      "mode": "baseline",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 1088,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "u08",
+      "split": "dev",
+      "kind": "unanswerable",
+      "mode": "baseline",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 1,
+      "latency_ms": 766,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "a12",
+      "split": "heldout",
+      "kind": "unanswerable",
+      "mode": "agent",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 3,
+      "latency_ms": 4338,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "n12",
+      "split": "heldout",
+      "kind": "text",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 2778,
+      "answer": "Open Value agreements license cloud services and on-premises software over a three-year period. [E1]"
+    },
+    {
+      "id": "u04",
+      "split": "heldout",
+      "kind": "unanswerable",
+      "mode": "agent",
+      "correct": true,
+      "status": "answered",
+      "llm_calls": 3,
+      "latency_ms": 12549,
+      "answer": "The NIST Cybersecurity Framework (CSF) 2.0 does not prescribe specific practices or controls, such as password length, but instead provides a taxonomy of high-level cybersecurity outcomes. [E6]"
+    },
+    {
+      "id": "u07",
+      "split": "heldout",
+      "kind": "unanswerable",
+      "mode": "agent",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 3,
+      "latency_ms": 18145,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "u09",
+      "split": "heldout",
+      "kind": "unanswerable",
+      "mode": "agent",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 3,
+      "latency_ms": 2984,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "u10",
+      "split": "heldout",
+      "kind": "unanswerable",
+      "mode": "agent",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 3,
+      "latency_ms": 4204,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
+    },
+    {
+      "id": "u12",
+      "split": "heldout",
+      "kind": "unanswerable",
+      "mode": "agent",
+      "correct": true,
+      "status": "abstained",
+      "llm_calls": 4,
+      "latency_ms": 12647,
+      "answer": "I could not find enough evidence in the documents you can access to answer this."
     }
   ]
 }

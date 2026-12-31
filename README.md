@@ -6,8 +6,8 @@ answer cites its sources, and code checks every citation before the answer is sh
 the evidence is not good enough, the system says so instead of guessing. Each user sees only
 the documents their department may read.
 
-The system runs on a 6 GB Windows laptop with no GPU. Local ONNX models handle search, and
-free-tier cloud LLMs handle reasoning.
+The system runs on a 6 GB Windows laptop; a GPU is optional. Local ONNX models handle search
+(indexing uses the GPU when there is one), and free-tier cloud LLMs handle reasoning.
 
 ## What it does
 
@@ -86,18 +86,21 @@ Held-out set, 40 questions, real free-tier models (`eval/results/e2e.md`):
 
 | Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | False refusals | Leaks | LLM calls | p50 latency |
 |---|---|---|---|---|---|---|---|---|
-| **Agent** | **37/40 (92.5%)** | 100% (51 claims) | 98.0% | 7/7 | 3/32 | 0 | 3.0 | 10.9 s |
-| Plain RAG | 34/40 (85.0%) | 100% (50 claims) | 100% | 7/7 | 3/32 | 0 | 1.0 | 4.0 s |
+| **Agent** | **34/40 (85.0%)** | 100% (54 claims) | 94.4% | 7/7 | 4/32 | 0 | 3.2 | 8.5 s |
+| Plain RAG | 32/40 (80.0%) | 100% (55 claims) | 92.7% | 5/7 | 3/32 | 0 | 1.0 | 2.4 s |
 
-Both pipelines beat the targets of 95% citation accuracy and 90% faithfulness.
+Run on 1 January 2027 with every call sent to a model (`--fresh --no-reply-cache`). Both
+pipelines beat the targets of 95% citation accuracy and 90% faithfulness.
 
-The agent wins on version history (3/4 against 0/4), figures (4/4 against 3/4) and
-comparisons (3/3 against 2/3). Plain
-RAG wins on plain text lookups (10/10 against 8/10). There, the agent twice refused
-although the evidence held the answer: once its planner marked the question out of scope,
-and once the answer model judged the evidence insufficient.
+The agent wins on version history (2/4 against 0/4), refusing unanswerable questions (6/6
+against 4/6) and figures (4/4 against 3/4). Plain RAG wins on plain text lookups (10/10
+against 8/10) and calculations (4/4 against 3/4). Free-tier models vary from run to run:
+an earlier run scored the agent 37/40. In this one, two of the agent's misses came from its
+LLM judge calling a supported answer off-topic, and one from a wrong sum that the number
+check removed.
 
-The agent's cost is about 3 LLM calls per question and roughly 2.5 times the latency.
+The agent's cost is about 3 LLM calls per question and roughly 3.5 times the median latency
+(8.5 s against 2.4 s).
 
 Two benchmark labels were corrected after the run, and the saved answers were regraded
 without calling the models again (`python -m scripts.eval_agent --report`):

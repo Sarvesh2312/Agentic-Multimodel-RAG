@@ -211,3 +211,24 @@ def test_query_vectors_are_reused_and_bounded(tmp_path, monkeypatch):
     local._cached_query("dense", "headcount", encode("headcount"))  # evicts the oldest
     local._cached_query("dense", "revenue", encode("revenue"))
     assert calls == ["revenue", "clip revenue", "headcount", "revenue"]
+
+
+@pytest.mark.parametrize(
+    ("available", "device", "expected"),
+    [
+        (["DmlExecutionProvider", "CPUExecutionProvider"], "auto", "DmlExecutionProvider"),
+        (["CUDAExecutionProvider", "DmlExecutionProvider", "CPUExecutionProvider"], "auto",
+         "CUDAExecutionProvider"),
+        (["CPUExecutionProvider"], "auto", "CPUExecutionProvider"),
+        (["CPUExecutionProvider"], "gpu", "CPUExecutionProvider"),  # warns, still works
+        (["DmlExecutionProvider", "CPUExecutionProvider"], "cpu", "CPUExecutionProvider"),
+    ],
+)  # fmt: skip
+def test_indexing_uses_a_gpu_only_when_there_is_one(monkeypatch, available, device, expected):
+    import onnxruntime
+
+    from app.retrieval.encoders import onnx_providers
+
+    monkeypatch.setattr(onnxruntime, "get_available_providers", lambda: available)
+    providers = onnx_providers(device)
+    assert providers[0] == expected and providers[-1] == "CPUExecutionProvider"

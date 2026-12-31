@@ -337,6 +337,11 @@ def main() -> None:
     parser.add_argument("--fresh", action="store_true", help="rerun rows already saved")
     parser.add_argument("--no-judge", action="store_true")
     parser.add_argument("--report", action="store_true", help="only rebuild the report")
+    parser.add_argument(
+        "--no-reply-cache",
+        action="store_true",
+        help="send every prompt to a model, to measure real latency (uses more quota)",
+    )
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -354,8 +359,10 @@ def main() -> None:
         selected = [q for q in selected if q["id"] in wanted]
     modes = args.modes.split(",")
     done = {} if args.fresh else load_rows()
-    services = build(cache=False)  # measure the current code, not saved answers
     settings = get_settings()
+    store = LLMStore(settings.data_dir / "llm.sqlite", read_cache=not args.no_reply_cache)
+    # cache=False: measure the current code, not saved answers.
+    services = build(settings, CloudLLM(settings, store), cache=False)
     judge_llm = CloudLLM(
         settings.model_copy(update={"llm_text_models": settings.llm_judge_models}),
         LLMStore(settings.data_dir / "llm.sqlite"),

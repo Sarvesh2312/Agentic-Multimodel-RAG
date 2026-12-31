@@ -52,9 +52,7 @@ def build(
     they must measure the current code, not answers saved by an earlier version."""
     settings = settings or get_settings()
     db = Database(settings.database_url)
-    searcher = Searcher(
-        qdrant_server.connect(settings), LocalEncoders(settings.model_dir, settings.model_threads)
-    )
+    searcher = Searcher(qdrant_server.connect(settings), LocalEncoders.from_settings(settings))
     llm = llm or CloudLLM(settings, LLMStore(settings.data_dir / "llm.sqlite"))
     key = settings.tavily_api_key.get_secret_value()
     agent = Agent(

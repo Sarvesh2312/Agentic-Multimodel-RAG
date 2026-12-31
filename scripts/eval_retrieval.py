@@ -209,7 +209,7 @@ def main() -> None:
             raise SystemExit(0 if check_labels(session, questions) else 1)
         searcher = Searcher(
             qdrant_server.connect(settings),
-            LocalEncoders(settings.model_dir, settings.model_threads),
+            LocalEncoders.from_settings(settings),
         )
         summary, per_mode = evaluate(searcher, session, questions, args.modes)
         leaks = None if args.no_leak_check else leak_check(searcher, session, questions)

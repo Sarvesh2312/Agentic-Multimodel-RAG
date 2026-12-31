@@ -144,7 +144,7 @@ def build_worker() -> Worker:
         lambda: CloudLLM(settings, LLMStore(settings.data_dir / "llm.sqlite")),
         lambda: (
             qdrant_server.connect(settings),
-            LocalEncoders(settings.model_dir, settings.model_threads),
+            LocalEncoders.from_settings(settings),
         ),
     )
 

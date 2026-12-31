@@ -16,7 +16,10 @@ CREATE INDEX IF NOT EXISTS calls_target_ts ON calls (target, ts);
 
 
 class LLMStore:
-    def __init__(self, path: Path | str):
+    def __init__(self, path: Path | str, *, read_cache: bool = True):
+        """read_cache=False sends every prompt to a model (replies are still saved and calls
+        still logged), so a benchmark measures real latency."""
+        self.read_cache = read_cache
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(path, check_same_thread=False, timeout=30)
@@ -25,6 +28,8 @@ class LLMStore:
             self._db.executescript(SCHEMA)
 
     def get_cached(self, key: str) -> tuple[str, str] | None:
+        if not self.read_cache:
+            return None
         with self._lock:
             return self._db.execute(
                 "SELECT target, text FROM cache WHERE key = ?", (key,)

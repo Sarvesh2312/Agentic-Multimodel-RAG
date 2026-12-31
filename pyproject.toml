@@ -22,6 +22,9 @@ dependencies = [
     "streamlit>=1.68.0",
     "httpx>=0.29.0",
     "python-pptx>=1.0",
+    # Local models on the GPU through DirectML on Windows (any DirectX 12 GPU); elsewhere
+    # the CPU build that fastembed brings. Both install the same `onnxruntime` module.
+    "onnxruntime-directml>=1.24.2; sys_platform == 'win32'",
 ]
 
 [dependency-groups]
@@ -32,6 +35,8 @@ dev = [
 
 [tool.uv]
 package = false
+# fastembed requires `onnxruntime`; on Windows the DirectML build above provides it instead.
+override-dependencies = ["onnxruntime>=1.17; sys_platform != 'win32'"]
 
 
 [tool.pytest.ini_options]
