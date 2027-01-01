@@ -26,6 +26,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from app.agent.checks import plain
 from app.agent.graph import AgentResult
 from app.config import get_settings
 from app.llm.provider import CloudLLM, LLMError
@@ -67,8 +68,8 @@ ROUTES = {
 
 
 def normalize(text: str) -> str:
-    text = re.sub(r"(?<=\d),(?=\d{3})", "", text.lower())
-    return re.sub(r"\s+", " ", text.replace("$", "").replace("\u2019", "'"))
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", plain(text).lower())
+    return re.sub(r"\s+", " ", text.replace("$", ""))
 
 
 def shown_claims(result: AgentResult) -> list:

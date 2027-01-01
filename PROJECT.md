@@ -637,13 +637,14 @@ unanswerable questions, version history, comparisons, calculations and permissio
 
 | Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | Leaks | LLM calls | p50 latency |
 |---|---|---|---|---|---|---|---|
-| **Agent** | **34/40 (85.0%)** | 100% | 94.4% | 7/7 | 0 | 3.2 | 8.5 s |
-| Plain RAG | 32/40 (80.0%) | 100% | 92.7% | 5/7 | 0 | 1.0 | 2.4 s |
+| **Agent** | **37/40 (92.5%)** | 100% | 100% | 7/7 | 0 | 3.2 | 5.8 s |
+| Plain RAG | 34/40 (85.0%) | 100% | 93.1% | 5/7 | 0 | 1.0 | 2.1 s |
 
-Run on 1 January 2027 with every call sent to a model. The agent wins on version history,
-refusing unanswerable questions and figures; plain RAG on text lookups and calculations.
-Free-tier models vary from run to run: an earlier run scored the agent 37/40. The agent
-costs about 3 LLM calls per question and about 3.5 times the median latency.
+Run on 1 January 2027 with every call sent to a model. The agent wins on refusing
+unanswerable questions and on comparisons, and matches plain RAG elsewhere except version
+history (1/4 each). Free-tier models vary from run to run: the run before scored the agent
+34/40, before the verifier stopped refusing answers its judge doubted without a reason. The
+agent costs about 3 LLM calls per question and about 2.7 times the median latency.
 
 ### Retrieval (121 questions with labelled sources)
 

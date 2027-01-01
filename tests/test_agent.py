@@ -566,3 +566,26 @@ def test_arithmetic_the_question_implies_is_allowed(question, text, errors):
     cites = ["E3"] if "EPS" in question else ["E2"]
     check = check_claim(Claim(text=text, evidence=cites), EV, question)
     assert check.errors == errors
+
+
+def test_a_refusal_without_a_reason_only_marks_the_answer_partial(kb):
+    def verdicts(prompt):
+        return Verification(
+            verdicts=[ClaimVerdict(claim=1, verdict="supported")], answers_question="no"
+        )
+
+    llm = scripted(Plan=CALC_PLAN, SQLDraft=growth_sql, Answer=growth_answer, Verification=verdicts)
+    result = agent(kb, llm).run("How much did total revenue grow?", user_id(kb, "guest"))
+    assert result.status == "partial" and result.claims[0].kept
+    assert step(result, "verify").detail["unexplained_veto"] is True
+    assert "gave no reason" in result.warnings[0]
+
+
+def test_evidence_says_stored_version_not_v1():
+    from app.agent.evidence import Evidence
+
+    item = Evidence(id="E1", kind="text", subtask="S1", document="NIST Cybersecurity Framework",
+                    version=1, doc_date="2018-04-16", location="p. 7", text="...")  # fmt: skip
+    assert item.label() == (
+        "NIST Cybersecurity Framework (stored version 1, dated 2018-04-16), p. 7"
+    )

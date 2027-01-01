@@ -44,3 +44,10 @@ def test_regrade_uses_the_current_labels():
     new = regrade(row, TAX)
     assert new["correct"] and new["missing"] == []
     assert row["correct"] is False  # the saved row is not changed in place
+
+
+def test_typographic_hyphens_and_spaces_match_plain_text():
+    from scripts.eval_agent import normalize
+
+    assert normalize("a three\u2011year period") == normalize("a three-year period")
+    assert normalize("15\u00a0%\u2014up") == normalize("15 %-up")

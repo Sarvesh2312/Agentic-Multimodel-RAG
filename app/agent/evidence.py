@@ -39,7 +39,10 @@ class Evidence(BaseModel):
     def label(self) -> str:
         if self.kind == "web":
             return f"web: {self.document} ({self.url})"
-        return f"{self.document} (v{self.version}, {self.doc_date or 'undated'}), {self.location}"
+        # "stored version", not "v1": models read "v1" as the version of the standard inside
+        # (CSF 1.1 is stored version 1 of "NIST Cybersecurity Framework").
+        dated = f"dated {self.doc_date}" if self.doc_date else "undated"
+        return f"{self.document} (stored version {self.version}, {dated}), {self.location}"
 
 
 def _location(page_start: int | None, page_end: int | None, section: list[str]) -> str:

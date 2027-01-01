@@ -38,7 +38,18 @@ WORDS = {
 }
 SCALES = (1.0, 1e3, 1e-3, 1e6, 1e-6, 1e9, 1e-9, 100.0, 0.01)
 MAX_NUMBERS = 150
-QUOTE_CHARS = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+# Typographic characters models write, mapped to plain ones: quotes, hyphens and dashes
+# (including the non-breaking hyphen in "three\u2011year"), the minus sign, odd spaces.
+PLAIN_CHARS = str.maketrans(
+    {"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'}
+    | dict.fromkeys(["\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2212"], "-")
+    | dict.fromkeys(["\u00a0", "\u2009", "\u202f"], " ")
+)
+
+
+def plain(text: str) -> str:
+    """Text with typographic quotes, dashes and spaces made plain."""
+    return text.translate(PLAIN_CHARS)
 
 
 @dataclass
@@ -52,7 +63,7 @@ class ClaimCheck:
 
 
 def normalize(text: str) -> str:
-    text = text.translate(QUOTE_CHARS).replace("\u2013", "-").replace("\u2014", "-")
+    text = plain(text)
     return re.sub(r"\s+", " ", text).strip().lower()
 
 

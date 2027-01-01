@@ -118,9 +118,17 @@ class Verifier:
                 judgement.verdicts[passing[v.claim - 1]] = v.verdict
         judgement.warnings += [f"contradiction: {c}" for c in verification.contradictions]
         judgement.relevance = verification.answers_question
+        gap = verification.answer_gap.strip()
+        if judgement.relevance == "no" and not gap:
+            # A refusal needs a reason. Without one it contradicts the judge's own verdicts
+            # too often (a correct, supported answer was refused), so it only marks the
+            # answer partial.
+            judgement.relevance = "partly"
+            detail["unexplained_veto"] = True
+            gap = "the checker doubted it answers the question but gave no reason"
         detail["answers_question"] = judgement.relevance
         if judgement.relevance != "yes":
-            gap = verification.answer_gap or "the claims do not fully answer the question"
+            gap = gap or "the claims do not fully answer the question"
             judgement.warnings.append(f"answers the question {judgement.relevance}: {gap}")
         detail["llm_verdicts"] = [v.model_dump() for v in verification.verdicts]
         return judgement

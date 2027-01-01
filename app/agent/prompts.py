@@ -98,13 +98,17 @@ VERIFY_SYSTEM = f"""You check whether each claim is supported by the evidence it
 - unsupported: the cited evidence does not support it.
 Then judge whether the claims together answer the question asked: "yes", "partly", or
 "no" (for example when they describe a different item, period or document than asked).
+When it is not "yes", say in answer_gap what the question asks that the claims do not give.
+A document's "stored version" counts its uploads; it is not the version of the standard or
+report inside it, so judge which edition the evidence is from by its text and date.
 Also list contradictions between evidence items that matter for the question.
 {UNTRUSTED}"""
 
 
 def documents_block(documents: list[tuple[str, int, str | None, bool]]) -> str:
     lines = [
-        f"- {name} (version {number}, dated {date or 'unknown'}{', current' if current else ''})"
+        f"- {name} (stored version {number}, dated {date or 'unknown'}"
+        f"{', current' if current else ''})"
         for name, number, date, current in documents
     ]
     return "Documents you may search:\n" + ("\n".join(lines) or "(none)")

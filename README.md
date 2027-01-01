@@ -86,21 +86,22 @@ Held-out set, 40 questions, real free-tier models (`eval/results/e2e.md`):
 
 | Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | False refusals | Leaks | LLM calls | p50 latency |
 |---|---|---|---|---|---|---|---|---|
-| **Agent** | **34/40 (85.0%)** | 100% (54 claims) | 94.4% | 7/7 | 4/32 | 0 | 3.2 | 8.5 s |
-| Plain RAG | 32/40 (80.0%) | 100% (55 claims) | 92.7% | 5/7 | 3/32 | 0 | 1.0 | 2.4 s |
+| **Agent** | **37/40 (92.5%)** | 100% (57 claims) | 100% | 7/7 | 3/32 | 0 | 3.2 | 5.8 s |
+| Plain RAG | 34/40 (85.0%) | 100% (58 claims) | 93.1% | 5/7 | 2/32 | 0 | 1.0 | 2.1 s |
 
 Run on 1 January 2027 with every call sent to a model (`--fresh --no-reply-cache`). Both
 pipelines beat the targets of 95% citation accuracy and 90% faithfulness.
 
-The agent wins on version history (2/4 against 0/4), refusing unanswerable questions (6/6
-against 4/6) and figures (4/4 against 3/4). Plain RAG wins on plain text lookups (10/10
-against 8/10) and calculations (4/4 against 3/4). Free-tier models vary from run to run:
-an earlier run scored the agent 37/40. In this one, two of the agent's misses came from its
-LLM judge calling a supported answer off-topic, and one from a wrong sum that the number
-check removed.
+The agent wins on refusing unanswerable questions (6/6 against 4/6) and comparisons (3/3
+against 2/3), and matches plain RAG everywhere else except version history, where both
+score 1/4. Free-tier models vary from run to run: the run before scored the agent 34/40.
+Two fixes came between them: the verifier no longer refuses an answer its LLM judge calls
+off-topic without saying why, and evidence says "stored version 1" instead of "v1", which
+the judge had read as "not CSF 1.1". The grader also now accepts typographic hyphens
+("three‑year").
 
-The agent's cost is about 3 LLM calls per question and roughly 3.5 times the median latency
-(8.5 s against 2.4 s).
+The agent's cost is about 3 LLM calls per question and roughly 2.7 times the median latency
+(5.8 s against 2.1 s).
 
 Two benchmark labels were corrected after the run, and the saved answers were regraded
 without calling the models again (`python -m scripts.eval_agent --report`):

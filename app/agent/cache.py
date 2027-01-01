@@ -36,7 +36,7 @@ if TYPE_CHECKING:
     from app.agent.run import Run
 
 # Bump when a code change alters answers, so answers saved by older code are not reused.
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 
 HOUR_S = 3_600
 DAY_S = 86_400

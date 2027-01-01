@@ -105,7 +105,9 @@ class ClaimVerdict(BaseModel):
 class Verification(BaseModel):
     verdicts: list[ClaimVerdict]
     answers_question: Literal["yes", "partly", "no"] = "yes"
-    answer_gap: str = Field(default="", description="What the claims miss, if not yes")
+    answer_gap: str = Field(
+        default="", description="Required unless yes: what the question asks that the claims miss"
+    )
     contradictions: list[str] = Field(
         default_factory=list, description="Conflicts between evidence items, if any"
     )

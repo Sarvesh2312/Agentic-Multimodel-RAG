@@ -423,8 +423,10 @@ The agent is a LangGraph state machine with these steps. Each question may use a
 
      A quote that cannot be found is a warning.
    - **One LLM check**: is each claim supported? Do any claims contradict each other? Does
-     the answer actually address the question? If it doesn't, the agent abstains instead of
-     answering a different question.
+     the answer actually address the question? If it doesn't, and the checker says what is
+     missing, the agent abstains instead of answering a different question. A "doesn't
+     answer" with no reason only marks the answer partial, because such verdicts often
+     contradicted the checker's own "supported".
 
    Failing claims are dropped. If nothing is left, the agent abstains.
 
