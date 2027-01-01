@@ -3,6 +3,7 @@
 import re
 
 from app.agent.evidence import Evidence
+from app.agent.versions import VersionInfo
 from app.retrieval.search import TableHit
 
 UNTRUSTED = (
@@ -105,12 +106,8 @@ Also list contradictions between evidence items that matter for the question.
 {UNTRUSTED}"""
 
 
-def documents_block(documents: list[tuple[str, int, str | None, bool]]) -> str:
-    lines = [
-        f"- {name} (stored version {number}, dated {date or 'unknown'}"
-        f"{', current' if current else ''})"
-        for name, number, date, current in documents
-    ]
+def documents_block(versions: list[VersionInfo]) -> str:
+    lines = [f"- {v.document} ({v.describe()})" for v in versions]
     return "Documents you may search:\n" + ("\n".join(lines) or "(none)")
 
 

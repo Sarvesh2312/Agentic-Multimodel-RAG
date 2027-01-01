@@ -61,6 +61,9 @@ class DocumentVersion(Base):
     # The version search uses by default. Only flips once the new version is parsed.
     is_current: Mapped[bool] = mapped_column(default=False)
     page_count: Mapped[int | None]
+    # The edition the document names in its own text ("1.1"); "" when it names none, NULL
+    # until looked for (app/agent/versions.py).
+    edition: Mapped[str | None] = mapped_column(String(40))
     warnings: Mapped[list[str]] = mapped_column(default=list)
     uploaded_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(default=utcnow)

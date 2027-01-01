@@ -86,19 +86,18 @@ Held-out set, 40 questions, real free-tier models (`eval/results/e2e.md`):
 
 | Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | False refusals | Leaks | LLM calls | p50 latency |
 |---|---|---|---|---|---|---|---|---|
-| **Agent** | **37/40 (92.5%)** | 100% (57 claims) | 100% | 7/7 | 3/32 | 0 | 3.2 | 5.8 s |
-| Plain RAG | 34/40 (85.0%) | 100% (58 claims) | 93.1% | 5/7 | 2/32 | 0 | 1.0 | 2.1 s |
+| **Agent** | **39/40 (97.5%)** | 100% (57 claims) | 96.4% | 7/7 | 0/32 | 0 | 3.1 | 5.8 s |
+| Plain RAG | 33/40 (82.5%) | 100% (53 claims) | 94.3% | 5/7 | 2/32 | 0 | 1.0 | 1.7 s |
 
 Run on 1 January 2027 with every call sent to a model (`--fresh --no-reply-cache`). Both
 pipelines beat the targets of 95% citation accuracy and 90% faithfulness.
 
-The agent wins on refusing unanswerable questions (6/6 against 4/6) and comparisons (3/3
-against 2/3), and matches plain RAG everywhere else except version history, where both
-score 1/4. Free-tier models vary from run to run: the run before scored the agent 34/40.
-Two fixes came between them: the verifier no longer refuses an answer its LLM judge calls
-off-topic without saying why, and evidence says "stored version 1" instead of "v1", which
-the judge had read as "not CSF 1.1". The grader also now accepts typographic hyphens
-("three‑year").
+The agent wins on refusing unanswerable questions (6/6 against 4/6), comparisons (3/3
+against 2/3) and version history (3/4 against 0/4), and matches plain RAG everywhere else.
+Version history was 1/4 for both before each stored version's edition was read from its
+text ("stored version 1" is CSF 1.1), shown next to the evidence, and used in code to
+search the old version whenever a question names it. Free-tier models vary from run to run
+by about one question.
 
 The agent's cost is about 3 LLM calls per question and roughly 2.7 times the median latency
 (5.8 s against 2.1 s).

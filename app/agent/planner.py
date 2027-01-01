@@ -5,13 +5,11 @@ The planner LLM proposes; code decides. Document names it made up are removed, l
 because it judges scope from document names alone.
 """
 
-from sqlalchemy import select
-
 from app.agent import prompts
 from app.agent.run import LLM_FAILURES, Run
 from app.agent.schemas import Plan, StandaloneQuestion, SubTask
 from app.agent.small_talk import MAX_CHITCHAT_WORDS, small_talk_reply
-from app.db.models import Document, DocumentVersion
+from app.agent.versions import asked_old_versions
 
 HISTORY_TURNS = 3  # earlier turns shown when rewriting a follow-up
 HISTORY_ANSWER_CHARS = 600
@@ -25,24 +23,12 @@ def single_search_plan(question: str) -> Plan:
     )
 
 
-def accessible_documents(run: Run) -> list[tuple[str, int, str | None, bool]]:
-    """(name, version, date, is current) for every version the user may read."""
-    scope = run.scope(history=True)
-    rows = run.session.execute(
-        select(
-            Document.name,
-            DocumentVersion.number,
-            DocumentVersion.doc_date,
-            DocumentVersion.is_current,
-        )
-        .join(Document)
-        .where(DocumentVersion.id.in_(scope.version_ids))
-        .order_by(Document.name, DocumentVersion.number)
-    ).all()
-    return [tuple(r) for r in rows]
-
-
 class Planner:
+    def find_asked_versions(self, run: Run) -> None:
+        """Superseded versions the question names; set before planning, as the searches that
+        run during planning use them too."""
+        run.asked_versions = asked_old_versions(run.question, run.versions())
+
     def rewrite_follow_up(self, run: Run) -> None:
         """Make a follow-up ("and in 2024?") a complete question; no call without history."""
         if not run.history:
@@ -70,16 +56,17 @@ class Planner:
                 step.detail["small_talk"] = "matched a greeting, thanks or goodbye; no LLM call"
             return Plan(question_type="chitchat", reply=reply)
 
-        documents = accessible_documents(run)
+        versions = run.versions()
         with run.trace.step("plan") as step:
-            prompt = f"{prompts.documents_block(documents)}\n\nQuestion: {run.question}"
+            prompt = f"{prompts.documents_block(versions)}\n\nQuestion: {run.question}"
             try:
                 plan = run.ask("plan", prompt, Plan, prompts.PLAN_SYSTEM)
             except LLM_FAILURES as exc:
                 step.detail["fallback"] = f"single text search ({exc})"
                 plan = single_search_plan(run.question)
-            self._drop_unknown_documents(plan, {name for name, *_ in documents}, step.detail)
+            self._drop_unknown_documents(plan, {v.document for v in versions}, step.detail)
             plan = self._correct(plan, run.question, step.detail)
+            self._search_asked_versions(plan, run, step.detail)
             step.detail["plan"] = plan.model_dump()
         return plan
 
@@ -90,6 +77,23 @@ class Planner:
             if unknown:
                 detail.setdefault("ignored_documents", []).extend(unknown)
                 task.documents = [d for d in task.documents if d in names]
+
+    @staticmethod
+    def _search_asked_versions(plan: Plan, run: Run, detail: dict) -> None:
+        """A question about a superseded edition searches old versions in every step, whatever
+        the planner said: it often left them out, and then nothing from them was found."""
+        if not run.asked_versions:
+            return
+        detail["asked_versions"] = sorted(
+            f"{v.document} {v.describe()}"
+            for v in run.versions()
+            if v.version_id in run.asked_versions
+        )
+        forced = [t.id for t in plan.subtasks if not t.history]
+        for task in plan.subtasks:
+            task.history = True
+        if forced:
+            detail["history_forced"] = forced
 
     @staticmethod
     def _correct(plan: Plan, question: str, detail: dict) -> Plan:

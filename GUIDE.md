@@ -387,7 +387,12 @@ Three search tools exist, all limited to what the user may read:
 **Permissions** are applied twice: as a filter inside the Qdrant query, and again when the
 results are loaded from SQLite. A stale index entry therefore can never leak a document.
 Old versions are searched only for plan steps that ask about history (the planner sets
-this per step).
+this per step). Code can override it. Each stored version's edition ("1.1") is read from its
+own opening text, once, and shown to every model next to the evidence ("stored version 1,
+edition 1.1, superseded"). A question that names a superseded edition ("CSF 1.1"), or asks
+for "the previous version", turns history on for every step. Those versions are also
+searched on their own, so the current version cannot crowd them out of the results
+(`app/agent/versions.py`).
 
 ### Step 3: The agent
 

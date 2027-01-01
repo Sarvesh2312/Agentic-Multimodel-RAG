@@ -42,7 +42,8 @@ class Researcher:
         """Start the safety-net search now, so it runs while the planner LLM is working."""
         if self.db is None:
             return None
-        question, scope, k = run.question, run.scope(), self.limits.question_k
+        question, k = run.question, self.limits.question_k
+        scope = run.scope(history=bool(run.asked_versions))
 
         def search() -> list[Hit]:
             with self.db.session() as session:
@@ -57,12 +58,19 @@ class Researcher:
                 hits = started.result()
                 step.detail["ran_during_planning"] = True
             else:
+                scope = run.scope(history=bool(run.asked_versions))
                 hits = self.searcher.search(
-                    run.session, run.question, run.scope(), k=self.limits.question_k
+                    run.session, run.question, scope, k=self.limits.question_k
                 )
             run.tried.add(run.question)
             stored = run.add([from_hit(h, WHOLE_QUESTION) for h in hits])
             step.detail["evidence"] = evidence_labels(stored)
+            if pinned := run.asked_versions_scope():
+                hits = self.searcher.search(
+                    run.session, run.question, pinned, k=self.limits.question_k
+                )
+                stored = run.add([from_hit(h, WHOLE_QUESTION) for h in hits])
+                step.detail["asked_versions_evidence"] = evidence_labels(stored)
 
     def research(self, run: Run, task: SubTask) -> None:
         """Run one step: its query, then its rewordings, then without its document filter,
@@ -95,6 +103,12 @@ class Researcher:
                 run.tried.add(q)
                 if found.sufficient:
                     break
+            if pinned := run.asked_versions_scope():
+                # Searched on their own too: in a search over every version, the current
+                # one often outranks the superseded edition the question is about.
+                own = self.tools["image" if task.tool == "image" else "text"]
+                found = own.retrieve(run, task, query, pinned)
+                step.detail["asked_versions_evidence"] = evidence_labels(run.add(found.items))
             if task.documents and task.tool != "image":
                 # A document filter is a hint: keep the best results from every document too.
                 hits = self.searcher.search(

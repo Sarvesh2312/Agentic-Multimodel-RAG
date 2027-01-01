@@ -47,7 +47,7 @@ system says so instead of guessing.
 | **Agent** | Plans the question, searches step by step (text, table SQL or image), answers with structured claims, and runs one extra round of searches if something is missing |
 | **Verified citations** | Every claim must cite real evidence, and every number and year in it must appear in that evidence. Then an LLM judges whether each claim is supported. Claims that fail are dropped |
 | **Permissions** | Each user sees only their department's documents. This is enforced in code, inside every search, never by the LLM |
-| **Version history** | Each upload of a document with the same name becomes a new version. Old versions stay searchable for questions about what changed |
+| **Version history** | Each upload of a document with the same name becomes a new version. Old versions stay searchable for questions about what changed. Each version's edition ("CSF 1.1") is read from its text, so a question that names an old edition searches that version |
 | **Routing** | Greetings get a friendly reply. Document questions go to RAG. Settled facts come from the model's general knowledge, and current facts from a web search (Tavily) |
 | **Voice** | Speak a question. Whisper Large v3 transcribes it, guided by the names of your documents |
 | **Conversations** | Follow-up questions such as "and in 2024?" are rewritten using the previous turns |
@@ -531,6 +531,7 @@ UI → API → agent → retrieval and LLM → storage.
 | `answering.py` | Picks the evidence for the answer and asks for cited claims |
 | `verifier.py` | Code checks, then the LLM judge; decides answered, partial or abstained |
 | `fallback.py` | Beyond the documents: general knowledge, then web search |
+| `versions.py` | Which edition each stored version is; which superseded versions a question asks about |
 | `small_talk.py` | Greetings, thanks and goodbyes, answered with no LLM call |
 | `result.py` | The result returned to the API: answer, claims, evidence, trace |
 | `schemas.py` | Structured outputs the LLM must return (plan, answer, verdict, general answer) |
@@ -637,14 +638,14 @@ unanswerable questions, version history, comparisons, calculations and permissio
 
 | Pipeline | Correct | Citation accuracy | Faithfulness | Correct refusals | Leaks | LLM calls | p50 latency |
 |---|---|---|---|---|---|---|---|
-| **Agent** | **37/40 (92.5%)** | 100% | 100% | 7/7 | 0 | 3.2 | 5.8 s |
-| Plain RAG | 34/40 (85.0%) | 100% | 93.1% | 5/7 | 0 | 1.0 | 2.1 s |
+| **Agent** | **39/40 (97.5%)** | 100% | 96.4% | 7/7 | 0 | 3.1 | 5.8 s |
+| Plain RAG | 33/40 (82.5%) | 100% | 94.3% | 5/7 | 0 | 1.0 | 1.7 s |
 
 Run on 1 January 2027 with every call sent to a model. The agent wins on refusing
-unanswerable questions and on comparisons, and matches plain RAG elsewhere except version
-history (1/4 each). Free-tier models vary from run to run: the run before scored the agent
-34/40, before the verifier stopped refusing answers its judge doubted without a reason. The
-agent costs about 3 LLM calls per question and about 2.7 times the median latency.
+unanswerable questions, comparisons and version history (3/4 against 0/4; both were 1/4
+before editions were read from the documents), and matches plain RAG elsewhere. Free-tier
+models vary from run to run by about one question. The agent costs about 3 LLM calls per
+question and about 3.4 times the median latency.
 
 ### Retrieval (121 questions with labelled sources)
 

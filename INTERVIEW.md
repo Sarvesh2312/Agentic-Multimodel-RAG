@@ -64,7 +64,7 @@ All cloud models are **free tier**. A fallback chain tracks each provider's quot
 ## Results (measured)
 | | Agent | Plain RAG |
 |---|---|---|
-| Correct (40 held-out questions) | **92.5%** | 85.0% |
+| Correct (40 held-out questions) | **97.5%** | 82.5% |
 | Citation accuracy | 100% | 100% |
 | Permission leaks | 0 | 0 |
 | LLM calls per question | about 3 | 1 |

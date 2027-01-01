@@ -198,6 +198,7 @@ class Agent:
         # The safety-net search does not need the plan: run it while the planner works.
         searching = None
         if small_talk_reply(run.asked) is None:
+            self.planner.find_asked_versions(run)
             searching = self.researcher.start_whole_question_search(run)
         plan = self.planner.plan(run)
         if plan.subtasks:

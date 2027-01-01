@@ -46,5 +46,9 @@ class Scope:
             access = frozenset({PUBLIC, access_tag(user.department_id)})
         return cls(user.id, frozenset(session.scalars(query).all()), access)
 
+    def only(self, version_ids: frozenset[int]) -> "Scope":
+        """This scope narrowed to some of its versions; it can never widen."""
+        return Scope(self.user_id, self.version_ids & version_ids, self.access)
+
     def allows(self, version_id: int, tag: str) -> bool:
         return version_id in self.version_ids and (self.access is None or tag in self.access)

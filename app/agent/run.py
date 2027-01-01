@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.agent.evidence import Evidence
 from app.agent.trace import Trace
+from app.agent.versions import VersionInfo, readable_versions
 from app.db.models import User
 from app.llm.provider import LLMError, LLMProvider
 from app.retrieval.scope import Scope
@@ -67,6 +68,9 @@ class Run:
     calls: int = 0
     in_fallback: bool = False  # answering beyond the documents: extra calls are allowed
     cache_key: str = ""  # answer cache key, set once the question is standalone
+    # Superseded versions the question asks about; searched on their own as well.
+    asked_versions: frozenset[int] = frozenset()
+    _versions: list[VersionInfo] | None = None
 
     # LLM ---------------------------------------------------------------------------------
 
@@ -97,11 +101,14 @@ class Run:
     def add(self, items: list[Evidence]) -> list[Evidence]:
         """Store new evidence with fresh ids; return the stored items (existing ones reused)."""
         known = {e.source_key(): e for e in self.evidence}
+        editions = {(v.document, v.number): v for v in self.versions()}
         stored = []
         for item in items:
             step = item.subtask
             if (existing := known.get(item.source_key())) is None:
                 item.id = f"E{len(self.evidence) + 1}"
+                if info := editions.get((item.document, item.version)):
+                    item.edition, item.superseded = info.edition, not info.current
                 self.evidence.append(item)
                 known[item.source_key()] = existing = item
             ids = self.found.setdefault(step, [])
@@ -115,3 +122,15 @@ class Run:
     def scope(self, *, history: bool = False, documents: list[str] | None = None) -> Scope:
         """What this user may read, resolved from the database on every search."""
         return Scope.for_user(self.session, self.user, history=history, documents=documents)
+
+    def versions(self) -> list[VersionInfo]:
+        """Every version this user may read, current and superseded, with its edition."""
+        if self._versions is None:
+            self._versions = readable_versions(self.session, self.scope(history=True))
+        return self._versions
+
+    def asked_versions_scope(self) -> Scope | None:
+        """Only the superseded versions the question asks about, or None."""
+        if not self.asked_versions:
+            return None
+        return self.scope(history=True).only(self.asked_versions)

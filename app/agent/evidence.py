@@ -25,6 +25,8 @@ class Evidence(BaseModel):
     sql: str | None = None
     url: str | None = None  # web results only
     score: float = 0.0
+    edition: str = ""  # the edition the document names ("1.1"), set when stored in a run
+    superseded: bool = False  # from a version that a newer upload replaced
 
     def source_key(self) -> tuple:
         """Two items with the same key are the same source."""
@@ -39,10 +41,15 @@ class Evidence(BaseModel):
     def label(self) -> str:
         if self.kind == "web":
             return f"web: {self.document} ({self.url})"
-        # "stored version", not "v1": models read "v1" as the version of the standard inside
-        # (CSF 1.1 is stored version 1 of "NIST Cybersecurity Framework").
-        dated = f"dated {self.doc_date}" if self.doc_date else "undated"
-        return f"{self.document} (stored version {self.version}, {dated}), {self.location}"
+        # "stored version", not "v1", and the edition next to it: models read "v1" as the
+        # version of the standard inside (CSF 1.1 is stored version 1 of the document).
+        parts = [f"stored version {self.version}"]
+        if self.edition:
+            parts.append(f"edition {self.edition}")
+        parts.append(f"dated {self.doc_date}" if self.doc_date else "undated")
+        if self.superseded:
+            parts.append("superseded")
+        return f"{self.document} ({', '.join(parts)}), {self.location}"
 
 
 def _location(page_start: int | None, page_end: int | None, section: list[str]) -> str:
